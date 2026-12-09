@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { profileApi } from '../api/client'
 import { ageDaysFromDob, ageDaysToDisplay, isProfileStale } from '../utils/ageUtils'
 import { useAppStore } from '../store/appStore'
 
 export default function ProfilesPage() {
+  const { t } = useTranslation()
   const [profiles, setProfiles] = useState([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
@@ -43,7 +45,7 @@ export default function ProfilesPage() {
   }
 
   const handleDelete = async (profileId) => {
-    if (!window.confirm('Are you sure you want to delete this profile? This action cannot be undone.')) return
+    if (!window.confirm(t('profilesPage.confirmDelete'))) return
     try {
       await profileApi.delete(profileId)
       await loadProfiles()
@@ -51,7 +53,7 @@ export default function ProfilesPage() {
       window.dispatchEvent(new Event('profilesUpdated'))
     } catch (err) {
       console.error('Failed to delete profile', err)
-      alert('Failed to delete profile. Please try again.')
+      alert(t('profilesPage.deleteFailed'))
     }
   }
 
@@ -63,17 +65,17 @@ export default function ProfilesPage() {
             <button 
               onClick={() => navigate('/')}
               className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
-              aria-label="Back to chat"
+              aria-label={t('profilesPage.back')}
             >
               <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
-            <h2 className="text-lg sm:text-display-sm font-bold text-on-surface">Manage Profiles</h2>
+            <h2 className="text-lg sm:text-display-sm font-bold text-on-surface">{t('profilesPage.title')}</h2>
           </div>
           <button 
             className="bg-primary hover:bg-primary-fixed-variant text-on-primary px-3.5 py-1.5 sm:px-6 sm:py-2.5 rounded-full text-xs sm:text-label-md font-bold transition-colors flex items-center gap-1 shadow-sm" 
             onClick={handleCreate}
           >
-            <span className="material-symbols-outlined text-[16px] sm:text-[20px]">add</span> Add Profile
+            <span className="material-symbols-outlined text-[16px] sm:text-[20px]">add</span> {t('profilesPage.add')}
           </button>
         </div>
 
@@ -84,16 +86,16 @@ export default function ProfilesPage() {
         ) : profiles.length === 0 ? (
           <div className="text-center p-md sm:p-xl flex flex-col items-center gap-sm sm:gap-md">
             <div>
-              <h3 className="text-base sm:text-headline-md font-bold text-on-surface mb-xs">No Profiles Yet</h3>
+              <h3 className="text-base sm:text-headline-md font-bold text-on-surface mb-xs">{t('profilesPage.emptyTitle')}</h3>
               <p className="text-xs sm:text-body-md text-on-surface-variant max-w-md mx-auto">
-                Create a child profile to get personalized pediatric care pathways and maintain health records.
+                {t('profilesPage.emptyBody')}
               </p>
             </div>
             <button 
               className="bg-primary hover:bg-primary-fixed-variant text-on-primary px-5 py-2 sm:px-8 sm:py-3 rounded-full text-sm sm:text-label-lg font-bold transition-colors shadow-sm" 
               onClick={handleCreate}
             >
-              Create Your First Profile
+              {t('profilesPage.first')}
             </button>
           </div>
         ) : (
@@ -120,22 +122,22 @@ export default function ProfilesPage() {
                   <div className="flex flex-col gap-xs sm:gap-sm flex-1 bg-surface-container-low dark:bg-black/20 rounded-xl p-2.5 sm:p-sm mb-sm sm:mb-md">
                     <div className="grid grid-cols-2 gap-y-xs gap-x-sm">
                       <div className="flex flex-col">
-                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">DOB</span>
+                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.dob')}</span>
                         <span className="text-xs sm:text-body-sm text-on-surface">{p.dob}</span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">Gender</span>
-                        <span className="text-xs sm:text-body-sm text-on-surface">{p.gender}</span>
+                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profile.gender')}</span>
+                        <span className="text-xs sm:text-body-sm text-on-surface">{t(`profile.gender${p.gender}`, { defaultValue: p.gender })}</span>
                       </div>
                       {p.weight_kg > 0 && (
                         <div className="flex flex-col col-span-2">
-                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">Weight</span>
+                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.weight')}</span>
                           <span className="text-xs sm:text-body-sm text-on-surface">{p.weight_kg} kg</span>
                         </div>
                       )}
                       {p.medical_conditions?.length > 0 && (
                         <div className="flex flex-col col-span-2">
-                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">Medical Conditions</span>
+                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.conditions')}</span>
                           <span className="text-xs sm:text-body-sm text-on-surface">{p.medical_conditions.join(', ')}</span>
                         </div>
                       )}
@@ -145,7 +147,7 @@ export default function ProfilesPage() {
                   {stale && (
                     <div className="bg-error-container/10 border border-error-container/30 text-error text-[11px] sm:text-label-sm p-2 sm:p-sm rounded-lg flex items-center gap-xs mb-sm sm:mb-md">
                       <span className="material-symbols-outlined text-[16px]">info</span>
-                      Please review and update weight/conditions.
+                      {t('profilesPage.stale')}
                     </div>
                   )}
 
@@ -154,13 +156,13 @@ export default function ProfilesPage() {
                       className="flex-1 bg-surface-variant/50 hover:bg-surface-container-high text-on-surface rounded-full py-2 sm:py-3.5 text-xs sm:text-label-md font-medium transition-colors" 
                       onClick={() => handleEdit(p)}
                     >
-                      Edit Profile
+                      {t('profilesPage.edit')}
                     </button>
                     <button 
                       className="flex-1 bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#ef4444] rounded-full py-2 sm:py-3.5 text-xs sm:text-label-md font-medium transition-colors border-none" 
                       onClick={() => handleDelete(p.profile_id)}
                     >
-                      Delete
+                      {t('profilesPage.delete')}
                     </button>
                   </div>
                 </div>

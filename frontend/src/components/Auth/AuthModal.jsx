@@ -1,14 +1,16 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore } from '../../store/appStore'
 
 // ── Password policy (must match Cognito User Pool settings) ──────────────────
 const PASSWORD_RULES = [
-  { id: 'length',    label: 'At least 8 characters',      test: (p) => p.length >= 8 },
-  { id: 'uppercase', label: 'One uppercase letter (A–Z)',  test: (p) => /[A-Z]/.test(p) },
-  { id: 'lowercase', label: 'One lowercase letter (a–z)',  test: (p) => /[a-z]/.test(p) },
-  { id: 'number',    label: 'One number (0–9)',            test: (p) => /[0-9]/.test(p) },
-  { id: 'special',   label: 'One special character (!@#$…)', test: (p) => /[^A-Za-z0-9]/.test(p) },
+  // Labels live in the i18n catalog as auth.rule_<id>
+  { id: 'length',    test: (p) => p.length >= 8 },
+  { id: 'uppercase', test: (p) => /[A-Z]/.test(p) },
+  { id: 'lowercase', test: (p) => /[a-z]/.test(p) },
+  { id: 'number',    test: (p) => /[0-9]/.test(p) },
+  { id: 'special',   test: (p) => /[^A-Za-z0-9]/.test(p) },
 ]
 
 const maskEmail = (email) => {
@@ -21,6 +23,7 @@ const maskEmail = (email) => {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function PasswordChecklist({ password, show }) {
+  const { t } = useTranslation()
   if (!show) return null
   return (
     <ul className="flex flex-col gap-[4px] mt-xs">
@@ -31,7 +34,7 @@ function PasswordChecklist({ password, show }) {
             <span className="material-symbols-outlined text-[14px]">
               {pass ? 'check_circle' : 'radio_button_unchecked'}
             </span>
-            {rule.label}
+            {t(`auth.rule_${rule.id}`)}
           </li>
         )
       })}
@@ -40,6 +43,7 @@ function PasswordChecklist({ password, show }) {
 }
 
 function ErrorBanner({ message, onVerify }) {
+  const { t } = useTranslation()
   if (!message) return null
   return (
     <div className="bg-error-container/20 border border-error/20 text-error p-sm rounded-lg text-body-sm font-body-sm text-center flex flex-col gap-xs">
@@ -50,7 +54,7 @@ function ErrorBanner({ message, onVerify }) {
           onClick={onVerify}
           className="text-primary font-bold hover:underline text-label-sm self-center"
         >
-          Enter verification code →
+          {t('auth.enterCode')}
         </button>
       )}
     </div>
@@ -60,6 +64,7 @@ function ErrorBanner({ message, onVerify }) {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function AuthModal() {
+  const { t } = useTranslation()
   const { showAuthModal, setShowAuthModal } = useAppStore()
   const { login, register, verify, resendCode, isLoading, error, clearError } = useAuthStore()
 
@@ -184,17 +189,17 @@ export default function AuthModal() {
   // ── Titles & subtitles per mode ────────────────────────────────────────────
 
   const titles = {
-    login:    'Welcome Back',
-    register: 'Create Account',
-    verify:   verifySuccess ? 'Email Verified!' : 'Verify Your Email',
+    login:    t('auth.title.login'),
+    register: t('auth.title.register'),
+    verify:   verifySuccess ? t('auth.title.verified') : t('auth.title.verify'),
   }
 
   const subtitles = {
-    login:    'Sign in to sync your profiles and history.',
-    register: 'Join Pedix for personalised guidance.',
+    login:    t('auth.sub.login'),
+    register: t('auth.sub.register'),
     verify:   verifySuccess
-      ? 'Your account is ready. Signing you in…'
-      : `We sent a 6-digit code to ${maskEmail(email)}`,
+      ? t('auth.sub.verified')
+      : t('auth.sub.codeSent', { email: maskEmail(email) }),
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -233,7 +238,7 @@ export default function AuthModal() {
           {mode === 'login' && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
               <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Email</label>
+                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.email')}</label>
                 <input
                   type="email"
                   value={email}
@@ -245,7 +250,7 @@ export default function AuthModal() {
               </div>
 
               <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all relative">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Password</label>
+                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.password')}</label>
                 <div className="flex items-center">
                   <input
                     type={showLoginPw ? 'text' : 'password'}
@@ -260,7 +265,7 @@ export default function AuthModal() {
                     onClick={() => setShowLoginPw((v) => !v)}
                     className="absolute right-3 text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors flex items-center justify-center"
                     tabIndex={-1}
-                    aria-label={showLoginPw ? 'Hide password' : 'Show password'}
+                    aria-label={showLoginPw ? t('auth.hidePw') : t('auth.showPw')}
                   >
                     <span className="material-symbols-outlined text-[18px]">
                       {showLoginPw ? 'visibility_off' : 'visibility'}
@@ -274,7 +279,7 @@ export default function AuthModal() {
                 disabled={isLoading || !canSubmitLogin}
                 className="mt-xs bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 shadow-sm"
               >
-                {isLoading ? 'Signing in…' : 'Sign In'}
+                {isLoading ? t('auth.signingIn') : t('auth.signIn')}
               </button>
             </form>
           )}
@@ -283,7 +288,7 @@ export default function AuthModal() {
           {mode === 'register' && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
               <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Email</label>
+                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.email')}</label>
                 <input
                   type="email"
                   value={email}
@@ -299,7 +304,7 @@ export default function AuthModal() {
                     ? 'bg-emerald-500/10 focus-within:ring-emerald-500/50'
                     : 'bg-surface-container dark:bg-black/20 focus-within:ring-primary/30'
               }`}>
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Password</label>
+                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.password')}</label>
                 <div className="flex items-center">
                   <input
                     type={showRegisterPw ? 'text' : 'password'}
@@ -314,7 +319,7 @@ export default function AuthModal() {
                     onClick={() => setShowRegisterPw((v) => !v)}
                     className="absolute right-3 text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors flex items-center justify-center"
                     tabIndex={-1}
-                    aria-label={showRegisterPw ? 'Hide password' : 'Show password'}
+                    aria-label={showRegisterPw ? t('auth.hidePw') : t('auth.showPw')}
                   >
                     <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
                       {showRegisterPw ? 'visibility_off' : 'visibility'}
@@ -329,7 +334,7 @@ export default function AuthModal() {
                 disabled={isLoading || !canSubmitRegister}
                 className="mt-xs bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
-                {isLoading ? 'Creating account…' : 'Create Account'}
+                {isLoading ? t('auth.creating') : t('auth.createAccount')}
               </button>
             </form>
           )}
@@ -340,7 +345,7 @@ export default function AuthModal() {
               <div className="flex flex-col gap-xs">
                 <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
                   <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5 text-center">
-                    Verification Code
+                    {t('auth.code')}
                   </label>
                   <input
                     type="text"
@@ -354,7 +359,7 @@ export default function AuthModal() {
                   />
                 </div>
                 <p className="text-xs sm:text-label-sm font-label-sm text-on-surface-variant text-center mt-1">
-                  Check your spam folder if you don't see it.
+                  {t('auth.spam')}
                 </p>
               </div>
 
@@ -363,7 +368,7 @@ export default function AuthModal() {
                 disabled={isLoading || !canSubmitVerify}
                 className="bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
               >
-                {isLoading ? 'Verifying…' : 'Verify Email'}
+                {isLoading ? t('auth.verifying') : t('auth.verifyEmail')}
               </button>
 
               {/* Resend code */}
@@ -374,7 +379,7 @@ export default function AuthModal() {
                   disabled={resendCooldown > 0 || isLoading}
                   className="text-primary hover:underline text-xs sm:text-label-sm font-label-sm disabled:text-on-surface-variant/50 disabled:no-underline disabled:cursor-not-allowed transition-colors"
                 >
-                  {resendCooldown > 0 ? `Resend code in ${resendCooldown}s` : 'Resend code'}
+                  {resendCooldown > 0 ? t('auth.resendIn', { seconds: resendCooldown }) : t('auth.resend')}
                 </button>
               </div>
             </form>
@@ -385,7 +390,7 @@ export default function AuthModal() {
             <div className="flex flex-col items-center gap-sm py-sm">
               <span className="material-symbols-outlined text-emerald-500 text-[40px] sm:text-[48px]">check_circle</span>
               <p className="text-xs sm:text-body-md font-body-md text-on-surface text-center">
-                Redirecting to sign in…
+                {t('auth.redirecting')}
               </p>
             </div>
           )}
@@ -393,7 +398,7 @@ export default function AuthModal() {
           {/* ── Bottom link — toggle between login / register ─────────────── */}
           {mode !== 'verify' && (
             <p className="text-center text-xs sm:text-body-sm font-body-sm text-on-surface-variant">
-              {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+              {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}
               <button
                 type="button"
                 onClick={() => {
@@ -405,7 +410,7 @@ export default function AuthModal() {
                 }}
                 className="text-primary font-bold hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
-                {mode === 'login' ? 'Sign up' : 'Log in'}
+                {mode === 'login' ? t('auth.signUp') : t('auth.logIn')}
               </button>
             </p>
           )}
@@ -413,13 +418,13 @@ export default function AuthModal() {
           {/* Back link inside verify */}
           {mode === 'verify' && !verifySuccess && (
             <p className="text-center text-body-sm font-body-sm text-on-surface-variant">
-              Wrong email?{' '}
+              {t('auth.wrongEmail')}{' '}
               <button
                 type="button"
                 onClick={() => { setMode('register'); clearError() }}
                 className="text-primary font-bold hover:underline bg-transparent border-none p-0 cursor-pointer"
               >
-                Go back
+                {t('auth.goBack')}
               </button>
             </p>
           )}

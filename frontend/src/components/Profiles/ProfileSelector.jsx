@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { profileApi } from '../../api/client'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
 import { ageDaysFromDob, ageDaysToDisplay } from '../../utils/ageUtils'
 
 export default function ProfileSelector() {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const { setShowAuthModal, setShowProfileModal, selectedProfileId, setSelectedProfileId, isChatActive, triggerChatReset } = useAppStore()
   const [profiles, setProfiles] = useState([])
@@ -73,7 +75,7 @@ export default function ProfileSelector() {
     }
 
     if (isChatActive) {
-      const confirm = window.confirm("You have an active chat. Switching profiles will clear the current chat history. Do you want to proceed?")
+      const confirm = window.confirm(t('profile.confirmSwitch'))
       if (!confirm) {
         setIsOpen(false)
         return
@@ -108,13 +110,13 @@ export default function ProfileSelector() {
   const isGuest = !selectedProfileId || selectedProfileId === GUEST_PROFILE_ID
   const selectedProfile = isGuest ? null : profiles.find(p => p.profile_id === selectedProfileId)
 
-  let displayText = 'Guest Mode'
+  let displayText = t('profile.guest')
   if (selectedProfile) {
     const ageDays = ageDaysFromDob(selectedProfile.dob)
     const ageStr = ageDaysToDisplay(ageDays)
     displayText = `${selectedProfile.nickname} • ${ageStr}`
   } else if (user && profiles.length === 0) {
-    displayText = 'No profiles yet'
+    displayText = t('profile.none')
   }
 
   return (
@@ -143,7 +145,7 @@ export default function ProfileSelector() {
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[16px] sm:text-[20px]">person</span>
               </div>
-              <span>Guest Mode</span>
+              <span>{t('profile.guest')}</span>
             </button>
 
             {profiles.map(p => {
@@ -169,7 +171,7 @@ export default function ProfileSelector() {
               onClick={handleManage}
               className="w-full text-left px-2 py-2 sm:py-2.5 text-xs sm:text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container rounded-lg transition-colors flex items-center gap-2 font-medium"
             >
-              <span className="material-symbols-outlined text-[18px]">manage_accounts</span> Manage Profiles
+              <span className="material-symbols-outlined text-[18px]">manage_accounts</span> {t('profile.manage')}
             </button>
             <button
               onClick={handleCreateNew}
@@ -178,7 +180,7 @@ export default function ProfileSelector() {
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[16px] sm:text-[20px]">add</span>
               </div>
-              <span>Create New Profile</span>
+              <span>{t('profile.create')}</span>
             </button>
           </div>
         </div>

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../store/appStore'
 import { profileApi } from '../../api/client'
 
 export default function ProfileModal() {
+  const { t } = useTranslation()
   const { showProfileModal, setShowProfileModal, editingProfile, setEditingProfile, setSelectedProfileId } = useAppStore()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -86,7 +88,7 @@ export default function ProfileModal() {
       // Easiest is to force a re-fetch in ProfileSelector by updating a timestamp in appStore if necessary.
       window.dispatchEvent(new Event('profilesUpdated'))
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to save profile.')
+      setError(err.response?.data?.detail || t('profile.saveFailed'))
     } finally {
       setLoading(false)
     }
@@ -105,10 +107,10 @@ export default function ProfileModal() {
         <div className="p-4 sm:p-lg flex flex-col gap-sm sm:gap-md overflow-y-auto">
           <div className="text-center">
             <h2 className="text-lg sm:text-headline-md font-headline-md font-bold text-on-surface mb-xs">
-              {editingProfile ? 'Edit Profile' : 'New Profile'}
+              {editingProfile ? t('profile.edit') : t('profile.new')}
             </h2>
             <p className="text-xs sm:text-body-sm font-body-sm text-on-surface-variant">
-              Provide basic information to get tailored care pathways.
+              {t('profile.intro')}
             </p>
           </div>
 
@@ -120,7 +122,7 @@ export default function ProfileModal() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-sm">
             <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Child's Name / Nickname</label>
+              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('profile.name')}</label>
               <input 
                 type="text" 
                 name="nickname"
@@ -132,7 +134,7 @@ export default function ProfileModal() {
             </div>
             
             <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Date of Birth</label>
+              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('profile.dob')}</label>
               <input 
                 type="date" 
                 name="dob"
@@ -145,22 +147,22 @@ export default function ProfileModal() {
             </div>
 
             <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Gender</label>
+              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('profile.gender')}</label>
               <select 
                 name="gender" 
                 value={formData.gender}
                 onChange={handleChange}
                 className="bg-transparent border-none outline-none p-0 pr-6 bg-[position:right_0_center] text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0 cursor-pointer dark:[color-scheme:dark]"
               >
-                <option value="Unknown" className="bg-surface dark:bg-surface-container-high text-on-surface">Prefer not to say</option>
-                <option value="Male" className="bg-surface dark:bg-surface-container-high text-on-surface">Male</option>
-                <option value="Female" className="bg-surface dark:bg-surface-container-high text-on-surface">Female</option>
-                <option value="Other" className="bg-surface dark:bg-surface-container-high text-on-surface">Other</option>
+                <option value="Unknown" className="bg-surface dark:bg-surface-container-high text-on-surface">{t('profile.genderUnknown')}</option>
+                <option value="Male" className="bg-surface dark:bg-surface-container-high text-on-surface">{t('profile.genderMale')}</option>
+                <option value="Female" className="bg-surface dark:bg-surface-container-high text-on-surface">{t('profile.genderFemale')}</option>
+                <option value="Other" className="bg-surface dark:bg-surface-container-high text-on-surface">{t('profile.genderOther')}</option>
               </select>
             </div>
 
             <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Weight (kg) - Optional</label>
+              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('profile.weight')}</label>
               <input 
                 type="number" 
                 name="weight_kg"
@@ -173,11 +175,11 @@ export default function ProfileModal() {
             </div>
 
             <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">Medical Conditions (comma separated) - Optional</label>
+              <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('profile.conditions')}</label>
               <input 
                 type="text" 
                 name="medical_conditions"
-                placeholder="e.g. Asthma, Eczema"
+                placeholder={t('profile.conditionsPlaceholder')}
                 value={formData.medical_conditions}
                 onChange={handleChange}
                 className="bg-transparent border-none outline-none p-0 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0"
@@ -190,14 +192,14 @@ export default function ProfileModal() {
                 onClick={handleClose}
                 className="text-on-surface-variant hover:bg-surface-container px-6 py-3.5 rounded-full text-label-md font-label-md transition-colors font-bold"
               >
-                Cancel
+                {t('profile.cancel')}
               </button>
               <button 
                 type="submit" 
                 disabled={loading}
                 className="bg-primary hover:bg-primary-fixed-variant text-on-primary px-6 py-3.5 rounded-full text-label-md font-label-md font-bold transition-colors disabled:opacity-50 shadow-sm"
               >
-                {loading ? 'Saving...' : 'Save Profile'}
+                {loading ? t('profile.saving') : t('profile.save')}
               </button>
             </div>
           </form>

@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore } from '../../store/appStore'
 import ProfileSelector from '../Profiles/ProfileSelector'
 import ThemeToggle from './ThemeToggle'
+import LanguageSwitcher from './LanguageSwitcher'
 import ReasoningTrace from '../Chat/ReasoningTrace'
 import { useThemeStore } from '../../store/themeStore'
 
 export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStreaming }) {
+  const { t } = useTranslation()
   const { user, logout } = useAuthStore()
   const { setShowAuthModal, triggerChatReset, activeTrace: storeTrace, isStreaming: storeStreaming } = useAppStore()
   const activeTrace = propsTrace ?? storeTrace
@@ -24,7 +27,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
           <button
             onClick={() => setIsMobileDrawerOpen(true)}
             className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-transform"
-            title="Open Menu & Reasoning Trace"
+            title={t('nav.openMenu')}
           >
             <span className="material-symbols-outlined text-[24px]">menu</span>
           </button>
@@ -34,7 +37,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
             <img src="/logo_dark.png" alt="Pedix Logo" className="w-9 h-9 object-contain hidden dark:block" />
             <div className="flex flex-col">
               <span className="text-headline-md font-manrope-md font-bold text-primary dark:text-primary-fixed-dim leading-none">Pedix</span>
-              <span className="text-label-sm font-label-sm text-on-surface-variant hidden sm:block">Pediatric Care Pathway Navigator</span>
+              <span className="text-label-sm font-label-sm text-on-surface-variant hidden sm:block">{t('app.tagline')}</span>
             </div>
           </Link>
         </div>
@@ -46,6 +49,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
 
         {/* Right Actions: Theme Toggle & Avatar / Login */}
         <div className="flex items-center gap-xs sm:gap-sm relative z-10">
+          <LanguageSwitcher />
           <div className="hidden md:block">
             <ThemeToggle />
           </div>
@@ -71,10 +75,10 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                       <span className="material-symbols-outlined text-[18px]">
                         {theme === 'dark' ? 'dark_mode' : 'light_mode'}
                       </span>
-                      Theme
+                      {t('nav.theme')}
                     </span>
                     <span className="text-xs uppercase font-bold text-primary">
-                      {theme === 'dark' ? 'Dark' : 'Light'}
+                      {theme === 'dark' ? t('nav.dark') : t('nav.light')}
                     </span>
                   </button>
 
@@ -82,21 +86,21 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                     to="/profiles"
                     className="block px-4 py-2 text-xs sm:text-sm font-medium text-on-surface hover:bg-surface-container transition-colors"
                   >
-                    Child Profiles
+                    {t('nav.childProfiles')}
                   </Link>
                   {useAuthStore.getState().isAdmin() && (
                     <Link
                       to="/analytics"
                       className="block px-4 py-2 text-xs sm:text-sm font-medium text-on-surface hover:bg-surface-container transition-colors"
                     >
-                      System Analytics
+                      {t('nav.systemAnalytics')}
                     </Link>
                   )}
                   <button 
                     onClick={logout}
                     className="text-left px-4 py-2 text-xs sm:text-sm font-medium text-error hover:bg-error-container/20 transition-colors w-full border-t border-black/5 dark:border-white/5 mt-1 pt-2"
                   >
-                    Sign out
+                    {t('nav.signOut')}
                   </button>
                 </div>
               </div>
@@ -107,7 +111,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                 onClick={() => setShowAuthModal(true)}
                 className="text-label-sm sm:text-label-md font-label-md bg-primary text-on-primary px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full hover:bg-primary-fixed-variant transition-colors"
               >
-                Log in
+                {t('nav.logIn')}
               </button>
             </div>
           )}

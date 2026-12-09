@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import { useThemeStore } from '../../store/themeStore'
 
 export default function ThemeToggle() {
+  const { t } = useTranslation()
   const { theme, setTheme } = useThemeStore()
 
   const toggleTheme = () => {
@@ -12,7 +14,7 @@ export default function ThemeToggle() {
   }
 
   const getTooltip = () => {
-    return theme === 'light' ? 'Light Mode' : 'Dark Mode'
+    return theme === 'light' ? t('nav.lightMode') : t('nav.darkMode')
   }
 
   return (
