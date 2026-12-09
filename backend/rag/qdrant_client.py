@@ -57,12 +57,13 @@ class QdrantManager:
         )
 
         # Payload index on age_group enables fast metadata pre-filtering
-        self.client.create_payload_index(
-            collection_name=self.collection_name,
-            field_name="age_group",
-            field_schema=qdrant_models.PayloadSchemaType.KEYWORD,
-        )
-        logger.info("Collection '%s' created with payload index on age_group.", self.collection_name)
+        for field_name in ("age_group", "age_groups", "source_id", "language"):
+            self.client.create_payload_index(
+                collection_name=self.collection_name,
+                field_name=field_name,
+                field_schema=qdrant_models.PayloadSchemaType.KEYWORD,
+            )
+        logger.info("Collection '%s' created with payload indexes.", self.collection_name)
 
     def search(
         self,
@@ -84,12 +85,19 @@ class QdrantManager:
         """
         query_filter = None
         if age_group_filter:
+            # Match the multi-label list (`age_groups`, new ingestion) OR the legacy
+            # single label (`age_group`), so old and new points both stay reachable
+            # during migration.
             query_filter = qdrant_models.Filter(
-                must=[
+                should=[
+                    qdrant_models.FieldCondition(
+                        key="age_groups",
+                        match=qdrant_models.MatchAny(any=age_group_filter),
+                    ),
                     qdrant_models.FieldCondition(
                         key="age_group",
                         match=qdrant_models.MatchAny(any=age_group_filter),
-                    )
+                    ),
                 ]
             )
 
@@ -112,6 +120,11 @@ class QdrantManager:
                 "age_group": payload.get("age_group", "all"),
                 "content_type": payload.get("content_type", ""),
                 "doc_id": payload.get("doc_id", ""),
+                "source_id": payload.get("source_id", ""),
+                "language": payload.get("language", ""),
+                "license_spdx": payload.get("license_spdx", ""),
+                "source_url": payload.get("source_url", ""),
+                "attribution": payload.get("attribution", ""),
             })
         return chunks
 
@@ -142,6 +155,11 @@ class QdrantManager:
                 "age_group": payload.get("age_group", "all"),
                 "content_type": payload.get("content_type", ""),
                 "doc_id": payload.get("doc_id", ""),
+                "source_id": payload.get("source_id", ""),
+                "language": payload.get("language", ""),
+                "license_spdx": payload.get("license_spdx", ""),
+                "source_url": payload.get("source_url", ""),
+                "attribution": payload.get("attribution", ""),
             })
         return chunks
 

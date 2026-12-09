@@ -104,11 +104,16 @@ class ChunkMetadata:
     content_type: ContentType           # What kind of content this chunk contains
     source_doc: str                     # Filename of the source PDF (stem)
     publication_date: str               # YYYY or YYYY-MM-DD if extractable, else ""
+    # All age groups the chunk mentions (superset of `age_group`, which stays as the
+    # single most specific label for backward compatibility). The retriever filters on
+    # this list so a multi-age chunk is not hidden from the right child.
+    age_groups: tuple = ()
 
     def to_dict(self) -> dict:
         return {
             "source_authority": self.source_authority,
             "age_group": self.age_group,
+            "age_groups": list(self.age_groups) or [self.age_group],
             "urgency_relevance": self.urgency_relevance,
             "content_type": self.content_type,
             "source_doc": self.source_doc,
@@ -155,6 +160,7 @@ class MetadataTagger:
 
         source_authority = source_override or self._source_from_filename
         age_group = self._detect_age_group(text_lower)
+        age_groups = self._detect_age_groups(text_lower)
         urgency_relevance = self._detect_urgency(text_lower)
         content_type = self._detect_content_type(text_lower)
         publication_date = self._extract_publication_date(text_lower)
@@ -166,6 +172,7 @@ class MetadataTagger:
             content_type=content_type,
             source_doc=self._path.stem,
             publication_date=publication_date,
+            age_groups=tuple(age_groups),
         )
 
         logger.debug(
@@ -209,6 +216,18 @@ class MetadataTagger:
             if any(kw in text_lower for kw in keywords):
                 return group
         return "all"
+
+    @staticmethod
+    def _detect_age_groups(text_lower: str) -> list:
+        """
+        Return EVERY age group whose keywords appear (most specific first).
+
+        If nothing matches the chunk is universal: ["all"]. The retriever always
+        includes "all" in its filter, so universal chunks are never hidden.
+        """
+        found = [group for keywords, group in _AGE_KEYWORD_MAP
+                 if any(kw in text_lower for kw in keywords)]
+        return found or ["all"]
 
     @staticmethod
     def _detect_urgency(text_lower: str) -> UrgencyRelevance:
