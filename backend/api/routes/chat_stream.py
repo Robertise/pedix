@@ -46,6 +46,7 @@ class RegisterRequest(BaseModel):
     session_id: str
     message:    str
     profile_id: Optional[str] = None
+    lang:       Optional[str] = None   # "en" | "vi" | "auto"/omitted = detect
 
 
 class RegisterResponse(BaseModel):
@@ -92,6 +93,7 @@ async def register_message(
         message=req.message,
         profile_id=req.profile_id,
         user_id=user_id,
+        lang=req.lang,
     )
     return RegisterResponse(request_id=request_id)
 
@@ -105,6 +107,7 @@ async def _sse_generator(agent, pending_req, child_profile):
             session_id=pending_req.session_id,
             child_profile=child_profile,
             user_id=pending_req.user_id,
+            lang=pending_req.lang,
         ):
             yield f"data: {sse_event.model_dump_json()}\n\n"
     except Exception as exc:

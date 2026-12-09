@@ -36,7 +36,7 @@ from agent.models import (
     SSEStageEvent,
     StageNames,
 )
-from agent.stage_content_check import ContentCheck, GREETING_RESPONSE_TEXT
+from agent.stage_content_check import ContentCheck
 from agent.stage0_safety import PediatricEmergencyScreen
 from agent.stage1_analysis import Stage1Analyzer, IntentDetector
 from agent.stage_general_rag import GeneralRAGHandler
@@ -48,8 +48,16 @@ from common.age_utils import AgeGroup, map_age_to_group
 from db.session_store import SessionStore
 from db.analytics_store import AnalyticsStore
 from guardrails.output_validator import OutputValidator
+from localization import Locale, resolve_locale
 
 logger = logging.getLogger(__name__)
+
+# Matches the topic inside the assistant's own confirmation prompt, per language.
+# Keep in sync with "confirmation_prompt" in localization/messages/<lang>.json.
+_CONFIRMATION_TOPIC_PATTERNS = (
+    r"Are you asking about (.+?) to learn in general",       # en
+    r"Bạn đang hỏi về (.+?) để tìm hiểu chung",               # vi
+)
 
 
 class PedixAgent:
@@ -66,23 +74,8 @@ class PedixAgent:
     CONFIRM_TRIAGE_PREFIX = "__CONFIRM_TRIAGE__"
     GENERAL_INTRO_PREFIX = "__GENERAL_INTRO__"
 
-    # Rich intro response returned when user clicks 'Learn about children's health'.
-    # Predefined — no RAG needed, covers what the KB actually contains.
-    GENERAL_INTRO_RESPONSE = (
-        "I'm here to help with general pediatric health questions! "
-        "Here are some topics I can answer:\n\n"
-        "- **Fever management** — when to worry, how to treat at home, warning signs\n"
-        "- **Respiratory illnesses** — RSV, croup, bronchiolitis, coughs, wheezing\n"
-        "- **Ear & throat infections** — recognising symptoms, when to see a doctor\n"
-        "- **Stomach bugs & diarrhea** — rehydration, when to seek care\n"
-        "- **Skin conditions** — rashes, eczema, jaundice in newborns\n"
-        "- **Vaccinations** — recommended schedules, common side effects\n"
-        "- **Nutrition & feeding** — breastfeeding, introducing solids, age-appropriate food\n"
-        "- **Growth & development** — developmental milestones, red flags\n"
-        "- **Medications** — paracetamol and ibuprofen dosing, safety guidelines\n\n"
-        "Feel free to ask any specific question and I'll provide evidence-based information "
-        "from WHO, CDC, and AAP guidelines."
-    )
+    # The 'Learn about children's health' intro and other canned texts live in the
+    # localization catalogs (localization/messages/<lang>.json), not here.
 
     def __init__(
         self,
@@ -116,6 +109,7 @@ class PedixAgent:
         session_id: str,
         child_profile: Optional[ChildProfile] = None,
         user_id: Optional[str] = None,
+        lang: Optional[str] = None,
     ) -> AgentResponse:
         """
         Execute the full agentic pipeline for a single parent message.
@@ -125,12 +119,15 @@ class PedixAgent:
             session_id: Existing session ID for conversation history.
             child_profile: Optional attached child profile (provides DOB + history).
             user_id: Authenticated user ID (None for anonymous sessions).
+            lang: Response language requested by the UI ("en", "vi", or None/"auto"
+                to detect from the message).
 
         Returns:
             AgentResponse — either "emergency", "clarification", or "recommendation".
         """
         trace = ReasoningTrace()
         profile_dob = child_profile.dob if child_profile else None
+        locale = resolve_locale(lang, message)
 
         # ── CONFIRMATION TOKEN DETECTION (must be first — before Stage 0) ─────
         # Frontend prefixes confirmation button presses with a special token so
@@ -144,6 +141,7 @@ class PedixAgent:
                 session_id=session_id,
                 user_id=user_id,
                 trace=trace,
+                locale=locale,
             )
 
         if message.startswith(self.CONFIRM_TRIAGE_PREFIX):
@@ -156,7 +154,7 @@ class PedixAgent:
             clean_message = message[len(self.GENERAL_INTRO_PREFIX):].strip()
             session = await self.session_store.get_session(session_id)
             await self.session_store.append_message(session_id, "user", clean_message)
-            await self.session_store.append_message(session_id, "assistant", self.GENERAL_INTRO_RESPONSE)
+            await self.session_store.append_message(session_id, "assistant", locale.t("general_intro"))
             await self.analytics_store.log_query(
                 session_id=session_id,
                 user_id=user_id,
@@ -167,7 +165,7 @@ class PedixAgent:
             )
             return AgentResponse(
                 type="general",
-                parent_message=self.GENERAL_INTRO_RESPONSE,
+                parent_message=locale.t("general_intro"),
                 reasoning_trace=trace,
                 session_id=session_id,
             )
@@ -199,8 +197,7 @@ class PedixAgent:
             parent_message_str = (
                 f"⚠️ **{red_flag.reason}**\n\n"
                 f"{red_flag.immediate_action}\n\n"
-                "Please consult a qualified pediatric healthcare professional "
-                "for proper evaluation."
+                f"{locale.t('emergency_footer')}"
             )
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", parent_message_str)
@@ -222,7 +219,7 @@ class PedixAgent:
         trace.content_check = {"passed": content_check.should_pass, "reason": content_check.reason}
 
         if not content_check.should_pass:
-            greeting_msg = GREETING_RESPONSE_TEXT
+            greeting_msg = locale.t("greeting")
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", greeting_msg)
             await self.analytics_store.log_query(
@@ -246,9 +243,7 @@ class PedixAgent:
 
         if intent.intent == IntentType.HIGH_STAKES_GENERAL:
             confirmation_msg = (
-                f"I want to make sure I give you the right information. "
-                f"Are you asking about {intent.topic_summary} to learn in general, "
-                f"or is your child currently experiencing this?"
+                locale.t("confirmation_prompt", topic=intent.topic_summary)
             )
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", confirmation_msg)
@@ -264,8 +259,8 @@ class PedixAgent:
                 type="confirmation",
                 parent_message=confirmation_msg,
                 confirmation_options=[
-                    "My child is experiencing this right now",
-                    "I'm asking to learn in general",
+                    locale.t("confirmation_option_now"),
+                    locale.t("confirmation_option_general"),
                 ],
                 reasoning_trace=trace,
                 session_id=session_id,
@@ -302,18 +297,13 @@ class PedixAgent:
 
         # If age unknown, ask for it before anything else
         if not analysis.child_age_resolved:
-            parent_message_str = (
-                "To give you the most appropriate guidance, I need to know your "
-                "child's age. Could you please tell me how old they are?"
-            )
-            age_options = analysis.clarification_options or [
-                "2 months old", "6 months old", "2 years old", "4 years old"
-            ]
+            parent_message_str = locale.t("age_question")
+            age_options = analysis.clarification_options or locale.tl("age_options")
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", parent_message_str)
             return AgentResponse(
                 type="clarification",
-                clarification_questions=["How old is your child?"],
+                clarification_questions=[locale.t("age_question_short")],
                 clarification_options=age_options,
                 parent_message=parent_message_str,
                 reasoning_trace=trace,
@@ -323,14 +313,12 @@ class PedixAgent:
         # If other clarification needed
         if analysis.needs_clarification:
             questions = analysis.clarification_questions or [
-                "Could you tell me more about the symptoms?"
+                locale.t("clarify_default_question")
             ]
-            # Fallback symptom choices in English if LLM returns empty clarification options
-            options = analysis.clarification_options if (analysis.clarification_options and len(analysis.clarification_options) > 0) else [
-                "Fever", "Cough & Cold", "Vomiting / Diarrhea", "Skin Rash"
-            ]
+            # Fallback symptom choices (in the user's language) if the LLM returns no options
+            options = analysis.clarification_options if (analysis.clarification_options and len(analysis.clarification_options) > 0) else locale.tl("clarify_default_options")
             parent_message_str = (
-                "I have a few questions to better understand your child's situation:\n\n"
+                locale.t("clarify_intro") + "\n\n"
                 + "\n".join(f"- {q}" for q in questions)
             )
             await self.session_store.append_message(session_id, "user", message)
@@ -401,7 +389,7 @@ class PedixAgent:
                 "Output validator flagged pattern: %s — using safe fallback",
                 validation.flagged_pattern,
             )
-            safe_text = self._safe_fallback_text(session_id, validation.flagged_pattern)
+            safe_text = self._safe_fallback_text(session_id, validation.flagged_pattern, locale)
         else:
             safe_text = output.text
 
@@ -468,6 +456,7 @@ class PedixAgent:
         session_id: str,
         child_profile: Optional[ChildProfile] = None,
         user_id: Optional[str] = None,
+        lang: Optional[str] = None,
     ):
         """
         Streaming version of run(). Yields SSEStageEvent at each stage boundary.
@@ -478,12 +467,13 @@ class PedixAgent:
         """
         trace = ReasoningTrace()
         profile_dob = child_profile.dob if child_profile else None
+        locale = resolve_locale(lang, message)
         start_time = time.monotonic()
 
         # ── Confirmation token detection (same as run()) ──────────────────────────
         if message.startswith(self.CONFIRM_GENERAL_PREFIX):
             clean_message = message[len(self.CONFIRM_GENERAL_PREFIX):].strip()
-            result = await self._handle_confirm_general(clean_message, session_id, user_id, trace)
+            result = await self._handle_confirm_general(clean_message, session_id, user_id, trace, locale)
             yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=result.model_dump())
             yield SSEStageEvent(event=SSEEventType.DONE)
             return
@@ -494,10 +484,10 @@ class PedixAgent:
         if message.startswith(self.GENERAL_INTRO_PREFIX):
             clean_message = message[len(self.GENERAL_INTRO_PREFIX):].strip()
             await self.session_store.append_message(session_id, "user", clean_message)
-            await self.session_store.append_message(session_id, "assistant", self.GENERAL_INTRO_RESPONSE)
+            await self.session_store.append_message(session_id, "assistant", locale.t("general_intro"))
             await self.analytics_store.log_query(session_id=session_id, user_id=user_id,
                 urgency_level="n/a", age_group=None, iterations=0, intent_type="general_intro")
-            result = AgentResponse(type="general", parent_message=self.GENERAL_INTRO_RESPONSE,
+            result = AgentResponse(type="general", parent_message=locale.t("general_intro"),
                                    reasoning_trace=trace, session_id=session_id)
             yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=result.model_dump())
             yield SSEStageEvent(event=SSEEventType.DONE)
@@ -529,7 +519,7 @@ class PedixAgent:
         if red_flag and red_flag.detected:
             emergency_age_group = map_age_to_group(screened_age_days) if screened_age_days else None
             parent_msg = (f"⚠️ **{red_flag.reason}**\n\n{red_flag.immediate_action}\n\n"
-                          "Please consult a qualified pediatric healthcare professional.")
+                          f"{locale.t('emergency_footer')}")
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", parent_msg)
             await self.analytics_store.log_query(session_id=session_id, user_id=user_id,
@@ -560,10 +550,10 @@ class PedixAgent:
 
         if not content_check.should_pass:
             await self.session_store.append_message(session_id, "user", message)
-            await self.session_store.append_message(session_id, "assistant", GREETING_RESPONSE_TEXT)
+            await self.session_store.append_message(session_id, "assistant", locale.t("greeting"))
             await self.analytics_store.log_query(session_id=session_id, user_id=user_id,
                 urgency_level="n/a", age_group=None, iterations=0, intent_type="greeting")
-            result = AgentResponse(type="greeting", parent_message=GREETING_RESPONSE_TEXT,
+            result = AgentResponse(type="greeting", parent_message=locale.t("greeting"),
                                    reasoning_trace=trace, session_id=session_id)
             yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=result.model_dump())
             yield SSEStageEvent(event=SSEEventType.DONE)
@@ -590,16 +580,14 @@ class PedixAgent:
 
         if intent.intent == IntentType.HIGH_STAKES_GENERAL:
             confirmation_msg = (
-                f"I want to make sure I give you the right information. "
-                f"Are you asking about {intent.topic_summary} to learn in general, "
-                f"or is your child currently experiencing this?"
+                locale.t("confirmation_prompt", topic=intent.topic_summary)
             )
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", confirmation_msg)
             await self.analytics_store.log_query(session_id=session_id, user_id=user_id,
                 urgency_level="n/a", age_group=None, iterations=0, intent_type="confirmation")
             result = AgentResponse(type="confirmation", parent_message=confirmation_msg,
-                                   confirmation_options=["My child is experiencing this right now", "I'm asking to learn in general"],
+                                   confirmation_options=[locale.t("confirmation_option_now"), locale.t("confirmation_option_general")],
                                    reasoning_trace=trace, session_id=session_id)
             yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=result.model_dump())
             yield SSEStageEvent(event=SSEEventType.DONE)
@@ -645,13 +633,11 @@ class PedixAgent:
         )
 
         if not analysis.child_age_resolved:
-            parent_message_str = "To give you the most appropriate guidance, I need to know your child's age. Could you please tell me how old they are?"
-            age_options = analysis.clarification_options or [
-                "2 months old", "6 months old", "2 years old", "4 years old"
-            ]
+            parent_message_str = locale.t("age_question")
+            age_options = analysis.clarification_options or locale.tl("age_options")
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", parent_message_str)
-            result = AgentResponse(type="clarification", clarification_questions=["How old is your child?"],
+            result = AgentResponse(type="clarification", clarification_questions=[locale.t("age_question_short")],
                                    clarification_options=age_options,
                                    parent_message=parent_message_str, reasoning_trace=trace, session_id=session_id)
             yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=result.model_dump())
@@ -659,12 +645,10 @@ class PedixAgent:
             return
 
         if analysis.needs_clarification:
-            questions = analysis.clarification_questions or ["Could you tell me more about the symptoms?"]
-            # Fallback symptom choices in English if LLM returns empty clarification options
-            options = analysis.clarification_options if (analysis.clarification_options and len(analysis.clarification_options) > 0) else [
-                "Fever", "Cough & Cold", "Vomiting / Diarrhea", "Skin Rash"
-            ]
-            parent_message_str = "I have a few questions to better understand your child's situation:\n\n" + "\n".join(f"- {q}" for q in questions)
+            questions = analysis.clarification_questions or [locale.t("clarify_default_question")]
+            # Fallback symptom choices (in the user's language) if the LLM returns no options
+            options = analysis.clarification_options if (analysis.clarification_options and len(analysis.clarification_options) > 0) else locale.tl("clarify_default_options")
+            parent_message_str = locale.t("clarify_intro") + "\n\n" + "\n".join(f"- {q}" for q in questions)
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", parent_message_str)
             result = AgentResponse(type="clarification", clarification_questions=questions,
@@ -778,7 +762,7 @@ class PedixAgent:
 
         # ── Output Validation ─────────────────────────────────────────────────────
         validation = self.output_validator.validate(output.text)
-        safe_text = output.text if validation.safe else self._safe_fallback_text(session_id, validation.flagged_pattern)
+        safe_text = output.text if validation.safe else self._safe_fallback_text(session_id, validation.flagged_pattern, locale)
 
         # ── Session Persistence (IMPORTANT: must happen before FINAL_RESPONSE) ────
         # Both user message and assistant response are persisted here.
@@ -806,7 +790,7 @@ class PedixAgent:
         yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=final_response.model_dump())
         yield SSEStageEvent(event=SSEEventType.DONE)
 
-    def _safe_fallback_text(self, session_id: str, flagged_pattern: str) -> str:
+    def _safe_fallback_text(self, session_id: str, flagged_pattern: str, locale: Locale) -> str:
         """
         Return a safe fallback message when the output validator fires.
         Logs the flagged pattern for review.
@@ -816,13 +800,7 @@ class PedixAgent:
             session_id,
             flagged_pattern,
         )
-        return (
-            "I'm not able to provide a specific assessment for this situation. "
-            "Please consult a qualified pediatric healthcare professional for proper evaluation. "
-            "If you are concerned about your child's wellbeing right now, "
-            "please contact your local emergency services or go to the nearest "
-            "Pediatric Emergency Department."
-        )
+        return locale.t("safe_fallback")
 
     def _extract_topic_from_confirmation(
         self, history: list[dict], fallback: str
@@ -842,11 +820,11 @@ class PedixAgent:
                 continue
             content = msg.get("content", "")
             # Match the standard phrasing produced by the orchestrator
-            match = _re.search(
-                r"Are you asking about (.+?) to learn in general",
-                content,
-                _re.IGNORECASE,
-            )
+            match = None
+            for pattern in _CONFIRMATION_TOPIC_PATTERNS:
+                match = _re.search(pattern, content, _re.IGNORECASE)
+                if match:
+                    break
             if match:
                 topic = match.group(1).strip()
                 logger.info("Extracted confirmation topic from history: %r", topic)
@@ -863,6 +841,7 @@ class PedixAgent:
         session_id: str,
         user_id: Optional[str],
         trace: "ReasoningTrace",
+        locale: Optional[Locale] = None,
     ) -> AgentResponse:
         """
         Handle the CONFIRM_GENERAL confirmation path.

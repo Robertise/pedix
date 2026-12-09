@@ -40,6 +40,8 @@ class MessageRequest(BaseModel):
     session_id: str
     message: str
     profile_id: Optional[str] = None
+    # Response language chosen in the UI: "en", "vi", or "auto"/omitted to detect.
+    lang: Optional[str] = None
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -95,6 +97,7 @@ async def send_message(
             session_id=req.session_id,
             child_profile=profile,
             user_id=user_id,
+            lang=req.lang,
         )
         return response.model_dump()
     except RuntimeError as exc:
