@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 /**
  * Client-side age utilities for Pedix frontend.
  * Mirrors common/age_utils.py logic for UI display purposes.
@@ -21,23 +23,24 @@ export function ageDaysFromDob(dob) {
  * @returns {string}  e.g. "14 days old", "3 months old", "2 years 1 month old"
  */
 export function ageDaysToDisplay(ageDays) {
-  if (ageDays === null || ageDays === undefined) return 'Unknown age'
+  const t = i18n.t.bind(i18n)
+  if (ageDays === null || ageDays === undefined) return t('age.unknown')
 
-  if (ageDays < 28) {
-    return `${ageDays} ${ageDays === 1 ? 'day' : 'days'} old`
-  }
+  if (ageDays < 28) return t('age.days', { count: ageDays })
 
-  if (ageDays < 365) {
-    const months = Math.floor(ageDays / 30)
-    return `${months} ${months === 1 ? 'month' : 'months'} old`
-  }
+  if (ageDays < 365) return t('age.months', { count: Math.floor(ageDays / 30) })
 
   const years = Math.floor(ageDays / 365)
   const remainingMonths = Math.floor((ageDays % 365) / 30)
   if (remainingMonths > 0) {
-    return `${years} ${years === 1 ? 'year' : 'years'} ${remainingMonths} ${remainingMonths === 1 ? 'month' : 'months'} old`
+    return t('age.yearsMonths', {
+      years,
+      months: remainingMonths,
+      yearsWord: t('age.year', { count: years }),
+      monthsWord: t('age.month', { count: remainingMonths }),
+    })
   }
-  return `${years} ${years === 1 ? 'year' : 'years'} old`
+  return t('age.yearsOnly', { count: years })
 }
 
 /**

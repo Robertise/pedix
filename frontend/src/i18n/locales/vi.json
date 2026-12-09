@@ -1,0 +1,262 @@
+{
+  "app": {
+    "title": "Pedix - Trợ lý định hướng chăm sóc nhi khoa",
+    "tagline": "Trợ lý định hướng chăm sóc nhi khoa"
+  },
+  "lang": {
+    "label": "Ngôn ngữ",
+    "en": "English",
+    "vi": "Tiếng Việt"
+  },
+  "nav": {
+    "openMenu": "Mở menu và nhật ký suy luận",
+    "theme": "Giao diện",
+    "dark": "Tối",
+    "light": "Sáng",
+    "lightMode": "Chế độ sáng",
+    "darkMode": "Chế độ tối",
+    "childProfiles": "Hồ sơ của bé",
+    "systemAnalytics": "Thống kê hệ thống",
+    "signOut": "Đăng xuất",
+    "logIn": "Đăng nhập"
+  },
+  "chat": {
+    "title": "Hôm nay tôi có thể giúp gì cho bạn?",
+    "thinking": "Đang suy nghĩ...",
+    "privacy": "Thông tin của bạn được bảo mật. Đây không phải chẩn đoán y khoa.",
+    "placeholderShort": "Đặt câu hỏi...",
+    "placeholderShortNoProfile": "Mô tả triệu chứng...",
+    "placeholderLong": "Đặt câu hỏi tiếp theo hoặc mô tả triệu chứng...",
+    "placeholderLongNoProfile": "Mô tả triệu chứng của bé (hãy chọn hồ sơ ở phía trên)...",
+    "errConnect": "Không thể kết nối tới máy chủ.",
+    "errSend": "Gửi tin nhắn thất bại. Vui lòng thử lại.",
+    "errLost": "Mất kết nối. Vui lòng thử lại.",
+    "errTitle": "Đã xảy ra lỗi",
+    "errUnexpected": "Đã xảy ra lỗi không mong muốn.",
+    "starterSymptomsLabel": "Hỏi về triệu chứng của bé",
+    "starterSymptomsMessage": "Tôi muốn hỏi về triệu chứng của con tôi.",
+    "starterSymptomsDesc": "Nhận hướng dẫn chăm sóc phù hợp với độ tuổi",
+    "starterGeneralLabel": "Tìm hiểu về sức khỏe trẻ em",
+    "starterGeneralMessage": "Tôi có một câu hỏi chung về sức khỏe trẻ em.",
+    "starterGeneralDesc": "Khám phá các chủ đề sức khỏe nhi khoa",
+    "generalKnowledge": "Kiến thức chung",
+    "generalDisclaimer": "Chỉ là thông tin sức khỏe chung, không thay thế tư vấn của chuyên gia y tế.",
+    "clarifyIntro": "Để hiểu rõ hơn tình huống, tôi cần thêm một chút thông tin:",
+    "selectOption": "Chọn một đáp án:",
+    "emergency": "KHẨN CẤP",
+    "callEmergency": "Gọi cấp cứu ngay",
+    "doRightNow": "Việc cần làm NGAY BÂY GIỜ:",
+    "careSetting": "Nơi chăm sóc đề xuất",
+    "timeframe": "Thời gian",
+    "timeframeValue": "Tùy theo nơi chăm sóc",
+    "fdaTitle": "An toàn thuốc cho trẻ em (OpenFDA) — {{drug}}",
+    "fdaTop": "Các phản ứng có hại thường được báo cáo ở trẻ em (tổng {{total}} báo cáo):",
+    "fdaNone": "Không tìm thấy nhóm phản ứng có hại nào cho trẻ 0–5 tuổi trong cơ sở dữ liệu FAERS.",
+    "whatYouCanDo": "Việc bạn có thể làm ngay:",
+    "warningSigns": "Dấu hiệu nguy hiểm — hãy đưa bé đi khám ngay:",
+    "notDiagnosis": "Đây không phải chẩn đoán y khoa. Hãy tin vào trực giác của bạn và tìm sự trợ giúp y tế nếu lo lắng."
+  },
+  "careSetting": {
+    "Pediatric ED": "Cấp cứu nhi",
+    "Urgent Care": "Phòng khám cấp cứu",
+    "Pediatrician": "Bác sĩ nhi khoa",
+    "Home monitoring": "Theo dõi tại nhà"
+  },
+  "urgency": {
+    "emergency": "KHẨN CẤP",
+    "urgent": "CẦN GẤP",
+    "soon": "SỚM ĐI KHÁM",
+    "routine": "THƯỜNG QUY",
+    "self_care": "TỰ CHĂM SÓC"
+  },
+  "checklist": {
+    "title": "Trước khi đi khám",
+    "ready": "{{checked}}/{{total}} đã sẵn sàng",
+    "copyTitle": "Sao chép danh sách vào bộ nhớ tạm",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép!",
+    "downloadTitle": "Tải danh sách (.txt)",
+    "export": "Xuất",
+    "docTitle": "Pedix — Danh sách chuẩn bị trước khi khám",
+    "docDate": "Ngày",
+    "fileName": "Pedix_DanhSach_TruocKhiKham"
+  },
+  "sources": {
+    "title": "Hướng dẫn được tham khảo",
+    "fallback": "Hướng dẫn lâm sàng"
+  },
+  "stale": {
+    "title": "Cân nặng của {{name}} có thay đổi không?",
+    "daysAgo": "{{count}} ngày trước",
+    "body": "Hồ sơ này được cập nhật lần cuối hơn 30 ngày trước. Cập nhật cân nặng giúp hướng dẫn phân loại chính xác hơn theo tuổi và cân nặng.",
+    "later": "Nhắc lại sau",
+    "update": "Cập nhật ngay"
+  },
+  "trace": {
+    "title": "Nhật ký suy luận",
+    "show": "Hiện nhật ký suy luận",
+    "collapse": "Thu gọn bảng",
+    "resize": "Kéo để đổi kích thước",
+    "vertical": "Suy luận",
+    "live": "Trực tiếp",
+    "waiting": "Đang chờ AI phân tích…",
+    "empty": "Các bước suy luận lâm sàng sẽ hiển thị ở đây.",
+    "iterations_other": "Đã hoàn thành {{count}} vòng lặp",
+    "total": "tổng cộng",
+    "view": "Xem",
+    "hide": "Ẩn",
+    "summary": {
+      "greeting": "Đã kiểm tra tin nhắn và đáp lại lời chào",
+      "error": "Gặp lỗi xử lý nội bộ",
+      "emergency": "Phát hiện dấu hiệu cấp cứu trong bước kiểm tra an toàn",
+      "general": "Nhận diện câu hỏi chung và truy xuất cơ sở kiến thức",
+      "confirmation": "Ý định chưa rõ, đã yêu cầu xác nhận",
+      "clarification": "Đã phân tích tin nhắn và hỏi thêm thông tin lâm sàng còn thiếu",
+      "default": "Đã xử lý nhật ký suy luận lâm sàng",
+      "recDefault": "Đã phân tích biểu hiện lâm sàng và đưa ra khuyến nghị",
+      "analyzed": "phân tích triệu chứng",
+      "retrieved": "truy xuất hướng dẫn",
+      "retrievedN": "truy xuất {{count}} hướng dẫn",
+      "reasoned": "suy luận lộ trình chăm sóc",
+      "and": " và ",
+      "andLast": ", và "
+    }
+  },
+  "stages": {
+    "stage0": {
+      "label": "Kiểm tra an toàn",
+      "running": "Đang kiểm tra dấu hiệu cấp cứu...",
+      "description": "Dấu hiệu cấp cứu nhi khoa — khớp từ khóa và kiểm tra ngữ cảnh bằng Haiku"
+    },
+    "content_check": {
+      "label": "Kiểm tra nội dung",
+      "running": "Đang kiểm tra tin nhắn của bạn...",
+      "description": "Lọc đầu vào theo quy tắc — lời chào, quá mơ hồ, thiếu nội dung"
+    },
+    "intent": {
+      "label": "Phân loại ý định",
+      "running": "Đang hiểu nhu cầu của bạn...",
+      "description": "Sonnet tool_use: TRIAGE / GENERAL / HIGH_STAKES_GENERAL"
+    },
+    "stage1": {
+      "label": "Phân tích câu hỏi",
+      "running": "Đang phân tích triệu chứng...",
+      "description": "Nhận diện độ tuổi và phân tích triệu chứng"
+    },
+    "stage2": {
+      "label": "Truy xuất",
+      "running": "Đang truy xuất hướng dẫn...",
+      "description": "Truy xuất hướng dẫn theo nhóm tuổi từ Qdrant"
+    },
+    "stage3": {
+      "label": "Suy luận lộ trình",
+      "running": "Đang suy luận lộ trình chăm sóc...",
+      "description": "Đánh giá lộ trình chăm sóc và mức khẩn cấp theo ESI v4"
+    },
+    "openfda_lookup": {
+      "label": "An toàn thuốc",
+      "running": "Đang kiểm tra an toàn thuốc...",
+      "description": "Tra cứu phản ứng có hại ở trẻ em từ OpenFDA FAERS"
+    },
+    "stage4": {
+      "label": "Rà soát",
+      "running": "Đang kiểm tra lại câu trả lời...",
+      "description": "Kiểm tra tính đầy đủ và chính xác"
+    },
+    "stage5": {
+      "label": "Tạo câu trả lời",
+      "running": "Đang viết câu trả lời...",
+      "description": ""
+    }
+  },
+  "profile": {
+    "guest": "Chế độ khách",
+    "none": "Chưa có hồ sơ",
+    "manage": "Quản lý hồ sơ",
+    "create": "Tạo hồ sơ mới",
+    "confirmSwitch": "Bạn đang có một cuộc trò chuyện. Đổi hồ sơ sẽ xóa lịch sử trò chuyện hiện tại. Bạn có muốn tiếp tục không?",
+    "edit": "Sửa hồ sơ",
+    "new": "Hồ sơ mới",
+    "intro": "Cung cấp thông tin cơ bản để nhận lộ trình chăm sóc phù hợp.",
+    "name": "Tên / biệt danh của bé",
+    "dob": "Ngày sinh",
+    "gender": "Giới tính",
+    "weight": "Cân nặng (kg) - Không bắt buộc",
+    "conditions": "Bệnh lý nền (cách nhau bằng dấu phẩy) - Không bắt buộc",
+    "conditionsPlaceholder": "ví dụ: Hen, Chàm",
+    "genderUnknown": "Không muốn nêu",
+    "genderMale": "Nam",
+    "genderFemale": "Nữ",
+    "genderOther": "Khác",
+    "cancel": "Hủy",
+    "save": "Lưu hồ sơ",
+    "saving": "Đang lưu...",
+    "saveFailed": "Lưu hồ sơ thất bại."
+  },
+  "age": {
+    "unknown": "Chưa rõ tuổi",
+    "days_other": "{{count}} ngày tuổi",
+    "months_other": "{{count}} tháng tuổi",
+    "yearsOnly_other": "{{count}} tuổi",
+    "yearsMonths": "{{years}} tuổi {{months}} tháng",
+    "year_other": "tuổi",
+    "month_other": "tháng"
+  },
+  "auth": {
+    "title": {
+      "login": "Chào mừng trở lại",
+      "register": "Tạo tài khoản",
+      "verified": "Đã xác minh email!",
+      "verify": "Xác minh email của bạn"
+    },
+    "sub": {
+      "login": "Đăng nhập để đồng bộ hồ sơ và lịch sử trò chuyện.",
+      "register": "Tham gia Pedix để nhận hướng dẫn phù hợp với bé.",
+      "verified": "Tài khoản đã sẵn sàng. Đang đăng nhập…",
+      "codeSent": "Chúng tôi đã gửi mã 6 chữ số tới {{email}}"
+    },
+    "rule_length": "Ít nhất 8 ký tự",
+    "rule_uppercase": "Một chữ hoa (A–Z)",
+    "rule_lowercase": "Một chữ thường (a–z)",
+    "rule_number": "Một chữ số (0–9)",
+    "rule_special": "Một ký tự đặc biệt (!@#$…)",
+    "enterCode": "Nhập mã xác minh →",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "hidePw": "Ẩn mật khẩu",
+    "showPw": "Hiện mật khẩu",
+    "signingIn": "Đang đăng nhập…",
+    "signIn": "Đăng nhập",
+    "creating": "Đang tạo tài khoản…",
+    "createAccount": "Tạo tài khoản",
+    "code": "Mã xác minh",
+    "spam": "Hãy kiểm tra thư mục spam nếu bạn không thấy email.",
+    "verifying": "Đang xác minh…",
+    "verifyEmail": "Xác minh email",
+    "resendIn": "Gửi lại mã sau {{seconds}} giây",
+    "resend": "Gửi lại mã",
+    "redirecting": "Đang chuyển tới trang đăng nhập…",
+    "noAccount": "Bạn chưa có tài khoản? ",
+    "haveAccount": "Bạn đã có tài khoản? ",
+    "signUp": "Đăng ký",
+    "logIn": "Đăng nhập",
+    "wrongEmail": "Sai email?",
+    "goBack": "Quay lại"
+  },
+  "profilesPage": {
+    "title": "Quản lý hồ sơ",
+    "back": "Quay lại trò chuyện",
+    "add": "Thêm hồ sơ",
+    "emptyTitle": "Chưa có hồ sơ",
+    "emptyBody": "Tạo hồ sơ cho bé để nhận lộ trình chăm sóc nhi khoa phù hợp và lưu hồ sơ sức khỏe.",
+    "first": "Tạo hồ sơ đầu tiên",
+    "dob": "Ngày sinh",
+    "weight": "Cân nặng",
+    "conditions": "Bệnh lý nền",
+    "stale": "Vui lòng xem lại và cập nhật cân nặng/bệnh lý.",
+    "edit": "Sửa hồ sơ",
+    "delete": "Xóa",
+    "confirmDelete": "Bạn có chắc muốn xóa hồ sơ này không? Thao tác này không thể hoàn tác.",
+    "deleteFailed": "Xóa hồ sơ thất bại. Vui lòng thử lại."
+  }
+}

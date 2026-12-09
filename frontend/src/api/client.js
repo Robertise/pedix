@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { useAuthStore } from '../store/authStore'
 import { useAppStore } from '../store/appStore'
+import { currentLang } from '../i18n'
 
 // In development, Vite proxies /api → localhost:8000
 // In production, update VITE_API_BASE_URL env var
@@ -82,6 +83,7 @@ export const chatApi = {
       session_id: sessionId,
       message,
       profile_id: profileId,
+      lang: currentLang(),   // UI language → reply language ("en" | "vi")
     }),
 
   getHistory: (sessionId) =>
@@ -93,6 +95,7 @@ export const chatApi = {
       session_id: sessionId,
       message,
       profile_id: profileId,
+      lang: currentLang(),   // UI language → reply language ("en" | "vi")
     }),
 
   // Step 2: Open SSE stream by request_id

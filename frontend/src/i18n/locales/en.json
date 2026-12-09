@@ -1,0 +1,268 @@
+{
+  "app": {
+    "title": "Pedix - Pediatric Care Navigator",
+    "tagline": "Pediatric Care Pathway Navigator"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "English",
+    "vi": "Tiếng Việt"
+  },
+  "nav": {
+    "openMenu": "Open Menu & Reasoning Trace",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "lightMode": "Light Mode",
+    "darkMode": "Dark Mode",
+    "childProfiles": "Child Profiles",
+    "systemAnalytics": "System Analytics",
+    "signOut": "Sign out",
+    "logIn": "Log in"
+  },
+  "chat": {
+    "title": "How can I help you today?",
+    "thinking": "Thinking...",
+    "privacy": "Your information is private and secure. Not a medical diagnosis.",
+    "placeholderShort": "Ask a question...",
+    "placeholderShortNoProfile": "Describe symptoms...",
+    "placeholderLong": "Ask a follow-up question or describe symptoms...",
+    "placeholderLongNoProfile": "Describe your child's symptoms (select a profile above)...",
+    "errConnect": "Failed to connect to server.",
+    "errSend": "Failed to send message. Please try again.",
+    "errLost": "Connection lost. Please try again.",
+    "errTitle": "Something went wrong",
+    "errUnexpected": "An unexpected error occurred.",
+    "starterSymptomsLabel": "Ask about my child's symptoms",
+    "starterSymptomsMessage": "I'd like to ask about my child's symptoms.",
+    "starterSymptomsDesc": "Get age-appropriate care guidance",
+    "starterGeneralLabel": "Learn about children's health",
+    "starterGeneralMessage": "I have a general question about children's health.",
+    "starterGeneralDesc": "Explore the pediatric health topics",
+    "generalKnowledge": "General Knowledge",
+    "generalDisclaimer": "General health information only. Not a substitute for professional medical advice.",
+    "clarifyIntro": "To better understand the situation, I need a bit more information:",
+    "selectOption": "Select an option:",
+    "emergency": "EMERGENCY",
+    "callEmergency": "Call Emergency Services Now",
+    "doRightNow": "What to do RIGHT NOW:",
+    "careSetting": "Recommended Care Setting",
+    "timeframe": "Timeframe",
+    "timeframeValue": "As guided by setting",
+    "fdaTitle": "OpenFDA Pediatric Safety — {{drug}}",
+    "fdaTop": "Top reported pediatric adverse events ({{total}} total reports):",
+    "fdaNone": "No adverse reaction clusters found for age 0–5 in FAERS database.",
+    "whatYouCanDo": "What You Can Do Now:",
+    "warningSigns": "Warning Signs — Seek Care Immediately:",
+    "notDiagnosis": "This is not a medical diagnosis. Trust your instincts and seek medical help if concerned."
+  },
+  "careSetting": {
+    "Pediatric ED": "Pediatric ED",
+    "Urgent Care": "Urgent Care",
+    "Pediatrician": "Pediatrician",
+    "Home monitoring": "Home monitoring"
+  },
+  "urgency": {
+    "emergency": "EMERGENCY",
+    "urgent": "URGENT",
+    "soon": "SEE SOON",
+    "routine": "ROUTINE",
+    "self_care": "SELF CARE"
+  },
+  "checklist": {
+    "title": "Before Your Visit",
+    "ready": "{{checked}}/{{total}} Ready",
+    "copyTitle": "Copy checklist to clipboard",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "downloadTitle": "Download checklist (.txt)",
+    "export": "Export",
+    "docTitle": "Pedix — Pre-Visit Checklist",
+    "docDate": "Date",
+    "fileName": "Pedix_PreVisit_Checklist"
+  },
+  "sources": {
+    "title": "Guidelines Referenced",
+    "fallback": "Clinical guideline"
+  },
+  "stale": {
+    "title": "Has {{name}}'s weight changed?",
+    "daysAgo": "{{count}} days ago",
+    "body": "This profile was last updated over 30 days ago. Updating weight ensures accurate age and weight-stratified triage guidance.",
+    "later": "Remind Later",
+    "update": "Update Now"
+  },
+  "trace": {
+    "title": "Reasoning Trace",
+    "show": "Show reasoning trace",
+    "collapse": "Collapse panel",
+    "resize": "Drag to resize",
+    "vertical": "Reasoning",
+    "live": "Live",
+    "waiting": "Waiting for AI analysis…",
+    "empty": "Clinical reasoning steps will appear here.",
+    "iterations_one": "{{count}} iteration completed",
+    "iterations_other": "{{count}} iterations completed",
+    "total": "total",
+    "view": "View",
+    "hide": "Hide",
+    "summary": {
+      "greeting": "Screened input and replied to greeting",
+      "error": "Encountered an internal processing error",
+      "emergency": "Detected emergency red flags during safety screen",
+      "general": "Identified general intent and retrieved knowledge base",
+      "confirmation": "Identified ambiguous intent and requested clarification",
+      "clarification": "Analyzed input and requested missing clinical information",
+      "default": "Processed clinical reasoning trace",
+      "recDefault": "Analyzed clinical presentation and formulated recommendation",
+      "analyzed": "analyzed symptoms",
+      "retrieved": "retrieved guidelines",
+      "retrievedN": "retrieved {{count}} guidelines",
+      "reasoned": "reasoned clinical pathway",
+      "and": " and ",
+      "andLast": ", and "
+    }
+  },
+  "stages": {
+    "stage0": {
+      "label": "Safety Screen",
+      "running": "Checking for emergency red flags...",
+      "description": "Pediatric emergency red flags — keyword match + Haiku context check"
+    },
+    "content_check": {
+      "label": "Content Check",
+      "running": "Checking your message...",
+      "description": "Rule-based input filtering — greetings, vague, insufficient content"
+    },
+    "intent": {
+      "label": "Intent Classification",
+      "running": "Understanding what you need...",
+      "description": "Sonnet tool_use: TRIAGE / GENERAL / HIGH_STAKES_GENERAL"
+    },
+    "stage1": {
+      "label": "Query Analysis",
+      "running": "Analyzing the symptoms...",
+      "description": "Age detection and symptom parsing"
+    },
+    "stage2": {
+      "label": "Retrieval",
+      "running": "Retrieving guidelines...",
+      "description": "Age-stratified guideline retrieval from Qdrant"
+    },
+    "stage3": {
+      "label": "Pathway Reasoning",
+      "running": "Reasoning about the care pathway...",
+      "description": "Care pathway and urgency assessment via ESI v4"
+    },
+    "openfda_lookup": {
+      "label": "Medication Safety",
+      "running": "Checking medication safety...",
+      "description": "OpenFDA FAERS pediatric adverse event lookup"
+    },
+    "stage4": {
+      "label": "Reflection",
+      "running": "Double-checking the answer...",
+      "description": "Completeness and accuracy check"
+    },
+    "stage5": {
+      "label": "Generating response",
+      "running": "Writing the response...",
+      "description": ""
+    }
+  },
+  "profile": {
+    "guest": "Guest Mode",
+    "none": "No profiles yet",
+    "manage": "Manage Profiles",
+    "create": "Create New Profile",
+    "confirmSwitch": "You have an active chat. Switching profiles will clear the current chat history. Do you want to proceed?",
+    "edit": "Edit Profile",
+    "new": "New Profile",
+    "intro": "Provide basic information to get tailored care pathways.",
+    "name": "Child's Name / Nickname",
+    "dob": "Date of Birth",
+    "gender": "Gender",
+    "weight": "Weight (kg) - Optional",
+    "conditions": "Medical Conditions (comma separated) - Optional",
+    "conditionsPlaceholder": "e.g. Asthma, Eczema",
+    "genderUnknown": "Prefer not to say",
+    "genderMale": "Male",
+    "genderFemale": "Female",
+    "genderOther": "Other",
+    "cancel": "Cancel",
+    "save": "Save Profile",
+    "saving": "Saving...",
+    "saveFailed": "Failed to save profile."
+  },
+  "age": {
+    "unknown": "Unknown age",
+    "days_one": "{{count}} day old",
+    "days_other": "{{count}} days old",
+    "months_one": "{{count}} month old",
+    "months_other": "{{count}} months old",
+    "yearsOnly_one": "{{count}} year old",
+    "yearsOnly_other": "{{count}} years old",
+    "yearsMonths": "{{years}} {{yearsWord}} {{months}} {{monthsWord}} old",
+    "year_one": "year",
+    "year_other": "years",
+    "month_one": "month",
+    "month_other": "months"
+  },
+  "auth": {
+    "title": {
+      "login": "Welcome Back",
+      "register": "Create Account",
+      "verified": "Email Verified!",
+      "verify": "Verify Your Email"
+    },
+    "sub": {
+      "login": "Sign in to sync your profiles and history.",
+      "register": "Join Pedix for personalised guidance.",
+      "verified": "Your account is ready. Signing you in…",
+      "codeSent": "We sent a 6-digit code to {{email}}"
+    },
+    "rule_length": "At least 8 characters",
+    "rule_uppercase": "One uppercase letter (A–Z)",
+    "rule_lowercase": "One lowercase letter (a–z)",
+    "rule_number": "One number (0–9)",
+    "rule_special": "One special character (!@#$…)",
+    "enterCode": "Enter verification code →",
+    "email": "Email",
+    "password": "Password",
+    "hidePw": "Hide password",
+    "showPw": "Show password",
+    "signingIn": "Signing in…",
+    "signIn": "Sign In",
+    "creating": "Creating account…",
+    "createAccount": "Create Account",
+    "code": "Verification Code",
+    "spam": "Check your spam folder if you don't see it.",
+    "verifying": "Verifying…",
+    "verifyEmail": "Verify Email",
+    "resendIn": "Resend code in {{seconds}}s",
+    "resend": "Resend code",
+    "redirecting": "Redirecting to sign in…",
+    "noAccount": "Don't have an account? ",
+    "haveAccount": "Already have an account? ",
+    "signUp": "Sign up",
+    "logIn": "Log in",
+    "wrongEmail": "Wrong email?",
+    "goBack": "Go back"
+  },
+  "profilesPage": {
+    "title": "Manage Profiles",
+    "back": "Back to chat",
+    "add": "Add Profile",
+    "emptyTitle": "No Profiles Yet",
+    "emptyBody": "Create a child profile to get personalized pediatric care pathways and maintain health records.",
+    "first": "Create Your First Profile",
+    "dob": "DOB",
+    "weight": "Weight",
+    "conditions": "Medical Conditions",
+    "stale": "Please review and update weight/conditions.",
+    "edit": "Edit Profile",
+    "delete": "Delete",
+    "confirmDelete": "Are you sure you want to delete this profile? This action cannot be undone.",
+    "deleteFailed": "Failed to delete profile. Please try again."
+  }
+}
