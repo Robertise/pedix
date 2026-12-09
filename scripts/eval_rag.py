@@ -170,8 +170,11 @@ async def run_evaluation(
         rerank_scores_sum += avg_score
 
         # Age group filter compliance
+        # A chunk is compliant if the child's group (or "all") is among ALL of its age
+        # labels (multi-label `age_groups`), falling back to the legacy single label.
         valid_age_filter = all(
-            c.get("age_group") in [age_group_str, "all"] for c in chunks_top_k
+            any(g in [age_group_str, "all"] for g in (c.get("age_groups") or [c.get("age_group")]))
+            for c in chunks_top_k
         )
         if valid_age_filter:
             age_filter_valid_count += 1
