@@ -128,34 +128,15 @@ def extract_age_days_from_text(text: str) -> Optional[int]:
 
     # 1. Range patterns: "3 - 12 months", "6-12 months", "1-3 years"
     range_match = re.search(r"(\d+)\s*[-–—]\s*(\d+)\s*(days?|weeks?|months?|years?)", text_lower)
-    if range_match:
-        val1 = int(range_match.group(1))
-        val2 = int(range_match.group(2))
-        unit = range_match.group(3)
-        avg = (val1 + val2) / 2.0
-        if "day" in unit:
-            return int(avg)
-        elif "week" in unit:
-            return int(avg * 7)
-        elif "month" in unit:
-            return int(avg * 30)
-        elif "year" in unit:
-            return int(avg * 365)
+    if range_match and _looks_like_age(text_lower, range_match):
+        avg = (int(range_match.group(1)) + int(range_match.group(2))) / 2.0
+        return int(avg * _unit_days(range_match.group(3)))
 
     # 2. "Under / less than" patterns: "under 6 months", "less than 1 year"
     under_match = re.search(r"(?:under|less than|<)\s*(\d+)\s*(days?|weeks?|months?|years?)", text_lower)
-    if under_match:
-        val = int(under_match.group(1))
-        unit = under_match.group(2)
-        half_val = max(1, val / 2.0)
-        if "day" in unit:
-            return int(half_val)
-        elif "week" in unit:
-            return int(half_val * 7)
-        elif "month" in unit:
-            return int(half_val * 30)
-        elif "year" in unit:
-            return int(half_val * 365)
+    if under_match and _looks_like_age(text_lower, under_match):
+        half_val = max(1, int(under_match.group(1)) / 2.0)
+        return int(half_val * _unit_days(under_match.group(2)))
 
     # 3. Explicit patterns with 'old' / 'mo' / 'wk'
     for pattern, unit, multiplier in _AGE_PATTERNS:
@@ -169,22 +150,57 @@ def extract_age_days_from_text(text: str) -> Optional[int]:
         value = int(match.group(1))
         return value * multiplier  # type: ignore[operator]
 
-    # 4. Fallback plain unit patterns: "6 months", "2 years" (without 'old')
+    # 4. Fallback plain unit patterns: "6 months", "2 years" (without 'old').
+    # Only accepted when it really reads as an AGE, not a symptom duration:
+    # "fever for 3 days" must NOT become a 3-day-old newborn.
     plain_match = re.search(r"\b(\d+)\s*(days?|weeks?|months?|years?)\b", text_lower)
-    if plain_match:
-        val = int(plain_match.group(1))
-        unit = plain_match.group(2)
-        if "day" in unit:
-            return val
-        elif "week" in unit:
-            return val * 7
-        elif "month" in unit:
-            return val * 30
-        elif "year" in unit:
-            return val * 365
+    if plain_match and _looks_like_age(text_lower, plain_match):
+        return int(plain_match.group(1)) * _unit_days(plain_match.group(2))
 
     return None
 
+
+# ── Age vs. duration disambiguation ───────────────────────────────────────────
+# A number+unit without the word "old" is ambiguous:
+#   "my baby 3 months"      -> age
+#   "she's 6 weeks"         -> age
+#   "6 months"              -> age (a short reply to "how old is your child?")
+#   "fever for 3 days"      -> DURATION, not age
+#   "fever 3 days"          -> DURATION, not age
+_DURATION_PREFIX = re.compile(
+    r"\b(?:for|since|last|past|within|after|during|over|in|next|another|through|until|by)\s*"
+    r"(?:the\s+)?(?:last\s+|past\s+|next\s+)?$"
+)
+_AGE_SUBJECT_PREFIX = re.compile(
+    r"\b(?:baby|child|son|daughter|infant|toddler|boy|girl|kid|he|she)(?:'s|\s+is|\s+was)?\s*$"
+    r"|\b(?:aged?|turned|turns|just\s+turned)\s*$"
+)
+_ANSWER_FILLER = frozenset({
+    "about", "around", "approximately", "almost", "nearly", "just", "over", "roughly",
+    "like", "is", "it's", "he's", "she's", "they're", "my", "baby", "child", "son",
+    "daughter", "he", "she", "they", "are", "i", "think", "age", "aged", "of", "the",
+    "a", "an", "and", "old", "months", "days", "weeks", "years", "to", "or", "between",
+    "under", "less", "than", "was", "turned", "turns",
+})
+_UNIT_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
+
+
+def _unit_days(unit: str) -> int:
+    return _UNIT_DAYS[unit.rstrip("s")]
+
+
+def _looks_like_age(text_lower: str, match: "re.Match[str]") -> bool:
+    """True if a matched number+unit reads as the child's age rather than a duration."""
+    before = text_lower[: match.start()]
+    if _DURATION_PREFIX.search(before[-30:]):
+        return False
+    if re.match(r"\s*[-–]?\s*old\b", text_lower[match.end():]):
+        return True
+    if _AGE_SUBJECT_PREFIX.search(before[-25:]):
+        return True
+    # Short answer consisting only of the age expression plus filler words.
+    leftover = re.sub(r"[^a-z0-9' ]", " ", before + " " + text_lower[match.end():])
+    return all(tok in _ANSWER_FILLER for tok in leftover.split())
 
 
 def map_age_to_group(age_days: int) -> AgeGroup:
