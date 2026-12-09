@@ -3,14 +3,21 @@ run_ingestion.py — CLI entry point for Pedix ingestion pipeline.
 
 Usage::
 
-    # Full ingest
-    python run_ingestion.py --file data/nice_cg160.pdf --source NICE
+    # List declared sources and whether the license gate lets them through
+    python run_ingestion.py --list-sources
 
-    # Dry run (parse + chunk only, no writes to Qdrant or DynamoDB)
-    python run_ingestion.py --file data/nice_cg160.pdf --source NICE --dry-run
+    # Full ingest of a source declared in sources.yaml
+    python run_ingestion.py --source-id who-pocket-book-hospital-care-children
+
+    # Dry run (parse + chunk + dedup only, no writes to Qdrant or DynamoDB)
+    python run_ingestion.py --source-id <id> --dry-run
 
     # Skip contextual retrieval (faster, useful for quick testing)
-    python run_ingestion.py --file data/nice_cg160.pdf --source NICE --skip-context
+    python run_ingestion.py --source-id <id> --skip-context
+
+Every source MUST be declared in sources.yaml (license, language, URL). The license
+gate refuses anything whose ai_use_permitted is not "yes". Re-running a source
+replaces its chunks (deterministic doc_id) instead of duplicating them.
 
 Pipeline stages (in order):
     1. Parse PDF (PyMuPDF) → ParsedDocument
@@ -65,6 +72,8 @@ from parser import PDFParser, ParsedDocument
 from chunker import SemanticChunker, Chunk
 from metadata_tagger import MetadataTagger, ChunkMetadata
 from contextual_retrieval import ContextualRetrieval
+from registry import Source, LicenseGateError, load_registry, get_source
+from dedup import content_hash, dedup_texts
 
 # ── Common embedder (via sys.path set above) ──────────────────────────────────
 from common.embedder import embed_batch, EMBEDDING_DIM
@@ -80,7 +89,9 @@ logger = logging.getLogger("run_ingestion")
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
-VALID_SOURCES = {"NICE", "WHO", "CDC", "AAP"}
+REGISTRY_PATH = Path(_INGESTION_DIR) / "sources.yaml"
+# Payload fields that get a keyword index so metadata filters stay fast.
+INDEXED_PAYLOAD_FIELDS = ("age_group", "age_groups", "source_id", "language", "doc_id", "content_hash")
 DYNAMODB_DOCUMENTS_TABLE = "pedix_documents"
 QDRANT_UPSERT_BATCH_SIZE = 64   # vectors per Qdrant upsert call
 EMBED_BATCH_SIZE = 32           # texts per embedding forward pass
@@ -97,22 +108,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
         Examples:
-        python run_ingestion.py --file data/nice_cg160.pdf --source NICE
-        python run_ingestion.py --file data/who_imci.pdf --source WHO --dry-run
-        python run_ingestion.py --file data/aap_fever.pdf --source AAP --skip-context
+        python run_ingestion.py --list-sources
+        python run_ingestion.py --source-id who-pocket-book-hospital-care-children --dry-run
         """,
     )
     parser.add_argument(
-        "--file", "-f",
-        required=True,
-        type=Path,
-        help="Path to the PDF or MD file to ingest (absolute or relative to CWD).",
+        "--source-id", "-s",
+        default=None,
+        help="source_id of an entry in sources.yaml (file, license and language come from there).",
     )
     parser.add_argument(
-        "--source", "-s",
-        required=True,
-        choices=list(VALID_SOURCES) + [s.lower() for s in VALID_SOURCES],
-        help="Source authority: NICE | WHO | CDC | AAP (case-insensitive).",
+        "--list-sources",
+        action="store_true",
+        default=False,
+        help="Print every registry entry and whether the license gate allows it, then exit.",
     )
     parser.add_argument(
         "--dry-run",
@@ -202,15 +211,53 @@ def get_or_create_qdrant_collection(
                     distance=qdrant_models.Distance.COSINE,
                 ),
             )
-            # Enable payload index on age_group for fast pre-filter
-            client.create_payload_index(
-                collection_name=collection_name,
-                field_name="age_group",
-                field_schema=qdrant_models.PayloadSchemaType.KEYWORD,
-            )
-            logger.info("Collection created with age_group keyword index.")
+            logger.info("Collection created.")
         else:
             raise
+
+    # Payload indexes (idempotent): also applied to pre-existing collections so the
+    # new metadata fields can be filtered without a rebuild.
+    for field_name in INDEXED_PAYLOAD_FIELDS:
+        try:
+            client.create_payload_index(
+                collection_name=collection_name,
+                field_name=field_name,
+                field_schema=qdrant_models.PayloadSchemaType.KEYWORD,
+            )
+        except Exception as exc:  # already exists or server refuses: not fatal
+            logger.debug("Payload index %s: %s", field_name, exc)
+
+
+def fetch_known_hashes(client: QdrantClient, collection_name: str, exclude_doc_id: str) -> set:
+    """Return content hashes already stored for OTHER documents (cross-doc exact dedup)."""
+    hashes: set = set()
+    try:
+        flt = qdrant_models.Filter(must_not=[qdrant_models.FieldCondition(
+            key="doc_id", match=qdrant_models.MatchValue(value=exclude_doc_id))])
+        offset = None
+        while True:
+            points, offset = client.scroll(
+                collection_name=collection_name, scroll_filter=flt, limit=256,
+                with_payload=["content_hash"], with_vectors=False, offset=offset,
+            )
+            hashes.update(p.payload.get("content_hash") for p in points
+                          if p.payload and p.payload.get("content_hash"))
+            if offset is None:
+                break
+    except Exception as exc:
+        logger.warning("Could not read existing hashes for cross-document dedup: %s", exc)
+    return hashes
+
+
+def delete_document_points(client: QdrantClient, collection_name: str, doc_id: str) -> None:
+    """Remove every stored chunk of this document so a re-run REPLACES it."""
+    client.delete(
+        collection_name=collection_name,
+        points_selector=qdrant_models.FilterSelector(filter=qdrant_models.Filter(must=[
+            qdrant_models.FieldCondition(key="doc_id", match=qdrant_models.MatchValue(value=doc_id))
+        ])),
+        wait=True,
+    )
 
 
 def upsert_chunks_to_qdrant(
@@ -221,6 +268,8 @@ def upsert_chunks_to_qdrant(
     enriched_texts: list[str],
     metadatas: list[ChunkMetadata],
     vectors: list[list[float]],
+    source: Source,
+    hashes: list[str],
 ) -> list[str]:
     """
     Upsert all chunks into Qdrant in batches.
@@ -237,7 +286,7 @@ def upsert_chunks_to_qdrant(
     Returns:
         List of Qdrant point IDs (UUID strings) for all successfully upserted chunks.
     """
-    assert len(chunks) == len(enriched_texts) == len(metadatas) == len(vectors), (
+    assert len(chunks) == len(enriched_texts) == len(metadatas) == len(vectors) == len(hashes), (
         "Mismatched list lengths in upsert_chunks_to_qdrant"
     )
 
@@ -246,15 +295,18 @@ def upsert_chunks_to_qdrant(
 
     # Build all points first
     points: list[qdrant_models.PointStruct] = []
-    for i, (chunk, text, meta, vec) in enumerate(zip(chunks, enriched_texts, metadatas, vectors)):
+    for i, (chunk, text, meta, vec, chash) in enumerate(zip(chunks, enriched_texts, metadatas, vectors, hashes)):
         # Deterministic point ID from doc_id + chunk_index
         point_id = str(uuid.uuid5(uuid.UUID(doc_id), f"chunk_{chunk.chunk_index}"))
         payload = {
             "text": text,
             "age_group": meta.age_group,
             "urgency_relevance": meta.urgency_relevance,
+            "age_groups": list(meta.age_groups) or [meta.age_group],
             "source_authority": meta.source_authority,
             "content_type": meta.content_type,
+            "content_hash": chash,
+            **source.chunk_payload_fields(),   # source_id, language, license_spdx, source_url, doc_version, attribution
             "publication_date": meta.publication_date,
             "source_doc": meta.source_doc,
             "chunk_index": chunk.chunk_index,
@@ -318,6 +370,7 @@ def register_document_in_dynamodb(
     chunk_count: int,
     qdrant_ids: list[str],
     status: str = "complete",
+    extra: Optional[dict] = None,
 ) -> None:
     """
     Create or update the document registry entry in DynamoDB.
@@ -337,6 +390,8 @@ def register_document_in_dynamodb(
         "status": status,
         "qdrant_ids": qdrant_ids,
     }
+    if extra:
+        item.update({k: v for k, v in extra.items() if v not in (None, "")})
 
     try:
         table.put_item(Item=item)
@@ -422,7 +477,7 @@ def embed_with_progress(texts: list[str], batch_size: int = EMBED_BATCH_SIZE) ->
 
 def run_pipeline(
     pdf_path: Path,
-    source: str,
+    src: Source,
     dry_run: bool,
     skip_context: bool,
     qdrant_host: str,
@@ -437,11 +492,13 @@ def run_pipeline(
         0 on success, 2 on partial failure.
     """
     start_time = time.time()
-    doc_id = str(uuid.uuid4())
+    source = src.authority
+    # Deterministic: same source_id + version => same doc_id => re-run replaces, never duplicates.
+    doc_id = src.doc_id
     logger.info("=" * 60)
     logger.info("Pedix Ingestion Pipeline")
     logger.info("  File   : %s", pdf_path)
-    logger.info("  Source : %s", source)
+    logger.info("  Source : %s (%s, %s, license=%s)", src.source_id, source, src.language, src.license_spdx)
     logger.info("  Doc ID : %s", doc_id)
     logger.info("  Dry run: %s", dry_run)
     logger.info("=" * 60)
@@ -498,6 +555,28 @@ def run_pipeline(
     logger.info("  → Age groups: %s", age_dist)
     logger.info("  → Urgency: %s", urgency_dist)
     logger.info("  → Content types: %s", type_dist)
+
+    # ── Stage 3b: Dedup (before the expensive enrichment/embedding steps) ──
+    hashes = [content_hash(t) for t in chunk_texts]
+    known_hashes: set = set()
+    try:
+        _qc = QdrantClient(host=qdrant_host, port=qdrant_port)
+        known_hashes = fetch_known_hashes(_qc, collection_name, doc_id)
+    except Exception as exc:
+        logger.warning("Cross-document dedup skipped (Qdrant unreachable): %s", exc)
+    dd = dedup_texts(chunk_texts, known_hashes=known_hashes)
+    logger.info(
+        "  → Dedup: kept %d, exact duplicates %d, near duplicates %d.",
+        len(dd.keep), len(dd.exact_dupes), len(dd.near_dupes),
+    )
+    keep = dd.keep
+    chunks = [chunks[i] for i in keep]          # chunk_index is preserved => stable point IDs
+    chunk_texts = [chunk_texts[i] for i in keep]
+    metadatas = [metadatas[i] for i in keep]
+    hashes = [hashes[i] for i in keep]
+    if not chunks:
+        logger.info("Nothing new to ingest after dedup.")
+        return 0
 
     # ── Stage 4: Contextual Retrieval ─────────────────────────────────────
     enriched_texts: list[str]
@@ -574,6 +653,7 @@ def run_pipeline(
     try:
         qdrant = QdrantClient(host=qdrant_host, port=qdrant_port)
         get_or_create_qdrant_collection(qdrant, collection_name)
+        delete_document_points(qdrant, collection_name, doc_id)   # replace, don't append
         qdrant_ids = upsert_chunks_to_qdrant(
             client=qdrant,
             collection_name=collection_name,
@@ -582,6 +662,8 @@ def run_pipeline(
             enriched_texts=enriched_texts,
             metadatas=metadatas,
             vectors=vectors,
+            source=src,
+            hashes=hashes,
         )
     except Exception as exc:
         logger.error("Qdrant upsert failed fatally: %s", exc)
@@ -605,6 +687,13 @@ def run_pipeline(
             chunk_count=len(qdrant_ids),
             qdrant_ids=qdrant_ids,
             status="complete",
+            extra={
+                "source_id": src.source_id,
+                "language": src.language,
+                "license_spdx": src.license_spdx,
+                "source_url": src.source_url,
+                "doc_version": src.version,
+            },
         )
     except NoCredentialsError:
         logger.error(
@@ -653,22 +742,46 @@ def main() -> None:
     else:
         logger.debug("No .env file at %s — relying on environment variables.", env_file)
 
-    # ── Resolve config values (CLI args override env vars) ────────────────
-    source = args.source.upper()
+    # ── Load the source registry ──────────────────────────────────────────
+    try:
+        registry = load_registry(REGISTRY_PATH)
+    except Exception as exc:
+        logger.error("Could not load %s: %s", REGISTRY_PATH, exc)
+        sys.exit(1)
 
+    if args.list_sources:
+        print(f"{'source_id':48} {'lang':4} {'ai_use':8} {'status':12} gate")
+        for sid, sc in registry.items():
+            try:
+                sc.check_gate()
+                gate = "PASS"
+            except LicenseGateError as exc:
+                gate = f"BLOCKED - {exc}"
+            print(f"{sid:48} {sc.language:4} {sc.ai_use_permitted:8} {sc.status:12} {gate[:90]}")
+        sys.exit(0)
+
+    if not args.source_id:
+        logger.error("--source-id is required (see --list-sources). Ingestion without a registry entry is not allowed.")
+        sys.exit(1)
+
+    # ── License gate (fail-closed) ─────────────────────────────────────────
+    try:
+        src = get_source(registry, args.source_id)
+        src.check_gate()
+    except LicenseGateError as exc:
+        logger.error("LICENSE GATE: %s", exc)
+        sys.exit(1)
+
+    # ── Resolve config values (CLI args override env vars) ────────────────
     qdrant_host = args.qdrant_host or os.environ.get("QDRANT_HOST", "localhost")
     qdrant_port = args.qdrant_port or int(os.environ.get("QDRANT_PORT", "6333"))
     collection_name = args.collection or os.environ.get("QDRANT_COLLECTION", "pedix_kb")
     aws_region = os.environ.get("AWS_REGION", "ap-southeast-1")
 
-    # ── Validate PDF path ──────────────────────────────────────────────────
-    pdf_path: Path = args.file
-    if not pdf_path.is_absolute():
-        # Resolve relative to CWD
-        pdf_path = Path.cwd() / pdf_path
-
+    # ── Resolve the file declared in the registry ──────────────────────────
+    pdf_path: Path = Path(_INGESTION_DIR) / src.file
     if not pdf_path.exists():
-        logger.error("PDF file not found: %s", pdf_path)
+        logger.error("File not found: %s", pdf_path)
         sys.exit(1)
 
     if pdf_path.suffix.lower() not in [".pdf", ".md"]:
@@ -678,7 +791,7 @@ def main() -> None:
     # ── Run pipeline ───────────────────────────────────────────────────────
     exit_code = run_pipeline(
         pdf_path=pdf_path,
-        source=source,
+        src=src,
         dry_run=args.dry_run,
         skip_context=args.skip_context,
         qdrant_host=qdrant_host,
