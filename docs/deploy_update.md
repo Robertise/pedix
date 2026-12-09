@@ -2,7 +2,8 @@
 
 > **Scope**: ship the bilingual (EN + VI) release to the live system.
 > **Live URL**: `https://d2bx3usq72976a.cloudfront.net` · **Region**: `ap-southeast-1`
-> **Who runs the commands**: you. Every block says *where* to run it: 💻 laptop (PowerShell) or ☁️ EC2 (SSH session).
+> **Who does the work**: you. Each step is marked **🖱️ AWS Console** (click in the browser) or **⌨️ Terminal** (a few unavoidable commands, on your 💻 laptop or in the ☁️ EC2 terminal that you open from the console).
+> Only the things AWS has no button for (build the frontend, `git pull`, `pip install`, ingestion) use commands.
 > **Expected time**: ~45 min. **Expected extra cost**: a few cents of Bedrock (ingestion step only).
 
 ---
@@ -12,10 +13,10 @@
 ```
  💻 Laptop                  GitHub              ☁️ EC2 `Pedix-Backend-Server`                    S3 + CloudFront
  ─────────                  ──────              ─────────────────────────────                    ───────────────
- Step 0  tests, commits ──push──► main ──pull──► Step 2  backup
+ Step 0  tests, commits ──push──► main ──pull──► Step 2  backup (EBS snapshot, console)
                                                  Step 3  backend: deps + restart
                                                  Step 4  Qdrant: +24 CDC chunks
- Step 5  npm build ───────────────────────────────────────────────────────────────►  sync + invalidate
+ Step 5  npm build ───────────────────────────────────────────────────────────────►  upload (console) + invalidate (console)
                                       Step 6  smoke tests (EN, VI, SSE)   Step 7  rollback if needed
 ```
 
@@ -47,7 +48,7 @@ therefore never leaves users with a broken page.
 
 ---
 
-## Step 0 — Pre-flight on your laptop 💻
+## Step 0 — Pre-flight on your laptop ⌨️
 
 Goal: never deploy something that fails locally.
 
@@ -57,8 +58,11 @@ cd "C:\Swinburne University\Personal Project\Pedix\code"
 # 1. Everything committed? (must print nothing or only files you intentionally keep out)
 git status --short
 
-# 2. Backend + ingestion tests
-python -m pytest backend/tests ingestion/tests -q
+# 2. Backend and ingestion tests: run them as TWO separate commands.
+#    Both folders contain a `tests/__init__.py`, so pytest sees two packages named `tests`
+#    and fails with "No module named 'tests.test_ingestion_v2'" if you combine them.
+python -m pytest backend/tests -q
+cd ingestion; python -m pytest tests -q; cd ..
 
 # 3. Frontend tests
 cd frontend
@@ -77,45 +81,42 @@ matches what you tested.
 
 ---
 
-## Step 1 — Connect to EC2 ☁️
+## Step 1 — Open a terminal on the EC2 server 🖱️
 
-```powershell
-cd "C:\Swinburne University\AWS\Pedix\key"      # folder holding your .pem (adjust if it moved)
-ssh -i "pedix-ec2-key.pem" ubuntu@47.129.182.229
-```
+No SSH key or PowerShell needed:
 
-If the IP changed after a reboot, take the new one from the EC2 console (attaching an **Elastic IP**
-avoids this). Everything in Steps 2–4 runs inside this SSH session.
+1. Sign in to the **AWS Console**, and in the top-right region selector choose **Asia Pacific (Singapore) `ap-southeast-1`**.
+2. Go to **EC2 → Instances**. Select **`Pedix-Backend-Server`**. Check *Instance state* = **Running** and *Status check* = **2/2 checks passed**.
+3. Click **Connect** (top right) → tab **EC2 Instance Connect** → *Username* `ubuntu` → **Connect**. A browser terminal opens.
+   - If it refuses to connect, use the **Session Manager** tab → **Connect** instead (the instance role already allows it), then type `sudo -iu ubuntu` to become the `ubuntu` user.
+4. Note the *Public IPv4 address* on the instance page. If it differs from `47.129.182.229` the instance was restarted; that is fine here (CloudFront uses the DNS name) but update the CloudFront origin if the **Public IPv4 DNS** changed (see Troubleshooting). Allocating an **Elastic IP** (EC2 → Elastic IPs) avoids this in future.
+
+Steps 3 and 4 below run in this browser terminal. Paste with `Ctrl+Shift+V`.
 
 ---
 
-## Step 2 — Backup and record the rollback point ☁️
+## Step 2 — Back up before changing anything
 
+### 2a. Snapshot the server disk 🖱️
+The disk holds the code, `.env` and all Qdrant data, so one snapshot covers everything.
+
+1. **EC2 → Elastic Block Store → Volumes**. Select the 30 GiB volume whose *Attached instance* is `Pedix-Backend-Server`.
+2. **Actions → Create snapshot**. Description: `pedix-before-en-vi-release`. **Create snapshot**.
+3. **EC2 → Snapshots**: wait until *Snapshot status* = **Completed** (a few minutes; the first snapshot is the slowest). Do not continue until it is Completed.
+
+### 2b. Note the current version ⌨️ (EC2 terminal)
 ```bash
-cd /home/ubuntu/pedix
-
-# Remember the version currently running (needed for rollback)
-git rev-parse HEAD | tee ~/prev_commit.txt
-
-# Back up the secrets/config file (never commit it, never paste it anywhere)
+cd /home/ubuntu/pedix && git rev-parse HEAD | tee ~/prev_commit.txt
 cp .env ~/env_backup_$(date +%F)
-
-# Back up Qdrant: stop briefly so files are consistent, archive, start again (~10 s)
-docker stop pedix_qdrant
-sudo tar czf ~/qdrant_backup_$(date +%F).tgz -C /opt/pedicompass qdrant_data
-docker start pedix_qdrant
-
-# Disk check: need >2 GB free
-df -h / | tail -1
-ls -lh ~/qdrant_backup_*.tgz
+df -h / | tail -1          # need > 2 GB free
 ```
 
-**Why**: the code can be rolled back with git, but Qdrant data cannot. The tarball is your undo button for Step 4.
-**If disk is nearly full**: `rm -rf ~/.cache/pip; docker system prune -f` (earlier you hit `Disk quota exceeded`).
+**Why**: git can roll the code back, but Qdrant data cannot; the snapshot is your undo button for it.
+**If disk is nearly full**: `rm -rf ~/.cache/pip; docker system prune -f` (you hit `Disk quota exceeded` before).
 
 ---
 
-## Step 3 — Update the backend ☁️
+## Step 3 — Update the backend ⌨️ (EC2 terminal from Step 1)
 
 ```bash
 cd /home/ubuntu/pedix
@@ -158,7 +159,7 @@ Still broken → Step 7 rollback.
 
 ---
 
-## Step 4 — Add the 24 CDC chunks to Qdrant ☁️
+## Step 4 — Add the 24 CDC chunks to Qdrant ⌨️ (same EC2 terminal)
 
 **Rule**: only ingest the five `cdc-*` sources. The 377 existing chunks were created before deterministic
 IDs existed, so re-ingesting them would create **duplicates**. The new sources use deterministic IDs
@@ -202,39 +203,39 @@ python scripts/debug_retrieval.py "my child has blisters on hands feet and mouth
 
 No backend restart needed: Qdrant is queried live.
 
-Exit SSH: `exit`
+Close the browser terminal tab when finished.
 
 ---
 
-## Step 5 — Frontend: build, upload, invalidate 💻
+## Step 5 — Frontend: build, upload, invalidate
 
+### 5a. Build on your laptop ⌨️ (PowerShell; AWS cannot build for you)
 ```powershell
 cd "C:\Swinburne University\Personal Project\Pedix\code\frontend"
-
-# 5a. Check the API base is EMPTY and the file is UTF-8 (UTF-16 is silently ignored by Vite — it broke you before)
-Get-Content .env.production
-(Get-Content .env.production -Encoding Byte -TotalCount 3) -join ' '     # must NOT start with 255 254
-
-# 5b. Clean install + build
+Get-Content .env.production        # must show exactly: VITE_API_BASE_URL=   (empty value)
 npm ci
-npm run build                      # creates dist/
-
-# 5c. Upload. --delete removes old hashed files that no longer exist
-aws s3 sync dist/ s3://pedix-frontend-prod --delete --region ap-southeast-1
-
-# 5d. Find the distribution id, then flush the CDN cache
-$DIST = aws cloudfront list-distributions --query "DistributionList.Items[?DomainName=='d2bx3usq72976a.cloudfront.net'].Id" --output text
-aws cloudfront create-invalidation --distribution-id $DIST --paths "/*"
+npm run build                      # creates the dist\ folder
 ```
+**Check the file encoding**: open `.env.production` in VS Code; the status bar (bottom right) must say **UTF-8**. UTF-16 is silently ignored by Vite and breaks the API address (it did before).
+**Why empty `VITE_API_BASE_URL`**: the browser then calls `/api/...` on the same CloudFront domain, so no CORS.
 
-**Why empty `VITE_API_BASE_URL`**: the browser then calls `/api/...` on the same CloudFront domain, so there
-is no cross-origin request (no CORS preflight).
-**Why invalidate**: CloudFront keeps old `index.html`/JS at the edge; invalidation takes ~1–2 minutes.
-**Check**: `aws cloudfront get-invalidation --distribution-id $DIST --id <Id from output>` shows `Completed`.
+### 5b. Upload to S3 🖱️
+1. **S3 → Buckets → `pedix-frontend-prod`**.
+2. Click **Upload → Add files** and select **`dist\index.html`** and any other loose files in `dist` (e.g. icons); then **Add folder** and select **`dist\assets`** (and any other folder inside `dist`). Do **not** upload the `dist` folder itself, only what is inside it, so `index.html` ends up at the bucket root.
+3. **Upload** → wait for *Succeeded*.
+4. Optional cleanup (not urgent): old hashed files in `assets/` are harmless leftovers. Delete them later by sorting the `assets/` folder by *Last modified*, selecting those older than today, then **Delete**.
+5. Verify: the bucket root shows `index.html` with *Last modified* = now.
+
+### 5c. Clear the CDN cache 🖱️
+1. **CloudFront → Distributions**, open the one with domain **`d2bx3usq72976a.cloudfront.net`**. Confirm *Last modified* is not "Deploying".
+2. Tab **Invalidations → Create invalidation**. Object paths: `/*` → **Create invalidation**.
+3. Wait until *Status* = **Completed** (about 1–2 min).
+
+**Why invalidate**: CloudFront keeps the old `index.html` and JS at its edge servers; invalidation forces them to fetch the new files from S3.
 
 ---
 
-## Step 6 — Smoke tests
+## Step 6 — Smoke tests 🖱️
 
 ### 6a. Browser (hard-refresh with `Ctrl+Shift+R` first)
 
@@ -249,25 +250,17 @@ is no cross-origin request (no CORS preflight).
 | 7 | EN emergency: *"My baby is not breathing"* | Emergency card (**911**) |
 | 8 | Log in / open a profile | Still works (Cognito + DynamoDB unchanged) |
 
-### 6b. SSE streaming proof ☁️ (events must arrive one by one, not all at the end)
+### 6b. Prove the reasoning trace really streams (browser DevTools)
+1. On the live site press **F12 → Network** tab, tick **Disable cache**.
+2. Send the Vietnamese question *"Bé 2 tuổi bị sốt 2 ngày, nên làm gì?"*.
+3. In the request list click the one named **`stream?request_id=...`** → **EventStream** tab (or *Response*).
+4. **Pass**: messages appear one by one over several seconds (see the *Time* column) and the Vietnamese answer arrives at the end. Everything arriving at once, after a long wait = something is buffering (see Troubleshooting).
+5. Also check the `register` request returned **200** and the request URL starts with your CloudFront domain (no `execute-api` address).
 
-```bash
-URL=https://d2bx3usq72976a.cloudfront.net
-curl -s $URL/api/health; echo
-
-SID=$(curl -s -X POST $URL/api/chat/session -H 'Content-Type: application/json' -d '{}' \
-      | python3 -c 'import sys,json; print(json.load(sys.stdin)["session_id"])')
-
-RID=$(curl -s -X POST $URL/api/chat/register -H 'Content-Type: application/json' \
-      -d "{\"session_id\":\"$SID\",\"message\":\"Bé 2 tuổi bị sốt 2 ngày, nên làm gì?\",\"lang\":\"vi\"}" \
-      | python3 -c 'import sys,json; print(json.load(sys.stdin)["request_id"])')
-
-curl -sN "$URL/api/chat/stream?request_id=$RID" | while IFS= read -r l; do echo "$(date +%T)  ${l:0:110}"; done
-```
-
-**Pass**: timestamps differ across lines (spread over several seconds) and the Vietnamese text appears.
-All lines at the same second = something is buffering (see troubleshooting).
-(`curl` here runs on EC2 against the public URL, so it exercises CloudFront → Nginx → FastAPI, the real path.)
+### 6c. Health check in the console 🖱️
+- **EC2 → Instances**: *Status check* **2/2 passed**.
+- **EC2 → Instance → Monitoring**: CPU not stuck at 100% (t3.micro can burst during ingestion; it should settle).
+- Optional sanity: open `https://d2bx3usq72976a.cloudfront.net/api/health` in a new tab; you should see `{"status":"ok","service":"pedix-backend"}`.
 
 ---
 
@@ -280,14 +273,13 @@ All lines at the same second = something is buffering (see troubleshooting).
 cd /home/ubuntu/pedix && git checkout "$(cat ~/prev_commit.txt)"
 sudo systemctl restart pedix-backend && curl -s http://127.0.0.1:8000/api/health
 
-# ☁️ Qdrant → backup taken in Step 2
-docker stop pedix_qdrant
-sudo rm -rf /opt/pedicompass/qdrant_data
-sudo tar xzf ~/qdrant_backup_<DATE>.tgz -C /opt/pedicompass
-docker start pedix_qdrant
 ```
 
-For the frontend, check out the previous commit on your laptop, rerun Step 5 (build → sync → invalidate).
+Qdrant data cannot be rolled back with git; use the disk snapshot below.
+
+**Full disk rollback via console (if the server is badly broken)**: EC2 → **Snapshots** → select `pedix-before-en-vi-release` → **Actions → Create volume from snapshot** (same Availability Zone as the instance). Then stop the instance, **detach** the current root volume, **attach** the new volume as `/dev/sda1`, and start the instance. (Keep the old volume until the new one is verified, then delete it.)
+
+For the frontend, check out the previous commit on your laptop and repeat Step 5 (build → upload → invalidate).
 Afterwards put the server back on the latest code with `git checkout main && git pull`.
 
 ### Troubleshooting
@@ -302,6 +294,8 @@ Afterwards put the server back on the latest code with `git checkout main && git
 | `ModuleNotFoundError: yaml` / `email_validator` | Step 3 pip did not finish | Re-run Step 3 `pip install` lines |
 | Vietnamese answers cut off mid-sentence | Stage 3 token budget not deployed | Confirm `git log -1` on EC2 includes `fix: raise Stage 3 token budget` |
 | `Disk quota exceeded` | pip/Docker caches | `rm -rf ~/.cache/pip; docker system prune -f`, always `--no-cache-dir` |
+| `/api/*` returns 502/504 but the service is running | EC2 Public DNS changed after a restart, so CloudFront points to an old address | EC2 → copy the new *Public IPv4 DNS* → CloudFront → distribution → **Origins** → `EC2-Backend-Origin` → **Edit** → paste it as *Origin domain* → Save; wait for *Deployed* |
+| Browser cannot reach the API at all, health URL times out | Security group lost port 80 | EC2 → instance → **Security** tab → `pedix-ec2-sg` → **Edit inbound rules**: HTTP 80 from `0.0.0.0/0` must exist |
 | Chunk count not 401 | Ingestion partly failed or a legacy source was re-run | Stop, restore Step 2 backup, share output |
 
 ---
@@ -309,5 +303,6 @@ Afterwards put the server back on the latest code with `git checkout main && git
 ## Step 8 — After you are done
 
 - Cost stays ~**$16/month idle** (EC2 + IPv4 + EBS) plus pay-per-use Bedrock; no new AWS resources were created.
-- Delete the old backups after a few days of stable running: `rm ~/qdrant_backup_*.tgz ~/env_backup_*`
+- Delete the snapshot after a few days of stable running (**EC2 → Snapshots → Actions → Delete**); snapshots cost a few cents per month. Also `rm ~/env_backup_*` on the server.
+- Check **Billing → Bills** in a few days: no new service lines should appear.
 - Keep this file in the repo (`code/docs/deploy_update.md`) as the repeatable runbook.
