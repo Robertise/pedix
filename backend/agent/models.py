@@ -44,6 +44,11 @@ class IntentClassification(BaseModel):
 
     intent: IntentType
     topic_summary: str = Field(..., description="One-sentence summary of what user is asking")
+    topic_summary_en: Optional[str] = Field(
+        default=None,
+        description="English version of topic_summary, used only for guideline search "
+                    "(the knowledge base is English). None means topic_summary is already English.",
+    )
     high_stakes_reason: Optional[str] = Field(default="", description="Why flagged high-stakes. Empty if not.")
 
 
@@ -57,6 +62,11 @@ class QueryAnalysis(BaseModel):
     child_age_days: Optional[int] = Field(None, description="Resolved age in days, or None")
     age_group: Optional[str] = Field(None, description="AgeGroup enum value string, or None")
     symptom_summary: str = Field(..., description="Concise summary of reported symptoms")
+    symptom_summary_en: Optional[str] = Field(
+        default=None,
+        description="English version of symptom_summary, used only for guideline search "
+                    "(the knowledge base is English). None means symptom_summary is already English.",
+    )
     needs_clarification: bool = Field(..., description="True if more information is needed")
     clarification_questions: list[str] = Field(
         default_factory=list,

@@ -43,5 +43,18 @@
   "flag_fever_young_infant_reason": "Fever in infant under 3 months of age",
   "flag_fever_young_infant_action": "Go to the Pediatric Emergency Department immediately — fever in infants under 3 months is always a medical emergency.",
   "flag_not_feeding_newborn_reason": "Feeding refusal in newborn (under 28 days)",
-  "flag_not_feeding_newborn_action": "Seek emergency paediatric care immediately."
+  "flag_not_feeding_newborn_action": "Seek emergency paediatric care immediately.",
+  "llm_directive_structured": "LANGUAGE: Write every free-text field in English. Keep JSON keys and enum values exactly as specified in the schema.",
+  "llm_directive_prose": "LANGUAGE: Write your entire response in English.",
+  "checklist_symptom_timeline": "Note down when symptoms started and any changes since then.",
+  "checklist_medications": "Bring a list of any medications your child takes.",
+  "checklist_vaccination": "Bring your child's vaccination record if available.",
+  "warning_breathing": "Your child stops breathing or has great difficulty breathing.",
+  "warning_blue": "Your child's lips or face turn blue.",
+  "warning_seizure": "Your child has a seizure (uncontrolled shaking).",
+  "warning_unresponsive": "Your child becomes unresponsive or very difficult to wake.",
+  "warning_worsening": "Symptoms worsen significantly or new symptoms appear.",
+  "warning_fever_persists": "Fever persists for more than 48 hours despite home treatment.",
+  "oos_response": "That topic isn't covered in my pediatric knowledge base. My expertise covers common childhood illnesses, symptoms, and care guidance based on WHO, CDC, and AAP guidelines.\n\nIf you have concerns about your child's health, please consult a qualified pediatric healthcare professional.",
+  "soft_nudge": "If you're asking because your child is currently showing these symptoms, please describe their specific situation and I can provide more personalized guidance."
 }

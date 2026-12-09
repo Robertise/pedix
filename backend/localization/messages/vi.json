@@ -43,5 +43,18 @@
   "flag_fever_young_infant_reason": "Sốt ở trẻ dưới 3 tháng tuổi",
   "flag_fever_young_infant_action": "Đưa bé đến khoa Cấp cứu Nhi ngay lập tức — sốt ở trẻ dưới 3 tháng tuổi luôn là tình trạng cấp cứu.",
   "flag_not_feeding_newborn_reason": "Trẻ sơ sinh (dưới 28 ngày tuổi) bỏ bú hoặc không chịu ăn",
-  "flag_not_feeding_newborn_action": "Đưa bé đến cơ sở cấp cứu nhi khoa ngay lập tức."
+  "flag_not_feeding_newborn_action": "Đưa bé đến cơ sở cấp cứu nhi khoa ngay lập tức.",
+  "llm_directive_structured": "LANGUAGE: The parent speaks Vietnamese. Write every free-text field (summaries, questions, quick-tap options, reasoning, actions) in natural, clear Vietnamese with correct diacritics (tiếng Việt có dấu), addressing the parent as \"bạn\" and the child as \"bé\". Keep JSON keys and enum values EXACTLY as specified in the schema (they stay in English). Keep medication names, units (°C, mg, ml) and guideline names (WHO, NICE, CDC, AAP) in their standard international form. Exception: any field whose name ends in \"_en\" must be written in English.",
+  "llm_directive_prose": "LANGUAGE: The parent speaks Vietnamese. Write your entire response in natural, warm, clear Vietnamese with correct diacritics (tiếng Việt có dấu). Address the parent as \"bạn\" and refer to the child as \"bé\". Keep medication names, units (°C, mg, ml) and guideline names (WHO, NICE, CDC, AAP) in their standard international form. Any word limit given above still applies. If the instructions tell you to output a specific sentence verbatim, output that sentence exactly as given (in English).",
+  "checklist_symptom_timeline": "Ghi lại thời điểm triệu chứng bắt đầu và những thay đổi kể từ đó.",
+  "checklist_medications": "Mang theo danh sách các loại thuốc bé đang dùng.",
+  "checklist_vaccination": "Mang theo sổ tiêm chủng của bé nếu có.",
+  "warning_breathing": "Bé ngừng thở hoặc thở rất khó khăn.",
+  "warning_blue": "Môi hoặc mặt bé tím tái.",
+  "warning_seizure": "Bé bị co giật (run giật không kiểm soát được).",
+  "warning_unresponsive": "Bé không phản ứng hoặc rất khó đánh thức.",
+  "warning_worsening": "Triệu chứng nặng lên rõ rệt hoặc xuất hiện triệu chứng mới.",
+  "warning_fever_persists": "Bé vẫn sốt trên 48 giờ dù đã chăm sóc tại nhà.",
+  "oos_response": "Chủ đề này nằm ngoài cơ sở kiến thức nhi khoa của tôi. Chuyên môn của tôi gồm các bệnh thường gặp ở trẻ em, triệu chứng và hướng dẫn chăm sóc dựa trên các hướng dẫn của WHO, CDC và AAP.\n\nNếu bạn lo lắng về sức khỏe của bé, vui lòng tham khảo ý kiến chuyên gia y tế nhi khoa có chuyên môn.",
+  "soft_nudge": "Nếu bạn hỏi vì bé nhà bạn đang có những triệu chứng này, hãy mô tả tình huống cụ thể của bé để tôi có thể hướng dẫn phù hợp hơn."
 }
