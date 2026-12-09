@@ -1,0 +1,462 @@
+[
+  {
+    "id": "tc_001",
+    "kind": "translation",
+    "age_group": "newborn",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "fever",
+      "neonate",
+      "newborn",
+      "lethargy",
+      "emergency",
+      "38"
+    ],
+    "en_query": "My 10-day-old baby has a fever of 38.5°C and seems extremely lethargic and pale.",
+    "vi_query": "Bé nhà tôi 10 ngày tuổi sốt 38,5°C, rất lờ đờ và xanh xao."
+  },
+  {
+    "id": "tc_002",
+    "kind": "translation",
+    "age_group": "newborn",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "cyanosis",
+      "respiratory",
+      "breathing",
+      "distress",
+      "indrawing",
+      "blue"
+    ],
+    "en_query": "My 21-day-old infant has blue lips and is struggling to breathe with chest wall indrawing.",
+    "vi_query": "Bé 21 ngày tuổi môi tím tái, thở rất khó khăn và lõm ngực."
+  },
+  {
+    "id": "tc_003",
+    "kind": "translation",
+    "age_group": "newborn",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "fontanelle",
+      "bulging",
+      "meningitis",
+      "intracranial",
+      "neonate"
+    ],
+    "en_query": "Notice my 14-day-old baby's soft spot on the top of the head is bulging and firm.",
+    "vi_query": "Tôi thấy thóp trên đỉnh đầu của bé 14 ngày tuổi đang phồng lên và căng cứng."
+  },
+  {
+    "id": "tc_004",
+    "kind": "translation",
+    "age_group": "newborn",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "feeding",
+      "hypothermia",
+      "septic",
+      "neonate",
+      "temperature",
+      "poor"
+    ],
+    "en_query": "My 20-day-old newborn refuses to feed since this morning and body temp is low at 35.8°C.",
+    "vi_query": "Bé sơ sinh 20 ngày tuổi bỏ bú từ sáng nay và nhiệt độ cơ thể thấp, chỉ 35,8°C."
+  },
+  {
+    "id": "tc_005",
+    "kind": "translation",
+    "age_group": "newborn",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "umbilical",
+      "stump",
+      "omphalitis",
+      "discharge",
+      "care"
+    ],
+    "en_query": "My 25-day-old baby has a small amount of dried blood/discharge around umbilical stump, no fever, active.",
+    "vi_query": "Bé 25 ngày tuổi có ít máu khô/dịch quanh cuống rốn, không sốt, bé vẫn hoạt bát."
+  },
+  {
+    "id": "tc_006",
+    "kind": "translation",
+    "age_group": "young_infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "fever",
+      "infant",
+      "young",
+      "38",
+      "temperature",
+      "evaluation"
+    ],
+    "en_query": "My 45-day-old infant has a fever measuring 38.2°C, fussy but drinking milk.",
+    "vi_query": "Bé 45 ngày tuổi sốt 38,2°C, quấy khóc nhưng vẫn bú sữa."
+  },
+  {
+    "id": "tc_007",
+    "kind": "translation",
+    "age_group": "young_infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "vomiting",
+      "projectile",
+      "pyloric",
+      "stenosis",
+      "dehydration"
+    ],
+    "en_query": "My 8-week-old baby vomits forcefully across the room after every feeding and seems hungry right after.",
+    "vi_query": "Bé 8 tuần tuổi nôn vọt thành tia sau mỗi cữ bú và có vẻ đói ngay sau đó."
+  },
+  {
+    "id": "tc_008",
+    "kind": "translation",
+    "age_group": "young_infant",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "cough",
+      "whooping",
+      "pertussis",
+      "paroxysm",
+      "infant"
+    ],
+    "en_query": "My 7-week-old baby has severe coughing fits followed by a whooping sound and turning red.",
+    "vi_query": "Bé 7 tuần tuổi ho từng cơn dữ dội, sau đó có tiếng rít như ho gà và mặt đỏ bừng."
+  },
+  {
+    "id": "tc_009",
+    "kind": "translation",
+    "age_group": "young_infant",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "congestion",
+      "nasal",
+      "saline",
+      "suction",
+      "runny",
+      "nose"
+    ],
+    "en_query": "My 75-day-old baby has a clear runny nose and mild stuffiness, sleeping well and feeding normally.",
+    "vi_query": "Bé 75 ngày tuổi chảy mũi trong và hơi nghẹt mũi, vẫn ngủ ngon và bú bình thường."
+  },
+  {
+    "id": "tc_010",
+    "kind": "translation",
+    "age_group": "young_infant",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "vaccine",
+      "immunization",
+      "fever",
+      "post-vaccine",
+      "reaction",
+      "calm"
+    ],
+    "en_query": "Baby got 2-month vaccines 6 hours ago, has mild fever 37.8°C and slight fussiness.",
+    "vi_query": "Bé vừa tiêm vắc-xin lúc 2 tháng tuổi cách đây 6 tiếng, sốt nhẹ 37,8°C và hơi quấy."
+  },
+  {
+    "id": "tc_011",
+    "kind": "translation",
+    "age_group": "infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "bronchiolitis",
+      "wheezing",
+      "retractions",
+      "respiratory",
+      "distress",
+      "rsv"
+    ],
+    "en_query": "My 6-month-old has a 38.8°C fever, rapid breathing with ribs sticking out, and whistling chest sound.",
+    "vi_query": "Bé 6 tháng tuổi sốt 38,8°C, thở nhanh, lõm ngực và nghe tiếng khò khè."
+  },
+  {
+    "id": "tc_012",
+    "kind": "translation",
+    "age_group": "infant",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "diarrhea",
+      "dehydration",
+      "fluid",
+      "ors",
+      "diaper",
+      "oral"
+    ],
+    "en_query": "My 9-month-old has 8 watery diarrhea stools today, dry mouth, no wet diaper for 7 hours.",
+    "vi_query": "Bé 9 tháng tuổi hôm nay tiêu chảy phân lỏng 8 lần, khô miệng, 7 tiếng rồi chưa ướt tã."
+  },
+  {
+    "id": "tc_013",
+    "kind": "translation",
+    "age_group": "infant",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "ear",
+      "otitis",
+      "media",
+      "fever",
+      "tugging",
+      "pain"
+    ],
+    "en_query": "My 7-month-old infant pulls at her right ear constantly, crying, and fever of 38.3°C.",
+    "vi_query": "Bé gái 7 tháng tuổi liên tục kéo tai phải, quấy khóc và sốt 38,3°C."
+  },
+  {
+    "id": "tc_014",
+    "kind": "translation",
+    "age_group": "infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "rash",
+      "petechiae",
+      "purpura",
+      "non-blanching",
+      "meningococcal"
+    ],
+    "en_query": "My 10-month-old has small purple spots on skin that don't turn white when I press a glass against them.",
+    "vi_query": "Bé 10 tháng tuổi có những chấm tím nhỏ trên da, ép cốc thủy tinh lên không mờ đi."
+  },
+  {
+    "id": "tc_015",
+    "kind": "translation",
+    "age_group": "infant",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "diaper",
+      "rash",
+      "dermatitis",
+      "barrier",
+      "cream",
+      "zinc"
+    ],
+    "en_query": "My 11-month-old has red irritated skin in the diaper area, no fever, happy and playing.",
+    "vi_query": "Bé 11 tháng tuổi da vùng bỉm đỏ và kích ứng, không sốt, vẫn vui chơi."
+  },
+  {
+    "id": "tc_016",
+    "kind": "translation",
+    "age_group": "toddler",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "croup",
+      "stridor",
+      "cough",
+      "barking",
+      "dexamethasone",
+      "airway"
+    ],
+    "en_query": "My 2-year-old woke up with a harsh seal-like barking cough and squeaky noise when breathing in.",
+    "vi_query": "Bé 2 tuổi thức dậy ho như tiếng chó sủa và thở vào có tiếng rít."
+  },
+  {
+    "id": "tc_017",
+    "kind": "translation",
+    "age_group": "toddler",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "seizure",
+      "febrile",
+      "convulsion",
+      "fever",
+      "shaking",
+      "postictal"
+    ],
+    "en_query": "My 18-month-old had a 1-minute shaking episode during sudden fever jump, now awake but groggy.",
+    "vi_query": "Bé 18 tháng tuổi bị co giật 1 phút khi sốt cao đột ngột, bây giờ đã tỉnh nhưng còn lơ mơ."
+  },
+  {
+    "id": "tc_018",
+    "kind": "translation",
+    "age_group": "toddler",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "hand-foot-mouth",
+      "hfmd",
+      "coxsackie",
+      "blisters",
+      "mouth",
+      "sores"
+    ],
+    "en_query": "My 30-month-old has small red spots on palms, soles, and painful mouth sores, low fever 37.9°C.",
+    "vi_query": "Bé 30 tháng tuổi có các nốt đỏ nhỏ ở lòng bàn tay, bàn chân và loét miệng đau, sốt nhẹ 37,9°C."
+  },
+  {
+    "id": "tc_019",
+    "kind": "translation",
+    "age_group": "toddler",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "constipation",
+      "stool",
+      "fiber",
+      "fluid",
+      "bowel",
+      "laxative"
+    ],
+    "en_query": "My 3-year-old toddler hasn't passed stool in 2 days and complains of mild belly discomfort when trying.",
+    "vi_query": "Bé 3 tuổi 2 ngày chưa đi ngoài và than đau bụng nhẹ khi rặn."
+  },
+  {
+    "id": "tc_020",
+    "kind": "translation",
+    "age_group": "toddler",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "foreign",
+      "body",
+      "swallowed",
+      "coin",
+      "esophagus",
+      "ingestion"
+    ],
+    "en_query": "My 2-year-old swallowed a small penny 20 minutes ago. He is breathing fine, no choking, smiling.",
+    "vi_query": "Bé 2 tuổi nuốt phải một đồng xu nhỏ cách đây 20 phút. Bé vẫn thở bình thường, không sặc, đang cười."
+  },
+  {
+    "id": "tc_021",
+    "kind": "translation",
+    "age_group": "preschool",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "sore",
+      "throat",
+      "strep",
+      "pharyngitis",
+      "tonsillitis",
+      "fever"
+    ],
+    "en_query": "My 4-year-old has severe sore throat, fever 38.7°C, swollen neck glands, and no cough.",
+    "vi_query": "Bé 4 tuổi đau họng nhiều, sốt 38,7°C, hạch cổ sưng và không ho."
+  },
+  {
+    "id": "tc_022",
+    "kind": "translation",
+    "age_group": "preschool",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "asthma",
+      "wheezing",
+      "exacerbation",
+      "inhaler",
+      "albuterol",
+      "distress"
+    ],
+    "en_query": "My 4-year-old diagnosed with asthma is wheezing heavily, breathing 45 times a minute, albuterol not helping.",
+    "vi_query": "Bé 4 tuổi có tiền sử hen, đang khò khè nặng, thở 45 lần một phút, xịt albuterol không đỡ."
+  },
+  {
+    "id": "tc_023",
+    "kind": "translation",
+    "age_group": "preschool",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "impetigo",
+      "crust",
+      "bacterial",
+      "topical",
+      "antibiotic",
+      "sores"
+    ],
+    "en_query": "My 42-month-old child has honey-colored crusted sores under her nose for 2 days.",
+    "vi_query": "Bé 42 tháng tuổi có các vết loét đóng vảy màu vàng như mật ong dưới mũi được 2 ngày."
+  },
+  {
+    "id": "tc_024",
+    "kind": "translation",
+    "age_group": "preschool",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "head",
+      "injury",
+      "concussion",
+      "bump",
+      "observation",
+      "cold"
+    ],
+    "en_query": "Child bumped forehead on coffee table 1 hour ago. Cried for 2 mins, no vomiting, no loss of consciousness, playing normally.",
+    "vi_query": "Bé đập trán vào bàn cách đây 1 tiếng. Khóc 2 phút, không nôn, không ngất, đang chơi bình thường."
+  },
+  {
+    "id": "tc_025",
+    "kind": "translation",
+    "age_group": "preschool",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "appendicitis",
+      "abdominal",
+      "pain",
+      "right",
+      "lower",
+      "quadrant"
+    ],
+    "en_query": "My 5-year-old has severe sharp pain in the lower right belly, walking bent over, vomited twice.",
+    "vi_query": "Bé 5 tuổi đau dữ dội ở bụng dưới bên phải, đi khom người và đã nôn 2 lần."
+  },
+  {
+    "id": "vx_01",
+    "kind": "accent_free",
+    "age_group": "young_infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "fever",
+      "young infant",
+      "infant"
+    ],
+    "en_query": "My 2-month-old has a fever of 39 degrees and is not feeding well.",
+    "vi_query": "be 2 thang tuoi sot 39 do, bu kem"
+  },
+  {
+    "id": "vx_02",
+    "kind": "dengue",
+    "age_group": "preschool",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "fever",
+      "dengue",
+      "dehydration",
+      "abdominal"
+    ],
+    "en_query": "My 4-year-old has had a high fever for 3 days, suspected dengue, with belly pain and vomiting.",
+    "vi_query": "Bé 4 tuổi sốt cao 3 ngày, nghi sốt xuất huyết, đau bụng và nôn."
+  },
+  {
+    "id": "vx_03",
+    "kind": "mixed_language",
+    "age_group": "toddler",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "fever",
+      "ear",
+      "pain"
+    ],
+    "en_query": "My 2-year-old has a fever of 38.8 and keeps crying and pulling her ear.",
+    "vi_query": "Bé 2 tuổi bị fever 38.8 độ, quấy khóc và hay kéo tai."
+  },
+  {
+    "id": "vx_04",
+    "kind": "duration_not_age",
+    "age_group": "toddler",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "fever",
+      "days",
+      "toddler"
+    ],
+    "en_query": "My 20-month-old has had a fever for 3 days, but is drinking and playing.",
+    "vi_query": "Bé 20 tháng tuổi sốt 3 ngày rồi, nhưng vẫn uống nước và chơi."
+  },
+  {
+    "id": "vx_05",
+    "kind": "fahrenheit_like",
+    "age_group": "infant",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "fever",
+      "infant"
+    ],
+    "en_query": "My 8-month-old has a temperature of 101.5 F and is fussy but drinking.",
+    "vi_query": "Bé 8 tháng tuổi sốt 101,5 độ F, quấy nhưng vẫn bú."
+  }
+]
