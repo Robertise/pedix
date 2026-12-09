@@ -73,6 +73,9 @@ _TEMP_F = (
 )
 TEMPERATURE_PATTERNS = [re.compile(_TEMP_C), re.compile(_TEMP_F)]
 
+HAIKU_TIMEOUT_S = 4.0   # per attempt
+HAIKU_ATTEMPTS = 2      # first try + one retry
+
 HAIKU_PROMPT = """You are a pediatric emergency screening assistant.
 A keyword related to a possible emergency was detected in a parent's message.
 The message may be in English or Vietnamese (or a mix of both).
@@ -110,48 +113,53 @@ class PediatricEmergencyScreen:
             return True
 
         user_text = f"Keyword detected: '{keyword_or_pattern}'\nFull parent message: '{message}'"
-        
-        try:
-            body = {
-                "anthropic_version": "bedrock-2023-05-31",
-                "system": HAIKU_PROMPT,
-                "messages": [{"role": "user", "content": user_text}],
-                "max_tokens": 150,
-            }
-            
-            loop = asyncio.get_running_loop()
-            
-            def _call_haiku():
-                response = self.llm._client.invoke_model(
-                    modelId=settings.bedrock_haiku_model_id,
-                    body=json.dumps(body),
-                    contentType="application/json",
-                    accept="application/json",
+        body = {
+            "anthropic_version": "bedrock-2023-05-31",
+            "system": HAIKU_PROMPT,
+            "messages": [{"role": "user", "content": user_text}],
+            "max_tokens": 150,
+        }
+        loop = asyncio.get_running_loop()
+
+        def _call_haiku():
+            response = self.llm._client.invoke_model(
+                modelId=settings.bedrock_haiku_model_id,
+                body=json.dumps(body),
+                contentType="application/json",
+                accept="application/json",
+            )
+            return json.loads(response["body"].read())
+
+        # One retry: a transient timeout/throttle must not turn a benign message
+        # ("no fainting") into an emergency. After the retry we still fail safe.
+        for attempt in range(1, HAIKU_ATTEMPTS + 1):
+            try:
+                response_body = await asyncio.wait_for(
+                    loop.run_in_executor(None, _call_haiku), timeout=HAIKU_TIMEOUT_S
                 )
-                return json.loads(response["body"].read())
-                
-            response_body = await asyncio.wait_for(loop.run_in_executor(None, _call_haiku), timeout=3.0)
-            
-            # Extract JSON from response
-            text = ""
-            for block in response_body.get("content", []):
-                if block.get("type") == "text":
-                    text += block.get("text", "")
-            
-            # Parse JSON
-            match = re.search(r'\{.*\}', text, re.DOTALL)
-            if match:
+
+                text = ""
+                for block in response_body.get("content", []):
+                    if block.get("type") == "text":
+                        text += block.get("text", "")
+
+                match = re.search(r'\{.*\}', text, re.DOTALL)
+                if not match:
+                    logger.warning("Could not parse JSON from Haiku: %s", text)
+                    return True
                 parsed = json.loads(match.group(0))
                 is_emergency = parsed.get("is_emergency_present", True)
                 logger.info("Haiku context check result: %s. Reason: %s", is_emergency, parsed.get("reason"))
                 return is_emergency
-            else:
-                logger.warning("Could not parse JSON from Haiku: %s", text)
+
+            except (asyncio.TimeoutError, Exception) as exc:
+                if attempt < HAIKU_ATTEMPTS:
+                    logger.warning("Haiku context check failed (%r), retrying (%d/%d)",
+                                   exc, attempt, HAIKU_ATTEMPTS)
+                    continue
+                logger.warning("Haiku context check failed (%r) — defaulting to emergency", exc)
                 return True
-                
-        except (asyncio.TimeoutError, Exception) as exc:
-            logger.warning("Haiku context check failed (%s) — defaulting to emergency", exc)
-            return True
+        return True
 
     @staticmethod
     def _find_keyword(folded_text: str, flag_name: str) -> Optional[str]:
