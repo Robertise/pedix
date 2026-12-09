@@ -238,7 +238,7 @@ class PedixAgent:
             )
 
         # ── INTENT DETECTION ──────────────────────────────────────────────────────────
-        intent = await self.intent_detector.classify(context)
+        intent = await self.intent_detector.classify(context, locale)
         trace.intent = intent.model_dump()
 
         if intent.intent == IntentType.HIGH_STAKES_GENERAL:
@@ -270,6 +270,8 @@ class PedixAgent:
             general_result = await self.general_rag_handler.handle(
                 topic_summary=intent.topic_summary,
                 context=context,
+                locale=locale,
+                retrieval_query=intent.topic_summary_en,
             )
             await self.session_store.append_message(session_id, "user", message)
             await self.session_store.append_message(session_id, "assistant", general_result.text)
@@ -290,9 +292,9 @@ class PedixAgent:
             )
 
         # ── TRIAGE PATH — Stage 1 analyze runs HERE, unchanged ───────────────────────
-        # IMPORTANT: stage1.analyze() MUST be called here, not before intent detection.
+        # IMPORTANT: stage1 analyze MUST be called here, not before intent detection.
         # IntentDetector and Stage1Analyzer are separate classes — no shared state.
-        analysis = await self.stage1.analyze(context, child_profile)
+        analysis = await self.stage1.analyze(context, child_profile, locale)
         trace.stage1 = analysis.model_dump()
 
         # If age unknown, ask for it before anything else
@@ -340,7 +342,9 @@ class PedixAgent:
         # ── Loop: Stage 2 → 3 → 4 (max MAX_ITERATIONS) ───────────────────────
         pathway: Optional[CarePathway] = None
         chunks: list[dict] = []
-        enriched_query = analysis.symptom_summary
+        # Retrieval searches the English knowledge base: use the English summary.
+        search_summary = analysis.symptom_summary_en or analysis.symptom_summary
+        enriched_query = search_summary
 
         for iteration in range(self.MAX_ITERATIONS):
             trace.iterations = iteration + 1
@@ -355,13 +359,13 @@ class PedixAgent:
             }
 
             # Stage 3 — Reason
-            pathway = await self.stage3.reason(context, chunks, age_group)
+            pathway = await self.stage3.reason(context, chunks, age_group, locale)
             trace.stage3 = pathway.model_dump()
             if pathway.medication_safety:
                 trace.openfda_lookup = pathway.medication_safety
 
             # Stage 4 — Reflect
-            reflection = await self.stage4.reflect(pathway, chunks, age_group)
+            reflection = await self.stage4.reflect(pathway, chunks, age_group, locale)
             trace.stage4 = reflection.model_dump()
 
             if reflection.is_complete:
@@ -374,13 +378,17 @@ class PedixAgent:
                 "role": "assistant",
                 "content": f"Additional information needed: {reflection.missing_info}".strip(),
             })
-            enriched_query = f"{analysis.symptom_summary}. Additional context: {reflection.missing_info}"
+            # missing_info is written in the user's language; only add it for English
+            enriched_query = (
+                f"{search_summary}. Additional context: {reflection.missing_info}"
+                if locale.lang == "en" else search_summary
+            )
 
         if pathway is None:
             raise RuntimeError("Agent loop completed without producing a care pathway.")
 
         # ── Stage 5: Parent-Facing Output ─────────────────────────────────────
-        output = await self.stage5.generate(pathway, chunks, trace)
+        output = await self.stage5.generate(pathway, chunks, trace, locale)
 
         # ── Layer 3: Output Validation ────────────────────────────────────────
         validation = self.output_validator.validate(output.text)
@@ -565,7 +573,7 @@ class PedixAgent:
         t0 = time.monotonic()
         # Heartbeat wrapper: Intent Detection calls Bedrock (Sonnet, ~1–3s)
         intent = None
-        async for hb_or_result in self._call_with_heartbeat(self.intent_detector.classify(context)):
+        async for hb_or_result in self._call_with_heartbeat(self.intent_detector.classify(context, locale)):
             if isinstance(hb_or_result, SSEStageEvent):
                 yield hb_or_result   # forward heartbeat
             else:
@@ -595,7 +603,7 @@ class PedixAgent:
 
         if intent.intent == IntentType.GENERAL:
             general_result = None
-            async for hb_or_result in self._call_with_heartbeat(self.general_rag_handler.handle(topic_summary=intent.topic_summary, context=context)):
+            async for hb_or_result in self._call_with_heartbeat(self.general_rag_handler.handle(topic_summary=intent.topic_summary, context=context, locale=locale, retrieval_query=intent.topic_summary_en)):
                 if isinstance(hb_or_result, SSEStageEvent):
                     yield hb_or_result
                 else:
@@ -616,7 +624,7 @@ class PedixAgent:
                             status="running", message="Analyzing age and symptoms...")
         t0 = time.monotonic()
         analysis = None
-        async for hb_or_result in self._call_with_heartbeat(self.stage1.analyze(context, child_profile)):
+        async for hb_or_result in self._call_with_heartbeat(self.stage1.analyze(context, child_profile, locale)):
             if isinstance(hb_or_result, SSEStageEvent):
                 yield hb_or_result
             else:
@@ -664,7 +672,9 @@ class PedixAgent:
         age_group = map_age_to_group(child_age_days)
         pathway = None
         chunks = []
-        enriched_query = analysis.symptom_summary
+        # Retrieval searches the English knowledge base: use the English summary.
+        search_summary = analysis.symptom_summary_en or analysis.symptom_summary
+        enriched_query = search_summary
 
         # ── Loop: Stage 2 → 3 → 4 ────────────────────────────────────────────────
         for iteration in range(self.MAX_ITERATIONS):
@@ -693,7 +703,7 @@ class PedixAgent:
             t0 = time.monotonic()
             pathway = None
             async for hb_or_result in self._call_with_heartbeat(
-                self.stage3.reason(context, chunks, age_group)
+                self.stage3.reason(context, chunks, age_group, locale)
             ):
                 if isinstance(hb_or_result, SSEStageEvent):
                     yield hb_or_result
@@ -721,7 +731,7 @@ class PedixAgent:
             t0 = time.monotonic()
             reflection = None
             async for hb_or_result in self._call_with_heartbeat(
-                self.stage4.reflect(pathway, chunks, age_group)
+                self.stage4.reflect(pathway, chunks, age_group, locale)
             ):
                 if isinstance(hb_or_result, SSEStageEvent):
                     yield hb_or_result
@@ -740,14 +750,17 @@ class PedixAgent:
                 break
             context.append({"role": "assistant",
                              "content": f"Additional info needed: {reflection.missing_info}"})
-            enriched_query = f"{analysis.symptom_summary}. {reflection.missing_info}"
+            enriched_query = (
+                f"{search_summary}. {reflection.missing_info}"
+                if locale.lang == "en" else search_summary
+            )
 
         # ── Stage 5: Output Generation ────────────────────────────────────────────
         yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage=StageNames.OUTPUT,
                             status="running", message="Generating response...")
         t0 = time.monotonic()
         output = None
-        async for hb_or_result in self._call_with_heartbeat(self.stage5.generate(pathway, chunks, trace)):
+        async for hb_or_result in self._call_with_heartbeat(self.stage5.generate(pathway, chunks, trace, locale)):
             if isinstance(hb_or_result, SSEStageEvent):
                 yield hb_or_result
             else:
@@ -852,6 +865,7 @@ class PedixAgent:
           3. Call GeneralRAGHandler with that topic.
           4. Persist clean_message (no token) to session and log analytics.
         """
+        locale = locale or resolve_locale(None, clean_message)
         session = await self.session_store.get_session(session_id)
         history = [{"role": m.role, "content": m.content} for m in session.messages]
 
@@ -864,6 +878,7 @@ class PedixAgent:
         general_result = await self.general_rag_handler.handle(
             topic_summary=topic_summary,
             context=context,
+            locale=locale,
         )
 
         await self.session_store.append_message(session_id, "user", clean_message)
