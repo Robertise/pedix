@@ -43,8 +43,9 @@ The production system runs on AWS Free Tier / cost-optimized infrastructure in `
 4. [Step 3: Run Data Ingestion](#-step-3-run-data-ingestion)
 5. [Step 4: Start Backend](#️-step-4-start-backend)
 6. [Step 5: Start Frontend](#-step-5-start-frontend)
-7. [Running Tests & Evaluation](#-running-tests--evaluation)
-8. [Documentation](#-documentation)
+7. [Multilingual Support (EN + VI)](#-multilingual-support-en--vi)
+8. [Running Tests & Evaluation](#-running-tests--evaluation)
+9. [Documentation](#-documentation)
 
 ---
 
@@ -179,6 +180,25 @@ npm run dev
 
 ---
 
+## 🌍 Multilingual Support (EN + VI)
+
+Pedix replies in English or Vietnamese. Use the **EN | VI** switcher in the top bar (saved in the browser, sent to the API as `lang`); if you don't choose, the language is detected from the message. The emergency number follows the language (911 for English, 115 for Vietnamese).
+
+- The safety screen checks every language's keyword list on every message, so mixed-language and accent-free Vietnamese ("be sot 39 do") are still caught.
+- Retrieval stays on the English knowledge base using an English summary written by the same LLM call that analyses the question.
+- Full design, results and how to add a language: [`docs/multilingual.md`](docs/multilingual.md).
+
+```bash
+# Backend tests (about 240) and frontend tests (catalog parity, key coverage)
+cd backend && pytest tests -q
+cd frontend && npm test
+
+# EN vs VI paired evaluation (30 cases; calls Bedrock, so it costs money)
+python scripts/eval_vi.py            # add --only tc_008 tc_022 for a cheap check
+```
+
+---
+
 ## 🧪 Running Tests & Evaluation
 
 ### Unit Tests
@@ -214,5 +234,6 @@ python scripts/eval_rag.py --top-k 5 --output scripts/eval_results/custom_run.js
 | Document | Description |
 |---|---|
 | [`docs/setup.md`](docs/setup.md) | Detailed local dev setup + AWS IAM, Cognito, DynamoDB, and Bedrock configuration |
+| [`docs/multilingual.md`](docs/multilingual.md) | EN + VI support: design, components, evaluation results, adding a language |
 | [`docs/cloud_setup.md`](docs/cloud_setup.md) | Deployed cloud infrastructure — live resource IDs, architecture, security, and cost breakdown |
 | [`docs/Pedix-architecture.drawio.png`](docs/Pedix-architecture.drawio.png) | Full AWS architecture diagram |
