@@ -16,6 +16,7 @@ from common.age_utils import AgeGroup
 from guardrails.prompt_constraints import SAFETY_SYSTEM_PROMPT_SNIPPET
 from llm.bedrock_client import BedrockClient
 from llm.prompts.stage3_prompt import STAGE3_SYSTEM_PROMPT
+from localization import Locale, get_locale
 
 from agent.tools.openfda_client import OpenFDAClient
 
@@ -101,6 +102,8 @@ COMMON_MEDICATIONS: list[str] = [
     "paracetamol", "acetaminophen", "tylenol", "ibuprofen",
     "advil", "motrin", "benadryl", "panadol", "aspirin",
     "amoxicillin", "augmentin", "calpol",
+    # Common in Vietnam (same active ingredients)
+    "hapacol", "efferalgan", "nurofen",
 ]
 
 
@@ -164,6 +167,7 @@ class Stage3Reasoner:
         context: list[dict],
         chunks: list[dict],
         age_group: AgeGroup,
+        locale: Optional[Locale] = None,
     ) -> CarePathway:
         """
         Reason over symptoms + retrieved evidence to produce a CarePathway.
@@ -172,11 +176,14 @@ class Stage3Reasoner:
             context: Conversation history in Bedrock Messages format.
             chunks: Retrieved guideline chunks from Stage 2.
             age_group: Resolved age group for prompt context.
+            locale: Response language. Free-text fields (clinical_reasoning,
+                immediate_actions) are written in it; enums stay English.
 
         Returns:
             CarePathway with urgency level, care setting, actions, reasoning, and optional medication_safety.
         """
-        system = self._build_system(chunks, age_group)
+        locale = locale or get_locale("en")
+        system = self._build_system(chunks, age_group) + "\n\n" + locale.directive("structured")
         messages = list(context)  # copy to avoid mutation
 
         tools = [OPENFDA_LOOKUP_TOOL, CARE_PATHWAY_TOOL]
@@ -190,7 +197,7 @@ class Stage3Reasoner:
             tools=tools,
             tool_executors=executors,
             final_tool_name="submit_care_pathway",
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=locale.scale_tokens(self.MAX_TOKENS),
         )
 
         medication_safety = executed_results.get("lookup_openfda")

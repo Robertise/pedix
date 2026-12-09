@@ -9,11 +9,13 @@ max_tokens = 800.
 
 import logging
 from dataclasses import dataclass
+from typing import Optional
 
 from agent.models import CarePathway, ReasoningTrace
 from guardrails.prompt_constraints import SAFETY_SYSTEM_PROMPT_SNIPPET
 from llm.bedrock_client import BedrockClient
 from llm.prompts.stage5_prompt import STAGE5_SYSTEM_PROMPT
+from localization import Locale, get_locale
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +46,7 @@ class Stage5OutputGenerator:
         pathway: CarePathway,
         chunks: list[dict],
         trace: ReasoningTrace,
+        locale: Optional[Locale] = None,
     ) -> Stage5Output:
         """
         Generate a parent-friendly response.
@@ -52,11 +55,16 @@ class Stage5OutputGenerator:
             pathway: The final CarePathway from Stage 3.
             chunks: Retrieved guideline chunks for source citation.
             trace: Full reasoning trace (for context, not exposed to parents).
+            locale: Response language for the prose, checklist and warning signs.
 
         Returns:
             Stage5Output with the prose text plus structured sub-sections.
         """
-        system = STAGE5_SYSTEM_PROMPT + "\n\n" + SAFETY_SYSTEM_PROMPT_SNIPPET
+        locale = locale or get_locale("en")
+        system = (
+            STAGE5_SYSTEM_PROMPT + "\n\n" + SAFETY_SYSTEM_PROMPT_SNIPPET
+            + "\n\n" + locale.directive("prose")
+        )
         user_message = self._build_user_message(pathway, chunks)
 
         messages = [{"role": "user", "content": user_message}]
@@ -64,12 +72,12 @@ class Stage5OutputGenerator:
         text = await self.llm.ainvoke_text(
             system=system,
             messages=messages,
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=locale.scale_tokens(self.MAX_TOKENS),
         )
 
         cited_sources = self._build_citations(chunks)
-        checklist = self._extract_checklist(pathway)
-        warning_signs = self._extract_warning_signs(pathway, chunks)
+        checklist = self._extract_checklist(pathway, locale)
+        warning_signs = self._extract_warning_signs(pathway, chunks, locale)
 
         return Stage5Output(
             text=text,
@@ -107,31 +115,29 @@ class Stage5OutputGenerator:
             })
         return citations
 
-    def _extract_checklist(self, pathway: CarePathway) -> list[str]:
+    def _extract_checklist(self, pathway: CarePathway, locale: Locale) -> list[str]:
         """Convert immediate_actions into a pre-visit checklist."""
         checklist = []
         for action in pathway.immediate_actions:
             checklist.append(action)
         # Add universal items
         if pathway.care_setting in ("Pediatric ED", "Urgent Care", "Pediatrician"):
-            checklist.append("Note down when symptoms started and any changes since then.")
-            checklist.append("Bring a list of any medications your child takes.")
-            checklist.append("Bring your child's vaccination record if available.")
+            checklist.append(locale.t("checklist_symptom_timeline"))
+            checklist.append(locale.t("checklist_medications"))
+            checklist.append(locale.t("checklist_vaccination"))
         return checklist
 
     def _extract_warning_signs(
-        self, pathway: CarePathway, chunks: list[dict]
+        self, pathway: CarePathway, chunks: list[dict], locale: Locale
     ) -> list[str]:
         """Extract warning signs from clinical reasoning or return sensible defaults."""
         warning_signs = [
-            "Your child stops breathing or has great difficulty breathing.",
-            "Your child's lips or face turn blue.",
-            "Your child has a seizure (uncontrolled shaking).",
-            "Your child becomes unresponsive or very difficult to wake.",
-            "Symptoms worsen significantly or new symptoms appear.",
+            locale.t("warning_breathing"),
+            locale.t("warning_blue"),
+            locale.t("warning_seizure"),
+            locale.t("warning_unresponsive"),
+            locale.t("warning_worsening"),
         ]
         if pathway.urgency_level.value in ("routine", "self_care"):
-            warning_signs.append(
-                "Fever persists for more than 48 hours despite home treatment."
-            )
+            warning_signs.append(locale.t("warning_fever_persists"))
         return warning_signs

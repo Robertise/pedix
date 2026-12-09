@@ -9,13 +9,16 @@ max_tokens = 300 (sufficient for structured tool call, not prose).
 """
 
 import logging
+import re
 from typing import Optional
 
 from agent.models import ChildProfile, QueryAnalysis, IntentClassification, IntentType
 from common.age_utils import AgeGroup, map_age_to_group, resolve_age_days, age_days_to_display
+from common.text_normalize import fold
 from guardrails.prompt_constraints import SAFETY_SYSTEM_PROMPT_SNIPPET
 from llm.bedrock_client import BedrockClient
 from llm.prompts.stage1_prompt import STAGE1_SYSTEM_PROMPT, INTENT_SYSTEM_PROMPT
+from localization import Locale, get_locale
 
 logger = logging.getLogger(__name__)
 
@@ -35,12 +38,20 @@ INTENT_CLASSIFICATION_TOOL: dict = {
                 "type": "string",
                 "description": "One-sentence summary of the topic being asked about.",
             },
+            "topic_summary_en": {
+                "type": "string",
+                "description": (
+                    "The same one-sentence topic summary written in ENGLISH. Always English, "
+                    "even if the parent writes in Vietnamese. Used only to search the English "
+                    "guideline knowledge base."
+                ),
+            },
             "high_stakes_reason": {
                 "type": "string",
                 "description": "Reason why topic is high-stakes, if applicable.",
             },
         },
-        "required": ["intent", "topic_summary"],
+        "required": ["intent", "topic_summary", "topic_summary_en"],
     },
 }
 
@@ -64,6 +75,14 @@ QUERY_ANALYSIS_TOOL: dict = {
             "symptom_summary": {
                 "type": "string",
                 "description": "Concise one-sentence summary of the reported symptoms.",
+            },
+            "symptom_summary_en": {
+                "type": "string",
+                "description": (
+                    "The same symptom summary written in ENGLISH. Always English, even if the "
+                    "parent writes in Vietnamese. Used only to search the English guideline "
+                    "knowledge base."
+                ),
             },
             "needs_clarification": {
                 "type": "boolean",
@@ -92,6 +111,7 @@ QUERY_ANALYSIS_TOOL: dict = {
         "required": [
             "child_age_resolved",
             "symptom_summary",
+            "symptom_summary_en",
             "needs_clarification",
             "clarification_questions",
             "clarification_options",
@@ -107,14 +127,17 @@ class IntentDetector:
     def __init__(self, bedrock_client: BedrockClient) -> None:
         self.llm = bedrock_client
 
-    async def classify(self, context: list[dict]) -> IntentClassification:
+    async def classify(
+        self, context: list[dict], locale: Optional[Locale] = None
+    ) -> IntentClassification:
+        locale = locale or get_locale("en")
         messages = self._build_messages(context)
-            
+
         tool_input = await self.llm.ainvoke_with_tools(
-            system=INTENT_SYSTEM_PROMPT,
+            system=INTENT_SYSTEM_PROMPT + "\n\n" + locale.directive("structured"),
             messages=messages,
             tools=[INTENT_CLASSIFICATION_TOOL],
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=locale.scale_tokens(self.MAX_TOKENS),
         )
 
         intent_str = tool_input.get("intent", "general").lower()
@@ -126,6 +149,7 @@ class IntentDetector:
         return IntentClassification(
             intent=intent,
             topic_summary=tool_input.get("topic_summary", ""),
+            topic_summary_en=(tool_input.get("topic_summary_en") or "").strip() or None,
             high_stakes_reason=tool_input.get("high_stakes_reason") or "",
         )
 
@@ -142,7 +166,7 @@ class IntentDetector:
 class Stage1Analyzer:
     """Stage 1: Structured Query Analysis using Bedrock tool_use."""
 
-    MAX_TOKENS = 300  # Structured tool call output only
+    MAX_TOKENS = 400  # Structured tool call output only (now includes symptom_summary_en)
 
     def __init__(self, bedrock_client: BedrockClient) -> None:
         self.llm = bedrock_client
@@ -151,24 +175,28 @@ class Stage1Analyzer:
         self,
         context: list[dict],
         child_profile: Optional[ChildProfile] = None,
+        locale: Optional[Locale] = None,
     ) -> QueryAnalysis:
         """Run Stage 1 query analysis on the conversation context.
 
         Args:
             context: List of {"role": ..., "content": ...} message dicts.
             child_profile: Optional attached child profile (provides DOB).
+            locale: Response language. Free-text fields (summary, questions, chips)
+                are written in it; `symptom_summary_en` is always English.
 
         Returns:
             QueryAnalysis with structured fields.
         """
-        system = self._build_system(child_profile)
+        locale = locale or get_locale("en")
+        system = self._build_system(child_profile) + "\n\n" + locale.directive("structured")
         messages = self._build_messages(context)
 
         tool_input = await self.llm.ainvoke_with_tools(
             system=system,
             messages=messages,
             tools=[QUERY_ANALYSIS_TOOL],
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=locale.scale_tokens(self.MAX_TOKENS),
         )
 
         return self._parse_tool_input(tool_input, child_profile)
@@ -258,9 +286,12 @@ class Stage1Analyzer:
 
         # If age is resolved (e.g. from profile or prompt), filter out age questions
         if child_age_resolved:
+            # English: "how old" / "age"; Vietnamese: "tuổi" (folded so "tuoi" also matches)
             clarification_questions = [
                 q for q in clarification_questions
-                if "how old" not in q.lower() and "age" not in q.lower()
+                if "how old" not in q.lower()
+                and "age" not in q.lower()
+                and not re.search(r"\btuoi\b", fold(q))
             ]
 
         return QueryAnalysis(
@@ -268,6 +299,7 @@ class Stage1Analyzer:
             child_age_days=child_age_days,
             age_group=age_group,
             symptom_summary=tool_input.get("symptom_summary", ""),
+            symptom_summary_en=(tool_input.get("symptom_summary_en") or "").strip() or None,
             needs_clarification=needs_clarification,
             clarification_questions=clarification_questions,
             clarification_options=clarification_options,

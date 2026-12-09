@@ -10,12 +10,14 @@ max_tokens = 300.
 """
 
 import logging
+from typing import Optional
 
 from agent.models import CarePathway, ReflectionResult
 from common.age_utils import AgeGroup
 from guardrails.prompt_constraints import SAFETY_SYSTEM_PROMPT_SNIPPET
 from llm.bedrock_client import BedrockClient
 from llm.prompts.stage4_prompt import STAGE4_SYSTEM_PROMPT
+from localization import Locale, get_locale
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +71,7 @@ class Stage4Reflector:
         pathway: CarePathway,
         chunks: list[dict],
         age_group: AgeGroup,
+        locale: Optional[Locale] = None,
     ) -> ReflectionResult:
         """
         Evaluate the CarePathway for completeness.
@@ -77,11 +80,16 @@ class Stage4Reflector:
             pathway: The CarePathway produced by Stage 3.
             chunks: The guideline chunks used by Stage 3.
             age_group: Child's age group (for context).
+            locale: Response language for the free-text fields (missing_info, reason).
 
         Returns:
             ReflectionResult with is_complete, missing_info, and reason.
         """
-        system = STAGE4_SYSTEM_PROMPT + "\n\n" + SAFETY_SYSTEM_PROMPT_SNIPPET
+        locale = locale or get_locale("en")
+        system = (
+            STAGE4_SYSTEM_PROMPT + "\n\n" + SAFETY_SYSTEM_PROMPT_SNIPPET
+            + "\n\n" + locale.directive("structured")
+        )
         messages = [
             {
                 "role": "user",
@@ -93,7 +101,7 @@ class Stage4Reflector:
             system=system,
             messages=messages,
             tools=[REFLECTION_TOOL],
-            max_tokens=self.MAX_TOKENS,
+            max_tokens=locale.scale_tokens(self.MAX_TOKENS),
         )
 
         return ReflectionResult(

@@ -15,13 +15,19 @@ EXTRACTION RULES:
 1. AGE RESOLUTION:
    - If an ATTACHED CHILD PROFILE is provided in the system prompt below with a Date of Birth, set child_age_resolved=true.
    - Otherwise, look for explicit age statements in text: "3 months old", "2 week old", "18 months", "1 year old", etc.
+   - Vietnamese age phrases also count: "ngày tuổi" (days old), "tuần tuổi" (weeks old), "tháng tuổi" (months old),
+     "tuổi" (years old, e.g. "2 tuổi"), "1 tuổi rưỡi" (1.5 years), with or without diacritics ("3 thang tuoi").
    - Convert to days: days×1, weeks×7, months×30, years×365.
-   - If the parent says "newborn" or "neonate" without a number, use 14 days.
+   - If the parent says "newborn", "neonate" or "sơ sinh" without a number, use 14 days.
+   - A number of days/weeks that describes HOW LONG a symptom has lasted (e.g. "fever for 3 days",
+     "sốt 3 ngày") is a duration, NOT the child's age.
    - If NO age is mentioned AND no child profile is attached, set child_age_resolved=false and child_age_days=null.
    - Do NOT guess or assume age from context alone if neither is present.
 
 
 2. SYMPTOM SUMMARY:
+   - The parent may write in English or Vietnamese. Write symptom_summary in the language required by the
+     LANGUAGE instruction below, and ALSO write symptom_summary_en: the same summary in English (always English).
    - Write a concise one-sentence summary of the reported symptoms.
    - Include duration if mentioned (e.g. "fever of 38.5°C for 2 days").
    - Do NOT include diagnosis language — describe symptoms only.
@@ -50,7 +56,12 @@ TRIAGE: User is describing a specific child's current or recent symptoms or heal
   - "She's not eating well"
   - "My son fell and hit his head"
   - "Should I be worried about my child's rash?"
+  - "Con tôi bị sốt từ sáng nay" (my child has had a fever since this morning)
+  - "Bé nhà mình ăn kém, có sao không?" (my baby is eating poorly, is that a problem?)
   - "My child sometimes gets fevers, is that normal?"
+
+The parent may write in English or Vietnamese. Write topic_summary in the language required by the LANGUAGE
+instruction below, and ALSO write topic_summary_en: the same summary in English (always English).
 
 GENERAL: User is seeking general health knowledge, definitions, or educational information.
   No specific child is the subject of the query.
@@ -58,6 +69,8 @@ GENERAL: User is seeking general health knowledge, definitions, or educational i
   - "What is RSV?"
   - "How long does a cold typically last in children?"
   - "What are the signs of dehydration?"
+  - "RSV là gì?" (what is RSV?)
+  - "Trẻ bị sốt thì nên làm gì?" (what should one do when children have a fever?)
   - "Is paracetamol safe for children?"
   - "How does the vaccine schedule work?"
   - "What temperature is considered a fever?"
@@ -76,7 +89,8 @@ HIGH_STAKES_GENERAL: A GENERAL knowledge question, but the topic involves a cond
 
 DECISION RULES:
 1. If the user mentions a possessive child ("my baby", "my son", "my daughter", "my child",
-   "our baby") AND describes a current symptom → always TRIAGE.
+   "our baby"; Vietnamese: "con tôi", "con mình", "bé nhà tôi", "bé nhà mình", "cháu nhà tôi")
+   AND describes a current symptom → always TRIAGE.
 2. If no specific child is mentioned AND question is educational → GENERAL or HIGH_STAKES_GENERAL.
 3. When ambiguous and stakes are low → default to GENERAL (less friction for user).
 4. When ambiguous and topic could be life-threatening → HIGH_STAKES_GENERAL.
