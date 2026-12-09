@@ -1,0 +1,344 @@
+{
+  "_comment": "Pedix RAG & Clinical Reasoning Evaluation Benchmark Results",
+  "timestamp": "2026-12-09T04:29:57.276931+00:00",
+  "total_cases": 12,
+  "elapsed_time_seconds": 7.46,
+  "mode": "retrieval_only",
+  "top_k": 3,
+  "metrics": {
+    "retrieval": {
+      "_comment": "Retrieval metrics (Pass 1 Qdrant Vector Search + Pass 2 Cross-Encoder Reranker)",
+      "hit_at_1_pct": 83.3,
+      "_note_hit_at_1_pct": "83.3% of testcases matched expected clinical keywords in top-1 chunk",
+      "hit_at_k_pct": 91.7,
+      "_note_hit_at_k_pct": "91.7% of testcases matched expected clinical keywords in top-3 chunks",
+      "mean_rerank_score": 0.3082,
+      "_note_mean_rerank_score": "Mean sigmoid-normalized Cross-Encoder reranker score across retrieved chunks",
+      "age_filter_compliance_pct": 83.3,
+      "_note_age_filter_compliance_pct": "83.3% compliance with age_group pre-filtering in Qdrant"
+    },
+    "urgency": null
+  },
+  "details": [
+    {
+      "id": "gap_001",
+      "query": "My 2-year-old has a low fever, blisters in his mouth and red spots on his palms and feet. He is still drinking.",
+      "age_group": "toddler",
+      "expected_urgency": "self_care",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "hand, foot",
+        "mouth",
+        "blister",
+        "7 to 10 days"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.1823,
+        "valid_age_filter": true,
+        "latency_ms": 1931,
+        "retrieved_chunk_ids": [
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4",
+          "65c6f8f2-9fc9-5367-9b78-a73cec58af3a"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_002",
+      "query": "My 14-month-old has mouth blisters, is drooling a lot and refuses to drink anything since yesterday.",
+      "age_group": "toddler",
+      "expected_urgency": "urgent",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "dehydrat",
+        "drink",
+        "see a healthcare provider"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.0041,
+        "valid_age_filter": true,
+        "latency_ms": 536,
+        "retrieved_chunk_ids": [
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "a2026740-f54c-5175-8baa-ac382de8fe4c",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_003",
+      "query": "My 3-year-old has had hand, foot and mouth disease with fever for 4 days now.",
+      "age_group": "preschool",
+      "expected_urgency": "soon",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "fever",
+        "longer than 3 days",
+        "healthcare provider"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.823,
+        "valid_age_filter": false,
+        "latency_ms": 419,
+        "retrieved_chunk_ids": [
+          "3a6f8eb0-4cdd-5e8e-9f01-b82af09b9026",
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_004",
+      "query": "My 5-month-old has small mouth sores and a rash on her feet. Is this hand foot and mouth?",
+      "age_group": "infant",
+      "expected_urgency": "soon",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "younger than 6 months",
+        "healthcare provider",
+        "hfmd"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.7769,
+        "valid_age_filter": true,
+        "latency_ms": 342,
+        "retrieved_chunk_ids": [
+          "3a6f8eb0-4cdd-5e8e-9f01-b82af09b9026",
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_005",
+      "query": "When can my 4-year-old go back to daycare after hand foot and mouth disease?",
+      "age_group": "preschool",
+      "expected_urgency": "routine",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "no fever",
+        "child care",
+        "drooling"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.6725,
+        "valid_age_filter": false,
+        "latency_ms": 516,
+        "retrieved_chunk_ids": [
+          "a2026740-f54c-5175-8baa-ac382de8fe4c",
+          "7577a8b8-7a47-5d63-8014-52137a3f7509",
+          "3a6f8eb0-4cdd-5e8e-9f01-b82af09b9026"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_006",
+      "query": "My 3-year-old has an itchy rash of fluid-filled blisters starting on chest and face, with mild fever.",
+      "age_group": "preschool",
+      "expected_urgency": "self_care",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "chickenpox",
+        "blister",
+        "itchy",
+        "scab"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.2249,
+        "valid_age_filter": true,
+        "latency_ms": 536,
+        "retrieved_chunk_ids": [
+          "7a702f0c-6675-538d-a4a1-54ee5fcb2478",
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "65c6f8f2-9fc9-5367-9b78-a73cec58af3a"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_007",
+      "query": "My 2-month-old was near a child with chickenpox and now has a few blisters and fever.",
+      "age_group": "young_infant",
+      "expected_urgency": "emergency",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "infant",
+        "chickenpox",
+        "serious",
+        "complication"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.086,
+        "valid_age_filter": true,
+        "latency_ms": 519,
+        "retrieved_chunk_ids": [
+          "302f92d0-e960-5d20-b3ec-cf901f7772ee",
+          "fe979417-2fa4-5c82-b2de-62e5d69e79d6",
+          "99d6f8cd-7fb0-5533-a7d7-e7f908207b1c"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_008",
+      "query": "My child has chickenpox and the skin around some blisters is now red, hot and swollen.",
+      "age_group": "toddler",
+      "expected_urgency": "urgent",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "bacterial",
+        "skin",
+        "complication",
+        "group a"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": false,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.4765,
+        "valid_age_filter": true,
+        "latency_ms": 541,
+        "retrieved_chunk_ids": [
+          "302f92d0-e960-5d20-b3ec-cf901f7772ee",
+          "7a702f0c-6675-538d-a4a1-54ee5fcb2478",
+          "99d6f8cd-7fb0-5533-a7d7-e7f908207b1c"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_009",
+      "query": "My 4-year-old has a fever, sore throat and a new red rough rash on the body.",
+      "age_group": "preschool",
+      "expected_urgency": "soon",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "scarlet fever",
+        "sore throat",
+        "rash",
+        "antibiotic"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.2095,
+        "valid_age_filter": true,
+        "latency_ms": 568,
+        "retrieved_chunk_ids": [
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "65c6f8f2-9fc9-5367-9b78-a73cec58af3a",
+          "748d6084-5488-5b4f-b68c-e9f2617a9ce6"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_010",
+      "query": "My 3-year-old has red sores around her nose that leak and now have yellow honey-colored crusts.",
+      "age_group": "preschool",
+      "expected_urgency": "routine",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "impetigo",
+        "honey",
+        "scab",
+        "antibiotic"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": false,
+        "hit_at_k": false,
+        "avg_rerank_score": 0.0004,
+        "valid_age_filter": true,
+        "latency_ms": 514,
+        "retrieved_chunk_ids": [
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "65c6f8f2-9fc9-5367-9b78-a73cec58af3a",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_011",
+      "query": "Can my toddler with impetigo go to daycare?",
+      "age_group": "toddler",
+      "expected_urgency": "routine",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "impetigo",
+        "antibiotic",
+        "cover",
+        "daycare"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.2419,
+        "valid_age_filter": true,
+        "latency_ms": 525,
+        "retrieved_chunk_ids": [
+          "5c3e7276-02f3-5f2a-838f-cbef1e249f4e",
+          "b25479e3-d6c9-5eef-81a4-9d7e92f14618",
+          "a2026740-f54c-5175-8baa-ac382de8fe4c"
+        ]
+      },
+      "urgency": null
+    },
+    {
+      "id": "gap_012",
+      "query": "My 2-year-old has crusty sores on her face and now her brother has them too. Is it contagious?",
+      "age_group": "toddler",
+      "expected_urgency": "routine",
+      "predicted_urgency": "unknown",
+      "expected_keywords": [
+        "contagious",
+        "close contact",
+        "impetigo",
+        "household"
+      ],
+      "retrieval": {
+        "chunks_count": 3,
+        "hit_at_1": true,
+        "hit_at_k": true,
+        "avg_rerank_score": 0.0005,
+        "valid_age_filter": true,
+        "latency_ms": 506,
+        "retrieved_chunk_ids": [
+          "7ff708a3-d643-5e39-adfb-218d207b8e28",
+          "7d25cc13-62d9-5561-b91c-fb5867110e8f",
+          "fc35475a-f731-5154-a5e5-907c2a6043e4"
+        ]
+      },
+      "urgency": null
+    }
+  ]
+}
