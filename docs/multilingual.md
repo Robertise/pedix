@@ -91,8 +91,8 @@ negated "không ngất" into an emergency (now one retry).
 
 ## 6. Known limitations
 
-- Two Stage 0 keyword recall gaps are recorded as expected-failure tests until the owner approves
-  new keywords ("soft spot is bulging", "chấm tím"). Stage 1/3 still see those messages.
+- Keyword lists are finite: the paired evaluation found two recall gaps ("soft spot is bulging",
+  "chấm tím") that were then added. Expect more as real traffic arrives; Stage 1/3 still see every message.
 - Urgency exact-match is about 50% in both languages: the model tends to over-triage borderline
   cases (the safe direction). This is a prompt-calibration topic, not a language one.
 - Server error strings (Cognito sign-in errors, SSE errors) and the admin analytics page are English.

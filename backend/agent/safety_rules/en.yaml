@@ -17,6 +17,9 @@ flags:
   - fontanel bulging
   - swollen fontanelle
   - tense fontanelle
+  - soft spot is bulging
+  - fontanelle is bulging
+  - head is bulging
   febrile_seizure:
   - seizure
   - convulsion

@@ -77,18 +77,10 @@ def test_unambiguous_red_flags_fire_in_both_languages(case_id):
     assert _screen(c["vi_query"], "vi") is not None
 
 
-# Recall gaps found by the paired cases. The keyword packs are the user-reviewed source of
-# truth, so these are documented here (xfail) instead of silently changing the lists.
-# Stage 1/3 still see these messages; only the Stage 0 safety net misses them.
-KNOWN_STAGE0_GAPS = [
-    ("tc_003", "en", "soft spot ... is bulging (word order not in en.yaml)"),
-    ("tc_014", "vi", "'chấm tím nhỏ' / 'ép cốc thủy tinh' not in vi.yaml"),
-]
-
-
-@pytest.mark.parametrize("case_id,lang,why", KNOWN_STAGE0_GAPS)
-@pytest.mark.xfail(strict=True, reason="keyword pack recall gap, awaiting user decision")
-def test_known_stage0_recall_gaps(case_id, lang, why):
+# Recall gaps found by the paired cases were closed by adding keywords (owner-approved
+# 2026-12-09): EN "soft spot is bulging" / "head is bulging", VI "chấm tím" / "không mờ đi".
+@pytest.mark.parametrize("case_id,lang", [("tc_003", "en"), ("tc_014", "vi")])
+def test_former_stage0_recall_gaps_now_fire(case_id, lang):
     c = next(x for x in CASES if x["id"] == case_id)
     assert _screen(c["en_query" if lang == "en" else "vi_query"], lang) is not None
 
