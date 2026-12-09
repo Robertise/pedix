@@ -19,6 +19,7 @@ Needs Qdrant running and AWS Bedrock credentials in .env (same as eval_rag.py).
 Usage (from code/):
   python scripts/eval_vi.py
   python scripts/eval_vi.py --only tc_001 tc_014 vx_01      # a few cases
+  python scripts/eval_vi.py -v --only tc_010 tc_024          # show Stage 0 / Haiku reasoning
   python scripts/eval_vi.py --output scripts/eval_results/vi_run.json
 """
 
@@ -87,7 +88,11 @@ class UsageMeter:
             try:
                 data = json.loads(raw)
                 usage = data.get("usage", {})
+                request = json.loads(kwargs.get("body", "{}"))
+                system = request.get("system", "")
                 self.calls.append({
+                    "stage": (system if isinstance(system, str) else str(system))[:40].replace("\n", " "),
+                    "max_tokens": request.get("max_tokens"),
                     "input_tokens": usage.get("input_tokens", 0),
                     "output_tokens": usage.get("output_tokens", 0),
                     "stop_reason": data.get("stop_reason"),
@@ -106,6 +111,11 @@ class UsageMeter:
             "input_tokens": sum(c["input_tokens"] for c in calls),
             "output_tokens": sum(c["output_tokens"] for c in calls),
             "truncated": sum(1 for c in calls if c["stop_reason"] == "max_tokens"),
+            # which calls were cut off (stage = first words of the system prompt)
+            "truncated_calls_detail": [
+                {k: c[k] for k in ("stage", "max_tokens", "output_tokens")}
+                for c in calls if c["stop_reason"] == "max_tokens"
+            ],
         }
 
 
@@ -224,8 +234,21 @@ async def main_async(args) -> Dict[str, Any]:
         "pairs_compared": len(both),
         "urgency_agreement_pct": pct(sum(r["en"]["predicted_urgency"] == r["vi"]["predicted_urgency"] for r in both), len(both)),
         "stage0_agreement_pct": pct(sum(bool(r["en"]["stage0_flag"]) == bool(r["vi"]["stage0_flag"]) for r in both), len(both)),
-        "vi_less_safe": [r["id"] for r in both
-                         if urgency_index(r["vi"]["predicted_urgency"]) > urgency_index(r["en"]["predicted_urgency"])],
+        # Judge safety against the EXPECTED urgency, not against the English answer
+        # (English can over-triage, which makes a correct Vietnamese answer look "less urgent").
+        "under_triaged": {
+            lang: [r["id"] for r in both
+                   if urgency_index(r[lang]["predicted_urgency"]) > urgency_index(r["expected_urgency"])]
+            for lang in LANGS
+        },
+        "over_triaged": {
+            lang: [r["id"] for r in both
+                   if urgency_index(r[lang]["predicted_urgency"]) < urgency_index(r["expected_urgency"])]
+            for lang in LANGS
+        },
+        "vi_riskier_than_en": [r["id"] for r in both
+                               if urgency_index(r["vi"]["predicted_urgency"]) > urgency_index(r["expected_urgency"])
+                               and urgency_index(r["en"]["predicted_urgency"]) <= urgency_index(r["expected_urgency"])],
         "vi_missing_english_summary": [r["id"] for r in both if not r["vi"]["has_english_summary"]],
     }
     en_tok = sum(r["en"]["output_tokens"] for r in both)
@@ -256,7 +279,9 @@ async def main_async(args) -> Dict[str, Any]:
     print("-" * 64)
     print(f" urgency agreement EN=VI : {parity['urgency_agreement_pct']}%")
     print(f" Stage 0 agreement       : {parity['stage0_agreement_pct']}%")
-    print(f" VI less safe than EN    : {parity['vi_less_safe'] or 'none'}")
+    print(f" under-triaged EN / VI   : {parity['under_triaged']['en']} / {parity['under_triaged']['vi']}")
+    print(f" over-triaged  EN / VI   : {len(parity['over_triaged']['en'])} / {len(parity['over_triaged']['vi'])}")
+    print(f" VI riskier than EN      : {parity['vi_riskier_than_en'] or 'none'}")
     print(f" VI missing EN summary   : {parity['vi_missing_english_summary'] or 'none'}")
     print(f" token ratio VI/EN       : {token_scale['measured_vi_over_en_output_tokens']} "
           f"(configured scale {token_scale['configured_vi_scale']})")
@@ -276,7 +301,12 @@ def main() -> None:
     p.add_argument("--top-k", type=int, default=3)
     p.add_argument("--only", nargs="*", help="run only these case ids")
     p.add_argument("--output", default=None)
+    p.add_argument("-v", "--verbose", action="store_true",
+                   help="log Stage 0 decisions (keyword, Haiku verdict and reason)")
     args = p.parse_args()
+    if args.verbose:
+        logging.basicConfig(format="    [%(name)s] %(message)s")
+        logging.getLogger("agent.stage0_safety").setLevel(logging.INFO)
     if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
         try:
             sys.stdout.reconfigure(encoding="utf-8")
