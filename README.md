@@ -1,239 +1,316 @@
+<div align="center">
+
 # Pedix
 
-> **AI-Powered Pediatric Health Navigator** — A multi-stage Retrieval-Augmented Generation (RAG) assistant that helps parents and caregivers navigate pediatric health concerns using evidence-based clinical guidelines from WHO and NICE.
+**An agentic RAG assistant that helps parents decide how urgently a sick child needs care, in English and Vietnamese.**
 
-![Live](https://img.shields.io/badge/status-live-brightgreen)
-![AWS Free Tier](https://img.shields.io/badge/AWS-Free%20Tier-orange)
-![Python](https://img.shields.io/badge/python-3.11+-blue)
-![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB)
-![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688)
+![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
+![Bedrock](https://img.shields.io/badge/LLM-Claude%20Haiku%204.5%20on%20Bedrock-FF9900?logo=amazonaws&logoColor=white)
+![Qdrant](https://img.shields.io/badge/vector%20db-Qdrant-DC244C)
+![Languages](https://img.shields.io/badge/languages-EN%20%7C%20VI-2dd4bf)
 
----
+<br>
 
-## 🌐 Live Deployment
+<img src="docs/assets/hero_demo.svg" alt="Animated Pedix chat: a fever question answered in English then in Vietnamese, with a live reasoning trace" width="100%">
 
-| Component | URL |
-|---|---|
-| **Web Application** | https://d2bx3usq72976a.cloudfront.net |
-| **API Health Check** | https://d2bx3usq72976a.cloudfront.net/api/health |
+<br>
 
----
+<img src="docs/assets/stats.svg" alt="100% Hit@3, 96.7% Hit@3 in Vietnamese, 0 critical safety misses, 401 guideline chunks" width="100%">
 
-## 🏗 Architecture
+<br>
 
-The production system runs on AWS Free Tier / cost-optimized infrastructure in `ap-southeast-1` (Singapore):
+**[Live demo](https://d2bx3usq72976a.cloudfront.net)** · [How it works](#how-it-works) · [Vietnamese support](#vietnamese-support) · [Knowledge base](#knowledge-base) · [Results](#results) · [Architecture](#architecture) · [Run it](#run-it-locally)
 
-- **CloudFront + S3** serve the React 19 frontend with global TLS/HTTPS acceleration
-- **CloudFront Direct Edge Routing** proxies `/api/*` requests directly to EC2 Nginx reverse proxy
-- **EC2 (t3.micro)** hosts the FastAPI backend with Nginx reverse proxy and local Docker Qdrant vector database
-- **FastAPI Middleware** performs native Cognito JWKS token verification and CORS handling
-- **DynamoDB (4 Tables)** stores conversation message sessions, child health profiles, analytics, and document registry
-- **Amazon Bedrock (Claude 3.5 Haiku)** powers the multi-stage agentic RAG triage pipeline
-- **Cognito** handles user authentication with post-confirmation Lambda auto-group assignment
+</div>
 
-> For full cloud infrastructure details, migration history, and cost analysis, see [`docs/cloud_setup.md`](docs/cloud_setup.md) and [`deployment.md`](../deployment.md).
+<br>
 
 ---
 
-## 📋 Table of Contents
+<br>
 
-1. [Prerequisites](#-prerequisites)
-2. [Step 1: Environment Configuration](#️-step-1-environment-configuration)
-3. [Step 2: Start Qdrant (Vector Database)](#-step-2-start-qdrant-vector-database)
-4. [Step 3: Run Data Ingestion](#-step-3-run-data-ingestion)
-5. [Step 4: Start Backend](#️-step-4-start-backend)
-6. [Step 5: Start Frontend](#-step-5-start-frontend)
-7. [Multilingual Support (EN + VI)](#-multilingual-support-en--vi)
-8. [Running Tests & Evaluation](#-running-tests--evaluation)
-9. [Documentation](#-documentation)
+## What it does
 
----
+A parent describes symptoms in plain language. Pedix screens for emergencies first, finds the matching pediatric guidelines, reasons about the right level of care and answers in the parent's language with sources. The reasoning is shown live, step by step, so the answer is never a black box.
 
-## 📌 Prerequisites
+- **Safety first:** a deterministic screen catches red flags before any model runs.
+- **Grounded:** answers come from WHO, Philippines DOH and CDC guidance, with citations.
+- **Bilingual:** English and Vietnamese end to end, including the safety rules.
 
-Before you begin, ensure you have the following installed:
+> Pedix is a navigation aid, not a diagnosis. It never replaces a doctor.
 
-- **Python 3.11+**
-- **Node.js 20+**
-- **Docker Desktop** — required for the Qdrant vector database
-- **AWS CLI** (`pip install awscli`) — configured with credentials that have access to Amazon Bedrock, DynamoDB, and Cognito
+<br>
 
 ---
 
-## 🛠️ Step 1: Environment Configuration
+<br>
+
+## How it works
+
+<div align="center">
+<img src="docs/assets/pipeline_flow.svg" alt="Pipeline: safety screen, analysis, retrieval, reasoning, reflection, output" width="100%">
+</div>
+
+<br>
+
+<details>
+<summary><b>What each stage does</b></summary>
+
+<br>
+
+| Stage | Job | Technique |
+|---|---|---|
+| 0 Safety screen | Stop and show an emergency card on red flags | Keyword match in every language, plus a Haiku check for ambiguous cases. Fails safe to *emergency* |
+| 1 Query analysis | Child's age and symptoms as structured data | Bedrock tool use (schema-guaranteed output) |
+| 2 Retrieval | Find the right guideline chunks | Age-filtered Qdrant search, then cross-encoder reranking |
+| 3 Reasoning | Pick a care pathway and urgency | Tool use with the ESI v4 triage logic in the prompt |
+| 4 Reflection | Is the answer complete? | If not, loop back to Stage 2 |
+| 5 Output | Warm, plain-language reply | Free text in the parent's language |
+
+</details>
+
+<details>
+<summary><b>Why it is built this way</b></summary>
+
+<br>
+
+- **Deterministic first.** The part that must never fail (red flags) does not depend on a model's mood.
+- **Structured outputs.** Tool use means the pipeline gets valid JSON, not text to parse.
+- **Two-pass retrieval.** Fast vector search finds candidates, a slower cross-encoder picks the best.
+- **Reflection loop.** A cheap self-check catches thin answers before the parent sees them.
+
+</details>
+
+<br>
+
+---
+
+<br>
+
+## Vietnamese support
+
+Pedix thinks in English and speaks the parent's language. The knowledge base is English, so retrieval and clinical reasoning stay anchored to English evidence, while everything the parent reads is written in Vietnamese or English.
+
+- **Switch or auto-detect:** an EN | VI switcher in the top bar, or detection from the message.
+- **Safety works without accents:** a parent typing `be sot 39 do` is still screened.
+- **Right emergency number:** 115 for Vietnamese, 911 for English.
+- **Whole UI translated,** including the live reasoning trace.
+
+<details>
+<summary><b>Design decisions and how language drift is prevented</b></summary>
+
+<br>
+
+- Stage 0 runs **every** language pack on every message, so it never depends on language detection being right.
+- Accent-insensitive, whole-word matching; a Haiku check resolves collisions such as *ngất* (fainted) vs *ngạt* (stuffy nose).
+- The English search summary is produced inside the existing Stage 1 call, so there is no extra translation call.
+- Catalog parity tests (backend and frontend) fail if one language gets a key the other lacks.
+- Measured token ratio Vietnamese/English is about 1.36, which led to retuned token budgets.
+
+Full design, results and "add a language" guide: [`docs/multilingual.md`](docs/multilingual.md)
+
+</details>
+
+<br>
+
+---
+
+<br>
+
+## Knowledge base
+
+<div align="center">
+<img src="docs/assets/ingestion_flow.svg" alt="Ingestion v2: registry, license gate, chunking, dedup, embedding, Qdrant" width="100%">
+</div>
+
+<br>
+
+Every document must be declared in [`ingestion/sources.yaml`](ingestion/sources.yaml) with its license before it can be ingested. The gate is fail-closed: an unknown license blocks any new source. Documents ingested before the gate existed are marked `legacy` and are being reviewed one by one.
+
+| Source | Chunks | License |
+|---|---|---|
+| WHO Pocket Book and 2012 recommendations | 310 | CC BY-NC-SA 3.0 IGO |
+| Philippines DOH newborn guide | 56 | legacy, terms under review |
+| CDC (5 pages: hand-foot-mouth, chickenpox, scarlet fever, impetigo) | 24 | public domain with conditions |
+| Short condition summaries | 11 | legacy, provenance under review |
+
+<details>
+<summary><b>Ingestion v2 details</b></summary>
+
+<br>
+
+- **Registry + gate:** `registry.py` reads `sources.yaml` and refuses sources without a verified license and attribution.
+- **Stable ids:** document ids are `uuid5(source_id:version)`, so re-ingesting replaces rather than duplicates.
+- **Dedup:** exact and near-duplicate chunks are removed (`dedup.py`).
+- **Multi-label age groups** let one chunk serve several age filters.
+- **Tools:** `scripts/kb_stats.py` (counts per source) and `scripts/debug_retrieval.py` (why a chunk ranked where it did).
+
+</details>
+
+<br>
+
+---
+
+<br>
+
+## Results
+
+All numbers come from the committed result files in [`scripts/eval_results/`](scripts/eval_results/).
+
+**Retrieval on 25 clinical cases**
+
+| Hit@1 | Hit@3 | Age-filter compliance |
+|---|---|---|
+| 84.0% | **100%** | **100%** |
+
+**English vs Vietnamese on 30 paired cases**
+
+| Metric | EN | VI |
+|---|---|---|
+| Critical safety misses | **0** | **0** |
+| Retrieval Hit@3 | 96.6% | **96.7%** |
+| Urgency within one level of expected | 93.1% | **93.3%** |
+| Reply in the right language | 100% | 100% |
+| Output tokens per case (mean) | 698 | 954 |
+
+<details>
+<summary><b>What the evaluation changed</b></summary>
+
+<br>
+
+- Stage 3 token budget raised from 600 to 1000: replies were being cut off.
+- Vietnamese token scale tuned from 1.7 down to 1.5 after measuring.
+- The Haiku context check now retries once before failing safe, after one transient timeout.
+- Two missing keywords found by the paired cases were added after owner review.
+
+Known limits: exact urgency match is about 50% in both languages (the model errs toward over-triage, the safe direction); the admin analytics page and server error strings are still English.
+
+</details>
+
+<br>
+
+---
+
+<br>
+
+## Architecture
+
+<div align="center">
+<img src="docs/assets/architecture_prod.svg" alt="CloudFront serves the S3 frontend and routes /api/* to EC2 Nginx, FastAPI, Qdrant, Bedrock and DynamoDB" width="100%">
+</div>
+
+<br>
+
+**Live:** https://d2bx3usq72976a.cloudfront.net · Health check: https://d2bx3usq72976a.cloudfront.net/api/health
+
+Infrastructure details: [`docs/cloud_setup.md`](docs/cloud_setup.md)
+
+<br>
+
+---
+
+<br>
+
+## Run it locally
+
+You need Python 3.11+, Node 20+, Docker Desktop and AWS credentials with Bedrock access.
 
 ```bash
-# Copy the example environment file
-cp .env.example .env
+cp .env.example .env          # fill in AWS and Bedrock values (see docs/setup.md)
+docker compose up -d          # Qdrant on :6333
 ```
 
-Open `.env` and fill in your AWS credentials and service identifiers. Refer to [docs/setup.md](docs/setup.md) for instructions on locating each value, including Bedrock inference profile IDs and Cognito pool IDs.
+<details>
+<summary><b>1. Ingest the knowledge base</b></summary>
 
----
-
-## 🐳 Step 2: Start Qdrant (Vector Database)
-
-Qdrant stores and queries the vectorised medical knowledge base.
+<br>
 
 ```bash
-# Start the Qdrant container in the background
-docker compose up -d
-
-# Verify Qdrant is running
-curl http://localhost:6333/healthz
-```
-
----
-
-## 🧠 Step 3: Run Data Ingestion
-
-Ingest the medical knowledge base into Qdrant before starting the backend. Ensure Docker (Qdrant) is running and `.env` is fully configured.
-
-```bash
-# Navigate to the ingestion directory
 cd ingestion
-
-# Create and activate a virtual environment
-python -m venv venv
-venv\Scripts\activate      # Windows
-# source venv/bin/activate  # macOS/Linux
-
-# Install PyTorch CPU-only (avoids heavy GPU downloads)
+python -m venv venv && venv\Scripts\activate      # source venv/bin/activate on macOS/Linux
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-
-# Install ingestion dependencies
 pip install -r requirements.txt
+
+python run_ingestion.py --list-sources            # registry + license gate status
+python run_ingestion.py --source-id <source_id> --dry-run   # preview chunks
+python run_ingestion.py --source-id <source_id>             # ingest one source
 ```
 
-### Batch Ingestion (Recommended)
+On an empty Qdrant, ingest each listed source. Sources marked `legacy` are already in the author's database and must not be re-ingested there.
+
+</details>
+
+<details>
+<summary><b>2. Start the backend</b></summary>
+
+<br>
 
 ```bash
-# Windows — ingests 7 core medical documents with Contextual Retrieval
-run_ingestion.bat
-
-# macOS/Linux — run manually or adapt to a shell script:
-# python run_ingestion.py --file data/fever_under_5s.md --source NICE
-# ... (see run_ingestion.bat for the full file list)
-```
-
-> If AWS rate limits are hit, the script automatically pauses 60 seconds and retries (up to 7 times).
-
-### Large File (Separate Step)
-
-`hospital_care_for_children.md` is significantly larger and is intentionally excluded from the batch script. Run it separately:
-
-```bash
-# With Contextual Retrieval (slower, uses Bedrock Haiku):
-python run_ingestion.py --file data/hospital_care_for_children.md --source WHO
-
-# Without Contextual Retrieval (faster, lower Bedrock cost):
-python run_ingestion.py --file data/hospital_care_for_children.md --source WHO --skip-context
-```
-
----
-
-## ⚙️ Step 4: Start Backend
-
-Open a **new terminal window**:
-
-```bash
-# Navigate to the backend directory
 cd backend
-
-# Create and activate a virtual environment (separate from ingestion)
-python -m venv venv
-venv\Scripts\activate      # Windows
-# source venv/bin/activate  # macOS/Linux
-
-# Install PyTorch CPU-only first
+python -m venv venv && venv\Scripts\activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-
-# Install backend dependencies
 pip install -r requirements.txt
-
-# Start the FastAPI server
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-> **Verify:** Open `http://localhost:8000/api/health` — should return `{"status":"ok","service":"pedix-backend"}`
+Check `http://localhost:8000/api/health`. Always run **one worker**: the streaming endpoint keeps pending requests in process memory.
 
-> **⚠️ Always use `--workers 1`:** The SSE streaming endpoint relies on an in-memory `PendingRequestStore` that is not shared across OS processes. Using `--workers 2+` will cause `Request ID expired or not found` errors for streaming responses.
+</details>
 
----
+<details>
+<summary><b>3. Start the frontend</b></summary>
 
-## 💻 Step 5: Start Frontend
-
-Open another **new terminal window**:
+<br>
 
 ```bash
-# Navigate to the frontend directory
 cd frontend
-
-# Install Node.js dependencies
 npm install
-
-# Start the Vite development server
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-> **View App:** Open `http://localhost:5173`
+</details>
+
+<br>
 
 ---
 
-## 🌍 Multilingual Support (EN + VI)
+<br>
 
-Pedix replies in English or Vietnamese. Use the **EN | VI** switcher in the top bar (saved in the browser, sent to the API as `lang`); if you don't choose, the language is detected from the message. The emergency number follows the language (911 for English, 115 for Vietnamese).
+## Tests and evaluation
 
-- The safety screen checks every language's keyword list on every message, so mixed-language and accent-free Vietnamese ("be sot 39 do") are still caught.
-- Retrieval stays on the English knowledge base using an English summary written by the same LLM call that analyses the question.
-- Full design, results and how to add a language: [`docs/multilingual.md`](docs/multilingual.md).
+| What | Command | Needs |
+|---|---|---|
+| Backend unit tests (about 240) | `cd backend && pytest tests -q` | nothing external |
+| Frontend tests | `cd frontend && npm test` | nothing external |
+| Retrieval only | `python scripts/eval_rag.py --retrieval-only` | Qdrant |
+| Full triage evaluation | `python scripts/eval_rag.py` | Qdrant + Bedrock (costs money) |
+| EN vs VI paired evaluation | `python scripts/eval_vi.py` | Qdrant + Bedrock (costs money) |
 
-```bash
-# Backend tests (about 240) and frontend tests (catalog parity, key coverage)
-cd backend && pytest tests -q
-cd frontend && npm test
-
-# EN vs VI paired evaluation (30 cases; calls Bedrock, so it costs money)
-python scripts/eval_vi.py            # add --only tc_008 tc_022 for a cheap check
-```
+<br>
 
 ---
 
-## 🧪 Running Tests & Evaluation
+<br>
 
-### Unit Tests
+## Repository map
 
-```bash
-# Inside the backend directory with the virtual environment activated
-pytest tests/ -v
+```text
+backend/       FastAPI app: agent stages, guardrails, localization, auth, RAG
+frontend/      React + Vite UI, react-i18next catalogs (EN, VI)
+ingestion/     sources.yaml, license gate, chunking, dedup, embedding
+scripts/       evaluation harnesses, test cases, results, KB tools
+common/        shared text normalisation, age parsing, embedder
+docs/          setup, cloud setup, multilingual design, README figures
 ```
 
-### RAG & Clinical Reasoning Evaluation Benchmark
-
-The evaluation harness evaluates **Retrieval Quality** (Hit@1, Hit@K, Mean Rerank Score, Age Filter Compliance) and **Clinical Urgency Accuracy** (ESI v4 Exact Match, Adjacent Match, Critical Safety Misses) across 25 pediatric clinical testcases ([`scripts/eval_data/rag_testcases.json`](scripts/eval_data/rag_testcases.json)).
-
-Ensure Docker (Qdrant) is running and your virtual environment is activated:
-
-```bash
-# 1. Full Evaluation (Retrieval + Stage 0 Safety Screen + Stage 3 Bedrock Reasoner)
-python scripts/eval_rag.py
-
-# 2. Fast Evaluation (Retrieval-Only — skips Bedrock LLM calls for speed and cost saving)
-python scripts/eval_rag.py --retrieval-only
-
-# 3. Custom Evaluation (Custom Top-K or Output JSON Path)
-python scripts/eval_rag.py --top-k 5 --output scripts/eval_results/custom_run.json
-```
-
-> **Evaluation Results:** Detailed JSON reports with full metrics and per-case breakdowns are saved automatically to `scripts/eval_results/eval_<timestamp>.json`.
-
----
-
-## 📁 Documentation
-
-| Document | Description |
+| Document | What is inside |
 |---|---|
-| [`docs/setup.md`](docs/setup.md) | Detailed local dev setup + AWS IAM, Cognito, DynamoDB, and Bedrock configuration |
-| [`docs/multilingual.md`](docs/multilingual.md) | EN + VI support: design, components, evaluation results, adding a language |
-| [`docs/cloud_setup.md`](docs/cloud_setup.md) | Deployed cloud infrastructure — live resource IDs, architecture, security, and cost breakdown |
-| [`docs/Pedix-architecture.drawio.png`](docs/Pedix-architecture.drawio.png) | Full AWS architecture diagram |
+| [`docs/setup.md`](docs/setup.md) | Local setup and AWS configuration |
+| [`docs/multilingual.md`](docs/multilingual.md) | EN + VI design, results, adding a language |
+| [`docs/cloud_setup.md`](docs/cloud_setup.md) | Deployed infrastructure |
+
+<br>
+
+<div align="center"><sub>Pedix is a personal project. Licensed under the terms in <a href="LICENSE">LICENSE</a>.</sub></div>
