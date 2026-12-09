@@ -5,7 +5,7 @@ Uses Claude's function-calling API with CARE_PATHWAY_TOOL to produce a
 schema-guaranteed CarePathway. ESI v4 algorithm is encoded in the system
 prompt to guide urgency level decisions.
 
-max_tokens = 500.
+max_tokens = 1000 (see MAX_TOKENS).
 """
 
 import logging
@@ -114,7 +114,9 @@ class Stage3Reasoner:
     Supports agentic OpenFDA tool lookup if medications are mentioned.
     """
 
-    MAX_TOKENS = 600
+    # 600 cut the tool call off in ~15% of live runs (Phase 5 eval), which breaks the
+    # CarePathway JSON. 1000 leaves headroom; Vietnamese is scaled on top (locale.py).
+    MAX_TOKENS = 1000
 
     def __init__(
         self,

@@ -37,10 +37,10 @@ def normalize_lang_code(value: Optional[str]) -> Optional[str]:
 
 # Vietnamese text (many diacritics) costs noticeably more LLM tokens than English
 # for the same meaning, so every max_tokens budget is scaled per language.
-# The 1.7 factor is a conservative estimate; Phase 5 measures it on real replies.
+# Phase 5 measured Vietnamese/English output at about 1.35x on real replies; 1.5 keeps headroom.
 TOKEN_SCALES: dict[str, float] = {
     "en": 1.0,
-    "vi": 1.7,
+    "vi": 1.5,
 }
 
 
