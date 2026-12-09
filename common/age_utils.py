@@ -6,7 +6,7 @@ Centralising here ensures age parsing logic is identical across all call sites.
 
 Design goals:
 - Pure functions, no LLM dependency, runs in <1ms
-- Handle English age expressions
+- Handle English and Vietnamese age expressions
 - Conservative estimates when exact age is ambiguous ("newborn" → 14 days)
 - Priority: Child Profile DOB > regex parse from free text > None
 """
@@ -15,6 +15,8 @@ import re
 from datetime import date
 from enum import Enum
 from typing import Optional
+
+from common.text_normalize import fold
 
 
 # ── Age group enum ─────────────────────────────────────────────────────────────
@@ -54,6 +56,50 @@ _AGE_PATTERNS: list[tuple[str, str, Optional[int]]] = [
 # a 1-day-old calling themselves "newborn" still triggers emergency screens.
 _NEWBORN_KEYWORD_DAYS = 14
 
+# ── Vietnamese age extraction ─────────────────────────────────────────────────
+# Runs on accent-folded text ("tháng" -> "thang"), so it also works for parents
+# who type without tone marks. Order matters: most specific first.
+#
+# Deliberately conservative to avoid reading a symptom DURATION as an age:
+#   "bé 3 tháng tuổi"  -> age   (explicit "tuổi" = years old)
+#   "con 3 tháng"      -> age   (subject word directly before the number)
+#   "sốt 3 ngày"       -> NOT an age (it is how long the fever has lasted)
+_VI_SUBJECT = r"(?:be|con|em|chau|tre|bao bao|nhoc)"
+_VI_UNIT_DAYS = {"ngay": 1, "tuan": 7, "thang": 30}
+
+
+def _extract_vi_age_days(text: str) -> Optional[int]:
+    t = fold(text)
+
+    # "2 tuổi 3 tháng"  (years + months)
+    m = re.search(r"\b(\d+)\s*tuoi\s*(\d+)\s*thang\b", t)
+    if m:
+        return int(m.group(1)) * 365 + int(m.group(2)) * 30
+
+    # "10 ngày tuổi" / "3 tuần tuổi" / "5 tháng tuổi"
+    m = re.search(r"\b(\d+)\s*(ngay|tuan|thang)\s*tuoi\b", t)
+    if m:
+        return int(m.group(1)) * _VI_UNIT_DAYS[m.group(2)]
+
+    # "1 tuổi rưỡi" (one and a half) / "2 tuổi"
+    m = re.search(r"\b(\d+)\s*tuoi\s*ruoi\b", t)
+    if m:
+        return int(m.group(1)) * 365 + 182
+    m = re.search(r"\b(\d+)\s*tuoi\b", t)
+    if m:
+        return int(m.group(1)) * 365
+
+    # "bé 3 tháng", "con 2 tuần", "bé 10 ngày" (subject word directly before number)
+    m = re.search(rf"\b{_VI_SUBJECT}\s+(\d+)\s*(ngay|tuan|thang)\b", t)
+    if m:
+        return int(m.group(1)) * _VI_UNIT_DAYS[m.group(2)]
+
+    # "sơ sinh" / "mới sinh" (newborn) — same conservative default as English
+    if re.search(r"\b(so sinh|moi sinh)\b", t):
+        return _NEWBORN_KEYWORD_DAYS
+
+    return None
+
 
 def extract_age_days_from_text(text: str) -> Optional[int]:
     """
@@ -73,6 +119,11 @@ def extract_age_days_from_text(text: str) -> Optional[int]:
     Returns:
         Age in days as an integer, or None if no recognisable pattern found.
     """
+    # 0. Vietnamese expressions ("3 tháng tuổi", "bé 2 tuần", "sơ sinh")
+    vi_days = _extract_vi_age_days(text)
+    if vi_days is not None:
+        return vi_days
+
     text_lower = text.lower()
 
     # 1. Range patterns: "3 - 12 months", "6-12 months", "1-3 years"
