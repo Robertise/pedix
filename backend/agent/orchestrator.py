@@ -171,7 +171,7 @@ class PedixAgent:
             )
 
         # ── Stage 0: Deterministic Safety Screen ─────────────────────────────
-        red_flag, screened_age_days = await self.safety_screen.screen(message, profile_dob)
+        red_flag, screened_age_days = await self.safety_screen.screen(message, profile_dob, locale)
         trace.stage0 = {
             "checked": True,
             "red_flag_detected": red_flag.detected if red_flag else False,
@@ -500,7 +500,7 @@ class PedixAgent:
 
         # Use _call_with_heartbeat for the Haiku context check sub-call within screen()
         # (Stage 0 itself is fast, but if Haiku is invoked it may take a few seconds)
-        red_flag, screened_age_days = await self.safety_screen.screen(message, profile_dob)
+        red_flag, screened_age_days = await self.safety_screen.screen(message, profile_dob, locale)
         latency_ms = int((time.monotonic() - t0) * 1000)
 
         trace.stage0 = {

@@ -8,8 +8,40 @@
   "confirmation_option_general": "Tôi chỉ hỏi để tìm hiểu chung",
   "age_question": "Để đưa ra hướng dẫn phù hợp nhất, tôi cần biết tuổi của bé. Bạn vui lòng cho tôi biết bé bao nhiêu tuổi nhé?",
   "age_question_short": "Bé nhà bạn bao nhiêu tuổi?",
-  "age_options": ["2 tháng tuổi", "6 tháng tuổi", "2 tuổi", "4 tuổi"],
+  "age_options": [
+    "2 tháng tuổi",
+    "6 tháng tuổi",
+    "2 tuổi",
+    "4 tuổi"
+  ],
   "clarify_intro": "Tôi có vài câu hỏi để hiểu rõ hơn tình trạng của bé:",
   "clarify_default_question": "Bạn có thể cho tôi biết thêm về các triệu chứng không?",
-  "clarify_default_options": ["Sốt", "Ho và cảm lạnh", "Nôn / Tiêu chảy", "Phát ban"]
+  "clarify_default_options": [
+    "Sốt",
+    "Ho và cảm lạnh",
+    "Nôn / Tiêu chảy",
+    "Phát ban"
+  ],
+  "flag_cyanosis_reason": "Phát hiện dấu hiệu tím tái (da hoặc môi chuyển màu xanh/tím)",
+  "flag_cyanosis_action": "Gọi cấp cứu {emergency_number} ngay lập tức. Tím tái là tình trạng cấp cứu đe dọa tính mạng.",
+  "flag_bulging_fontanelle_reason": "Bé có thóp phồng",
+  "flag_bulging_fontanelle_action": "Đưa bé đến khoa Cấp cứu Nhi ngay lập tức.",
+  "flag_febrile_seizure_reason": "Bé có dấu hiệu co giật / co giật do sốt",
+  "flag_febrile_seizure_action": "Gọi cấp cứu {emergency_number} ngay lập tức.",
+  "flag_petechiae_purpura_reason": "Phát ban không biến mất khi ấn / chấm xuất huyết — có thể là bệnh do não mô cầu",
+  "flag_petechiae_purpura_action": "Gọi cấp cứu {emergency_number} ngay lập tức. Phát ban không biến mất khi ấn ở trẻ là tình trạng cấp cứu.",
+  "flag_breathing_difficulty_reason": "Bé có dấu hiệu suy hô hấp",
+  "flag_breathing_difficulty_action": "Gọi cấp cứu {emergency_number} ngay lập tức.",
+  "flag_unresponsive_reason": "Bé không phản ứng hoặc không thể đánh thức",
+  "flag_unresponsive_action": "Gọi cấp cứu {emergency_number} ngay lập tức.",
+  "flag_severe_dehydration_reason": "Bé có dấu hiệu mất nước nặng",
+  "flag_severe_dehydration_action": "Đưa bé đến khoa Cấp cứu Nhi ngay lập tức.",
+  "flag_inconsolable_cry_reason": "Bé khóc thét hoặc khóc không dỗ được",
+  "flag_inconsolable_cry_action": "Đưa bé đi khám Nhi khoa khẩn cấp ngay.",
+  "flag_dengue_reason": "Có thể là sốt xuất huyết",
+  "flag_dengue_action": "Đưa bé đến bệnh viện hoặc khoa Cấp cứu Nhi ngay hôm nay. Các dấu hiệu cảnh báo sốt xuất huyết có thể diễn tiến nhanh ở trẻ nhỏ.",
+  "flag_fever_young_infant_reason": "Sốt ở trẻ dưới 3 tháng tuổi",
+  "flag_fever_young_infant_action": "Đưa bé đến khoa Cấp cứu Nhi ngay lập tức — sốt ở trẻ dưới 3 tháng tuổi luôn là tình trạng cấp cứu.",
+  "flag_not_feeding_newborn_reason": "Trẻ sơ sinh (dưới 28 ngày tuổi) bỏ bú hoặc không chịu ăn",
+  "flag_not_feeding_newborn_action": "Đưa bé đến cơ sở cấp cứu nhi khoa ngay lập tức."
 }

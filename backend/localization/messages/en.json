@@ -8,8 +8,40 @@
   "confirmation_option_general": "I'm asking to learn in general",
   "age_question": "To give you the most appropriate guidance, I need to know your child's age. Could you please tell me how old they are?",
   "age_question_short": "How old is your child?",
-  "age_options": ["2 months old", "6 months old", "2 years old", "4 years old"],
+  "age_options": [
+    "2 months old",
+    "6 months old",
+    "2 years old",
+    "4 years old"
+  ],
   "clarify_intro": "I have a few questions to better understand your child's situation:",
   "clarify_default_question": "Could you tell me more about the symptoms?",
-  "clarify_default_options": ["Fever", "Cough & Cold", "Vomiting / Diarrhea", "Skin Rash"]
+  "clarify_default_options": [
+    "Fever",
+    "Cough & Cold",
+    "Vomiting / Diarrhea",
+    "Skin Rash"
+  ],
+  "flag_cyanosis_reason": "Cyanosis detected (blue/purple discoloration)",
+  "flag_cyanosis_action": "Call emergency services ({emergency_number}) immediately. Cyanosis is a life-threatening emergency.",
+  "flag_bulging_fontanelle_reason": "Bulging fontanelle reported",
+  "flag_bulging_fontanelle_action": "Go to the Pediatric Emergency Department immediately.",
+  "flag_febrile_seizure_reason": "Seizure / febrile convulsion reported",
+  "flag_febrile_seizure_action": "Call emergency services ({emergency_number}) immediately.",
+  "flag_petechiae_purpura_reason": "Non-blanching rash / petechiae reported — possible meningococcal disease",
+  "flag_petechiae_purpura_action": "Call emergency services ({emergency_number}) immediately. Non-blanching rash in a child is a medical emergency.",
+  "flag_breathing_difficulty_reason": "Signs of respiratory distress",
+  "flag_breathing_difficulty_action": "Call emergency services ({emergency_number}) immediately.",
+  "flag_unresponsive_reason": "Child is unresponsive or cannot be woken",
+  "flag_unresponsive_action": "Call emergency services ({emergency_number}) immediately.",
+  "flag_severe_dehydration_reason": "Signs of severe dehydration",
+  "flag_severe_dehydration_action": "Go to the Pediatric Emergency Department immediately.",
+  "flag_inconsolable_cry_reason": "High-pitched or inconsolable cry reported",
+  "flag_inconsolable_cry_action": "Seek urgent paediatric care immediately.",
+  "flag_dengue_reason": "Possible dengue (sốt xuất huyết) reported",
+  "flag_dengue_action": "Take your child to a hospital or pediatric emergency department today. Dengue warning signs can progress quickly in young children.",
+  "flag_fever_young_infant_reason": "Fever in infant under 3 months of age",
+  "flag_fever_young_infant_action": "Go to the Pediatric Emergency Department immediately — fever in infants under 3 months is always a medical emergency.",
+  "flag_not_feeding_newborn_reason": "Feeding refusal in newborn (under 28 days)",
+  "flag_not_feeding_newborn_action": "Seek emergency paediatric care immediately."
 }

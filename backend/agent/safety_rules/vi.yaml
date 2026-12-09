@@ -1,0 +1,205 @@
+# Vietnamese safety + content-check keywords for Pedix Stage 0 / content check.
+# Reviewed and edited by the project owner in the keyword review doc (2026-12-09).
+# Accented form only: unaccented typing ("co giat") is matched automatically.
+# Deliberately NOT included (owner decisions): thở nhanh/thở gấp (left to the LLM), li bì as unresponsive.
+language: vi
+flags:
+  cyanosis:
+  - môi tím
+  - môi xanh
+  - tím môi
+  - mặt tím
+  - người tím
+  - tím tái
+  - da xanh tím
+  - tái tím
+  - đổi màu tím
+  - tím người
+  bulging_fontanelle:
+  - thóp phồng
+  - thóp căng
+  - thóp lồi
+  - thóp sưng
+  - thóp nhô cao
+  - thóp bị phồng
+  - thóp trước phồng
+  - thóp đầu phồng
+  febrile_seizure:
+  - co giật
+  - lên cơn giật
+  - giật toàn thân
+  - động kinh
+  - lên cơn co giật
+  - trợn mắt
+  - mắt trợn ngược
+  - sùi bọt mép
+  - co cứng
+  - run giật
+  - rung giật
+  - tay chân giật
+  - co quắp
+  - kinh phong
+  petechiae_purpura:
+  - chấm xuất huyết
+  - xuất huyết dưới da
+  - ban xuất huyết
+  - đốm tím
+  - nốt tím
+  - ban không mất khi ấn
+  - ban không biến mất khi ấn
+  - chấm đỏ không mờ khi ấn
+  breathing_difficulty:
+  - khó thở
+  - không thở được
+  - thở rất khó
+  - thở gắng sức
+  - thở rên
+  - thở khụt khịt rên rỉ
+  - phập phồng cánh mũi
+  - cánh mũi phập phồng
+  - lõm ngực
+  - co kéo lõm ngực
+  - thở hổn hển
+  - ngưng thở
+  - ngừng thở
+  - không thở
+  - thở rít
+  unresponsive:
+  - không phản ứng
+  - không đáp ứng
+  - gọi không dậy
+  - không đánh thức được
+  - không tỉnh
+  - bất tỉnh
+  - hôn mê
+  - lịm đi
+  - lả đi
+  - ngất
+  - mềm nhũn
+  - mềm oặt
+  - người mềm
+  severe_dehydration:
+  - không tè
+  - không đi tiểu
+  - không có nước tiểu
+  - tã không ướt
+  - tã khô
+  - mắt trũng
+  - thóp trũng
+  - miệng rất khô
+  - môi khô nứt
+  - khóc không có nước mắt
+  - không có nước mắt
+  - da nhăn nheo
+  - da mất đàn hồi
+  inconsolable_cry:
+  - khóc thét
+  - khóc ré
+  - khóc rít
+  - dỗ không nín
+  - khóc mãi không nín
+  - khóc suốt nhiều giờ
+  - khóc thét vì đau
+  dengue:
+  - sốt xuất huyết
+  - sxh
+  fever_young_infant:
+  - sốt
+  - phát sốt
+  - nóng người
+  - người nóng
+  - nóng ran
+  - nhiệt độ
+  - thân nhiệt
+  not_feeding_newborn:
+  - bỏ bú
+  - không bú
+  - bú kém
+  - bú ít
+  - lười bú
+  - không chịu bú
+  - từ chối bú
+  - không ngậm vú
+  - không ngậm bắt vú
+  - không ăn
+  - không uống
+  - không chịu ăn
+content_check:
+  greetings:
+  - hi
+  - hello
+  - chào bạn
+  - chào buổi sáng
+  - chào buổi chiều
+  - chào buổi tối
+  vague:
+  - giúp tôi
+  - giúp với
+  - tôi cần giúp
+  - bạn giúp được không
+  - bạn làm được gì
+  - cách dùng
+  - bạn là ai
+  passlist:
+  - ốm
+  - bệnh
+  - không khỏe
+  - mệt
+  - lờ đờ
+  - li bì
+  - quấy
+  - quấy khóc
+  - cáu kỉnh
+  - khóc
+  - la hét
+  - sưng
+  - đau
+  - nôn
+  - ói
+  - chảy máu
+  - đi khập khiễng
+  - ban đỏ
+  - chảy dịch
+  - rsv
+  - sốt
+  - ho
+  - phát ban
+  - co giật
+  - nôn trớ
+  - tiêu chảy
+  - đi ngoài
+  - mất nước
+  - vắc xin
+  - tiêm chủng
+  - thóp
+  - sơ sinh
+  - trẻ sơ sinh
+  - nhũ nhi
+  - trẻ nhỏ
+  - nhi khoa
+  - nhiệt độ
+  - paracetamol
+  - ibuprofen
+  - khó thở
+  - khò khè
+  - vàng da
+  - chàm
+  - viêm tiểu phế quản
+  - nghẹt mũi
+  - sổ mũi
+  stop_words:
+  - tôi
+  - bé
+  - con
+  - của
+  - là
+  - và
+  - cho
+  - ạ
+  - nhé
+  - ơi
+  - à
+  - dạ
+  - vâng
+  - em
+  - mình

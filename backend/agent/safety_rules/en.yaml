@@ -1,0 +1,190 @@
+# English safety + content-check keywords for Pedix Stage 0 / content check.
+# Source of truth for review: the user's keyword doc (EN copied verbatim from the original code).
+# Matching: whole-word, accent-insensitive, on folded text (see common/text_normalize.py).
+language: en
+flags:
+  cyanosis:
+  - blue lips
+  - blue face
+  - bluish
+  - cyanosis
+  - purple lips
+  - turning blue
+  - gone blue
+  bulging_fontanelle:
+  - bulging fontanelle
+  - bulging soft spot
+  - fontanel bulging
+  - swollen fontanelle
+  - tense fontanelle
+  febrile_seizure:
+  - seizure
+  - convulsion
+  - convulsing
+  - seizing
+  - fitting
+  - shaking uncontrollably
+  - jerking
+  - body shaking
+  - twitching all over
+  petechiae_purpura:
+  - petechiae
+  - purpura
+  - non-blanching rash
+  - purple spots
+  - blood spots under skin
+  breathing_difficulty:
+  - can't breathe
+  - cannot breathe
+  - difficulty breathing
+  - struggling to breathe
+  - grunting while breathing
+  - grunting with each breath
+  - nasal flaring
+  - chest retractions
+  - gasping
+  - not breathing
+  - stopped breathing
+  - apnea
+  - apnoea
+  - working hard to breathe
+  unresponsive:
+  - unresponsive
+  - won't wake
+  - won't wake up
+  - unconscious
+  - went limp
+  - floppy
+  - not responding
+  - cannot wake
+  - can't wake
+  - passed out
+  - lost consciousness
+  severe_dehydration:
+  - no wet diaper
+  - hasn't urinated
+  - no urine
+  - sunken eyes
+  - sunken fontanelle
+  - very dry mouth
+  - no tears
+  - dry eyes
+  - skin tenting
+  inconsolable_cry:
+  - high-pitched cry
+  - high pitched cry
+  - inconsolable
+  - won't stop crying
+  - screaming in pain
+  - shrieking
+  - piercing cry
+  - constant crying for hours
+  dengue:
+  - dengue
+  - dengue fever
+  fever_young_infant:
+  - fever
+  - temperature
+  - febrile
+  not_feeding_newborn:
+  - not feeding
+  - won't feed
+  - refusing to feed
+  - not eating
+  - can't latch
+  - not breastfeeding
+  - not drinking
+  - refuses breast
+  - not taking bottle
+content_check:
+  greetings:
+  - hi
+  - hello
+  - hey
+  - good morning
+  - good afternoon
+  - good evening
+  vague:
+  - help
+  - please help
+  - i need help
+  - can you help
+  - what can you do
+  - how does this work
+  - who are you
+  passlist:
+  - sick
+  - ill
+  - unwell
+  - not well
+  - not feeling well
+  - lethargic
+  - fussy
+  - irritable
+  - crying
+  - screaming
+  - swollen
+  - painful
+  - hurts
+  - hurt
+  - pain
+  - vomiting
+  - bleeding
+  - limping
+  - redness
+  - discharge
+  - rsv
+  - fever
+  - cough
+  - rash
+  - seizure
+  - vomit
+  - diarrhea
+  - dehydration
+  - vaccine
+  - fontanelle
+  - newborn
+  - infant
+  - toddler
+  - pediatric
+  - temperature
+  - who guideline
+  - nice guideline
+  - cdc
+  - aap
+  - paracetamol
+  - ibuprofen
+  - breathing
+  - wheezing
+  - jaundice
+  - eczema
+  - bronchiolitis
+  stop_words:
+  - i
+  - my
+  - the
+  - a
+  - an
+  - is
+  - are
+  - was
+  - it
+  - he
+  - she
+  - they
+  - of
+  - in
+  - for
+  - and
+  - or
+  - but
+  - to
+  - can
+  - do
+  - does
+  - what
+  - how
+  - when
+  - why
+  - where
+  - about
