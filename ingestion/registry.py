@@ -36,7 +36,7 @@ PEDIX_NAMESPACE = uuid.UUID("6f1c2d34-5a7b-4c8d-9e0f-a1b2c3d4e5f6")
 
 VALID_LANGUAGES = {"en", "vi"}
 VALID_AI_USE = {"yes", "no", "unknown"}
-VALID_STATUS = {"active", "quarantined", "superseded"}
+VALID_STATUS = {"active", "legacy", "quarantined", "superseded"}
 
 
 class LicenseGateError(Exception):
@@ -83,6 +83,15 @@ class Source:
     # ── License gate ──────────────────────────────────────────────────────
     def check_gate(self) -> None:
         """Raise LicenseGateError unless this source may be ingested."""
+        if self.status == "legacy":
+            # Grandfathered: data that was already in the knowledge base before the gate
+            # existed. Allowed by the owner's decision, but flagged loudly. New sources
+            # can never be 'legacy'; they must pass the strict checks below.
+            logger.warning(
+                "%s is LEGACY (license=%s, ai_use=%s): allowed by owner decision, not verified.",
+                self.source_id, self.license_spdx, self.ai_use_permitted,
+            )
+            return
         if self.status != "active":
             raise LicenseGateError(
                 f"{self.source_id}: status is '{self.status}', only 'active' sources are ingested."

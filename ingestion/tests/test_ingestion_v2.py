@@ -59,13 +59,15 @@ def test_unknown_source_id_refused():
         get_source(load_registry(REGISTRY), "does-not-exist")
 
 
-def test_registry_blocks_all_quarantined_and_passes_who():
+def test_legacy_sources_pass_but_new_unknown_license_is_blocked():
     reg = load_registry(REGISTRY)
     for s in reg.values():
-        if s.status == "quarantined":
-            with pytest.raises(LicenseGateError):
-                s.check_gate()
-    reg["who-pocket-book-hospital-care-children"].check_gate()
+        s.check_gate()                      # legacy: grandfathered; new: strict checks pass
+        if s.status == "active":            # every NEW source must be fully documented
+            assert s.ai_use_permitted == "yes" and s.source_url and s.attribution
+            assert (Path(__file__).resolve().parents[1] / s.file).exists()
+    with pytest.raises(LicenseGateError):   # same weak metadata as a NEW source is refused
+        _src(ai_use_permitted="unknown").check_gate()
 
 
 def test_chunk_payload_contract_fields():
