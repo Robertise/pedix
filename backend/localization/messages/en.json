@@ -1,0 +1,15 @@
+{
+  "greeting": "Hello! I'm Pedix, your pediatric health guide. You can ask me about your child's symptoms for age-appropriate care guidance, or explore general children's health topics like fever management, RSV, vaccination schedules, and more. How can I help you today?",
+  "general_intro": "I'm here to help with general pediatric health questions! Here are some topics I can answer:\n\n- **Fever management** — when to worry, how to treat at home, warning signs\n- **Respiratory illnesses** — RSV, croup, bronchiolitis, coughs, wheezing\n- **Ear & throat infections** — recognising symptoms, when to see a doctor\n- **Stomach bugs & diarrhea** — rehydration, when to seek care\n- **Skin conditions** — rashes, eczema, jaundice in newborns\n- **Vaccinations** — recommended schedules, common side effects\n- **Nutrition & feeding** — breastfeeding, introducing solids, age-appropriate food\n- **Growth & development** — developmental milestones, red flags\n- **Medications** — paracetamol and ibuprofen dosing, safety guidelines\n\nFeel free to ask any specific question and I'll provide evidence-based information from WHO, CDC, and AAP guidelines.",
+  "emergency_footer": "Please consult a qualified pediatric healthcare professional for proper evaluation.",
+  "safe_fallback": "I'm not able to provide a specific assessment for this situation. Please consult a qualified pediatric healthcare professional for proper evaluation. If you are concerned about your child's wellbeing right now, please call {emergency_number} or go to the nearest Pediatric Emergency Department.",
+  "confirmation_prompt": "I want to make sure I give you the right information. Are you asking about {topic} to learn in general, or is your child currently experiencing this?",
+  "confirmation_option_now": "My child is experiencing this right now",
+  "confirmation_option_general": "I'm asking to learn in general",
+  "age_question": "To give you the most appropriate guidance, I need to know your child's age. Could you please tell me how old they are?",
+  "age_question_short": "How old is your child?",
+  "age_options": ["2 months old", "6 months old", "2 years old", "4 years old"],
+  "clarify_intro": "I have a few questions to better understand your child's situation:",
+  "clarify_default_question": "Could you tell me more about the symptoms?",
+  "clarify_default_options": ["Fever", "Cough & Cold", "Vomiting / Diarrhea", "Skin Rash"]
+}

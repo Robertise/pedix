@@ -1,0 +1,15 @@
+{
+  "greeting": "Xin chào! Tôi là Pedix, trợ lý hướng dẫn sức khỏe nhi khoa của bạn. Bạn có thể hỏi tôi về các triệu chứng của bé để nhận hướng dẫn chăm sóc phù hợp với độ tuổi, hoặc tìm hiểu các chủ đề sức khỏe trẻ em như xử trí sốt, RSV, lịch tiêm chủng và nhiều nội dung khác. Hôm nay tôi có thể giúp gì cho bạn?",
+  "general_intro": "Tôi sẵn sàng giúp bạn với các câu hỏi chung về sức khỏe nhi khoa! Dưới đây là một số chủ đề tôi có thể trả lời:\n\n- **Xử trí sốt** — khi nào cần lo lắng, cách chăm sóc tại nhà, dấu hiệu cảnh báo\n- **Bệnh hô hấp** — RSV, viêm thanh quản (croup), viêm tiểu phế quản, ho, khò khè\n- **Nhiễm trùng tai và họng** — nhận biết triệu chứng, khi nào nên đi khám\n- **Rối loạn tiêu hóa và tiêu chảy** — bù nước, khi nào cần đến cơ sở y tế\n- **Bệnh về da** — phát ban, chàm, vàng da ở trẻ sơ sinh\n- **Tiêm chủng** — lịch tiêm khuyến nghị, tác dụng phụ thường gặp\n- **Dinh dưỡng và ăn uống** — cho con bú, ăn dặm, thực phẩm phù hợp theo độ tuổi\n- **Tăng trưởng và phát triển** — các mốc phát triển, dấu hiệu cảnh báo\n- **Thuốc** — liều paracetamol và ibuprofen, hướng dẫn an toàn\n\nBạn cứ hỏi bất kỳ câu hỏi cụ thể nào, tôi sẽ cung cấp thông tin dựa trên bằng chứng từ các hướng dẫn của WHO, CDC và AAP.",
+  "emergency_footer": "Vui lòng tham khảo ý kiến chuyên gia y tế nhi khoa có chuyên môn để được đánh giá đầy đủ.",
+  "safe_fallback": "Tôi không thể đưa ra đánh giá cụ thể cho tình huống này. Vui lòng tham khảo ý kiến chuyên gia y tế nhi khoa để được đánh giá đúng cách. Nếu bạn đang lo lắng về tình trạng của bé ngay lúc này, hãy gọi {emergency_number} hoặc đưa bé đến khoa Cấp cứu Nhi gần nhất.",
+  "confirmation_prompt": "Tôi muốn chắc chắn cung cấp đúng thông tin cho bạn. Bạn đang hỏi về {topic} để tìm hiểu chung, hay bé nhà bạn đang gặp tình trạng này?",
+  "confirmation_option_now": "Bé nhà tôi đang gặp tình trạng này",
+  "confirmation_option_general": "Tôi chỉ hỏi để tìm hiểu chung",
+  "age_question": "Để đưa ra hướng dẫn phù hợp nhất, tôi cần biết tuổi của bé. Bạn vui lòng cho tôi biết bé bao nhiêu tuổi nhé?",
+  "age_question_short": "Bé nhà bạn bao nhiêu tuổi?",
+  "age_options": ["2 tháng tuổi", "6 tháng tuổi", "2 tuổi", "4 tuổi"],
+  "clarify_intro": "Tôi có vài câu hỏi để hiểu rõ hơn tình trạng của bé:",
+  "clarify_default_question": "Bạn có thể cho tôi biết thêm về các triệu chứng không?",
+  "clarify_default_options": ["Sốt", "Ho và cảm lạnh", "Nôn / Tiêu chảy", "Phát ban"]
+}
