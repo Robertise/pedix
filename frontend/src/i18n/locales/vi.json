@@ -54,7 +54,9 @@
     "fdaNone": "Không tìm thấy nhóm phản ứng có hại nào cho trẻ 0–5 tuổi trong cơ sở dữ liệu FAERS.",
     "whatYouCanDo": "Việc bạn có thể làm ngay:",
     "warningSigns": "Dấu hiệu nguy hiểm — hãy đưa bé đi khám ngay:",
-    "notDiagnosis": "Đây không phải chẩn đoán y khoa. Hãy tin vào trực giác của bạn và tìm sự trợ giúp y tế nếu lo lắng."
+    "notDiagnosis": "Đây không phải chẩn đoán y khoa. Hãy tin vào trực giác của bạn và tìm sự trợ giúp y tế nếu lo lắng.",
+    "fdaDisclaimer": "Dữ liệu OpenFDA lấy từ các báo cáo biến cố bất lợi tự nguyện sau khi thuốc lưu hành (FAERS). Các báo cáo này không chứng minh mối quan hệ nhân quả giữa thuốc và biến cố.",
+    "fdaError": "Hiện chưa có dữ liệu an toàn thuốc."
   },
   "careSetting": {
     "Pediatric ED": "Cấp cứu nhi",

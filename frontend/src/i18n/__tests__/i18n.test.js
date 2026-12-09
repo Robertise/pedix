@@ -107,3 +107,13 @@ describe('age display', () => {
     expect(ageDaysToDisplay(undefined)).toBe('Chưa rõ tuổi')
   })
 })
+
+describe('MedDRA reaction labels', () => {
+  it('translates known terms in vi, any case, and keeps English otherwise', async () => {
+    const { reactionLabel } = await import('../meddra.js')
+    expect(reactionLabel('PYREXIA', 'vi')).toBe('Sốt')
+    expect(reactionLabel('Drug Administration Error', 'vi')).toBe('Sai sót khi dùng thuốc')
+    expect(reactionLabel('SOME RARE TERM', 'vi')).toBe('SOME RARE TERM')
+    expect(reactionLabel('PYREXIA', 'en')).toBe('PYREXIA')
+  })
+})

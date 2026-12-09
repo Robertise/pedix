@@ -54,7 +54,9 @@
     "fdaNone": "No adverse reaction clusters found for age 0–5 in FAERS database.",
     "whatYouCanDo": "What You Can Do Now:",
     "warningSigns": "Warning Signs — Seek Care Immediately:",
-    "notDiagnosis": "This is not a medical diagnosis. Trust your instincts and seek medical help if concerned."
+    "notDiagnosis": "This is not a medical diagnosis. Trust your instincts and seek medical help if concerned.",
+    "fdaDisclaimer": "OpenFDA data is sourced from post-marketing voluntary adverse event reports (FAERS). Reports do not establish a causal relationship between the drug and the event.",
+    "fdaError": "Medication safety data is unavailable right now."
   },
   "careSetting": {
     "Pediatric ED": "Pediatric ED",

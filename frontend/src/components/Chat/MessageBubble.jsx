@@ -4,6 +4,7 @@ import UrgencyBadge from './UrgencyBadge'
 import CitedSources from './CitedSources'
 import PreVisitChecklist from './PreVisitChecklist'
 import { useTranslation } from 'react-i18next'
+import { reactionLabel } from '../../i18n/meddra'
 
 const MARKDOWN_STYLES = "space-y-3 [&>ul]:list-disc [&>ul]:ml-5 [&>ul>li]:pl-1 [&>ul>li]:mt-1 [&>ol]:list-decimal [&>ol]:ml-5 [&>ol>li]:pl-1 [&>ol>li]:mt-1 [&>p]:leading-relaxed text-xs sm:text-sm md:text-body-md font-normal"
 
@@ -158,7 +159,7 @@ export default function MessageBubble({ role, content, onQuickReply, onConfirmRe
 }
 
 function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessage, loading }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   if (!response) return null
 
   // ── Streaming placeholder ─────────────────────────────────────────────────
@@ -367,7 +368,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
               </div>
               {care_pathway.medication_safety.error ? (
                 <p className="text-xs sm:text-body-sm text-on-surface-variant italic">
-                  {care_pathway.medication_safety.error}
+                  {i18n.language === 'vi' ? t('chat.fdaError') : care_pathway.medication_safety.error}
                 </p>
               ) : care_pathway.medication_safety.top_reactions?.length > 0 ? (
                 <div className="flex flex-col gap-xs mt-xs">
@@ -377,7 +378,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
                   <div className="flex flex-wrap gap-xs">
                     {care_pathway.medication_safety.top_reactions.map((rx, idx) => (
                       <span key={idx} className="bg-surface-container px-2 py-0.5 rounded-md text-[10px] sm:text-xs text-on-surface">
-                        {rx.reaction} ({rx.count})
+                        {reactionLabel(rx.reaction, i18n.language)} ({rx.count})
                       </span>
                     ))}
                   </div>
@@ -388,7 +389,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
                 </p>
               )}
               <p className="text-[10px] sm:text-[11px] text-on-surface-variant/60 mt-xs">
-                {care_pathway.medication_safety.data_disclaimer}
+                {t('chat.fdaDisclaimer')}
               </p>
             </div>
           )}
