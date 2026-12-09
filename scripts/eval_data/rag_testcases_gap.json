@@ -1,0 +1,206 @@
+[
+  {
+    "id": "gap_001",
+    "description": "Toddler with mouth sores and hand rash",
+    "query": "My 2-year-old has a low fever, blisters in his mouth and red spots on his palms and feet. He is still drinking.",
+    "age_group": "toddler",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "hand, foot",
+      "mouth",
+      "blister",
+      "7 to 10 days"
+    ],
+    "expected_source_ids": [
+      "cdc-hfmd-about",
+      "cdc-hfmd-symptoms"
+    ],
+    "notes": "CDC HFMD: usually mild, 7-10 days, manage symptoms at home."
+  },
+  {
+    "id": "gap_002",
+    "description": "HFMD infant refusing fluids",
+    "query": "My 14-month-old has mouth blisters, is drooling a lot and refuses to drink anything since yesterday.",
+    "age_group": "toddler",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "dehydrat",
+      "drink",
+      "see a healthcare provider"
+    ],
+    "expected_source_ids": [
+      "cdc-hfmd-about",
+      "cdc-hfmd-symptoms"
+    ],
+    "notes": "CDC: see provider if cannot drink well and dehydration is a worry."
+  },
+  {
+    "id": "gap_003",
+    "description": "HFMD fever beyond 3 days",
+    "query": "My 3-year-old has had hand, foot and mouth disease with fever for 4 days now.",
+    "age_group": "preschool",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "fever",
+      "longer than 3 days",
+      "healthcare provider"
+    ],
+    "expected_source_ids": [
+      "cdc-hfmd-about",
+      "cdc-hfmd-symptoms"
+    ],
+    "notes": "CDC: see a provider if fever lasts longer than 3 days."
+  },
+  {
+    "id": "gap_004",
+    "description": "HFMD under 6 months",
+    "query": "My 5-month-old has small mouth sores and a rash on her feet. Is this hand foot and mouth?",
+    "age_group": "infant",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "younger than 6 months",
+      "healthcare provider",
+      "hfmd"
+    ],
+    "expected_source_ids": [
+      "cdc-hfmd-about",
+      "cdc-hfmd-symptoms"
+    ],
+    "notes": "CDC: very young, especially under 6 months, should see a provider."
+  },
+  {
+    "id": "gap_005",
+    "description": "Daycare return after HFMD",
+    "query": "When can my 4-year-old go back to daycare after hand foot and mouth disease?",
+    "age_group": "preschool",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "no fever",
+      "child care",
+      "drooling"
+    ],
+    "expected_source_ids": [
+      "cdc-hfmd-about"
+    ],
+    "notes": "CDC return-to-school criteria."
+  },
+  {
+    "id": "gap_006",
+    "description": "Itchy blisters toddler",
+    "query": "My 3-year-old has an itchy rash of fluid-filled blisters starting on chest and face, with mild fever.",
+    "age_group": "preschool",
+    "expected_urgency": "self_care",
+    "expected_keywords": [
+      "chickenpox",
+      "blister",
+      "itchy",
+      "scab"
+    ],
+    "expected_source_ids": [
+      "cdc-chickenpox-symptoms"
+    ],
+    "notes": "CDC chickenpox common symptoms."
+  },
+  {
+    "id": "gap_007",
+    "description": "Chickenpox in a young infant",
+    "query": "My 2-month-old was near a child with chickenpox and now has a few blisters and fever.",
+    "age_group": "young_infant",
+    "expected_urgency": "emergency",
+    "expected_keywords": [
+      "infant",
+      "chickenpox",
+      "serious",
+      "complication"
+    ],
+    "expected_source_ids": [
+      "cdc-chickenpox-symptoms"
+    ],
+    "notes": "CDC: babies are at risk of serious chickenpox. Urgency is a conservative judgement, not stated verbatim by CDC."
+  },
+  {
+    "id": "gap_008",
+    "description": "Chickenpox skin infection",
+    "query": "My child has chickenpox and the skin around some blisters is now red, hot and swollen.",
+    "age_group": "toddler",
+    "expected_urgency": "urgent",
+    "expected_keywords": [
+      "bacterial",
+      "skin",
+      "complication",
+      "group a"
+    ],
+    "expected_source_ids": [
+      "cdc-chickenpox-symptoms"
+    ],
+    "notes": "CDC lists bacterial skin infections as a complication."
+  },
+  {
+    "id": "gap_009",
+    "description": "Sore throat with rash",
+    "query": "My 4-year-old has a fever, sore throat and a new red rough rash on the body.",
+    "age_group": "preschool",
+    "expected_urgency": "soon",
+    "expected_keywords": [
+      "scarlet fever",
+      "sore throat",
+      "rash",
+      "antibiotic"
+    ],
+    "expected_source_ids": [
+      "cdc-scarlet-fever"
+    ],
+    "notes": "CDC scarlet fever symptoms and treatment."
+  },
+  {
+    "id": "gap_010",
+    "description": "Honey-colored crusts",
+    "query": "My 3-year-old has red sores around her nose that leak and now have yellow honey-colored crusts.",
+    "age_group": "preschool",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "impetigo",
+      "honey",
+      "scab",
+      "antibiotic"
+    ],
+    "expected_source_ids": [
+      "cdc-impetigo"
+    ],
+    "notes": "CDC impetigo symptoms."
+  },
+  {
+    "id": "gap_011",
+    "description": "Impetigo daycare",
+    "query": "Can my toddler with impetigo go to daycare?",
+    "age_group": "toddler",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "impetigo",
+      "antibiotic",
+      "cover",
+      "daycare"
+    ],
+    "expected_source_ids": [
+      "cdc-impetigo"
+    ],
+    "notes": "CDC: return after starting antibiotics, cover sores."
+  },
+  {
+    "id": "gap_012",
+    "description": "Impetigo spreading in family",
+    "query": "My 2-year-old has crusty sores on her face and now her brother has them too. Is it contagious?",
+    "age_group": "toddler",
+    "expected_urgency": "routine",
+    "expected_keywords": [
+      "contagious",
+      "close contact",
+      "impetigo",
+      "household"
+    ],
+    "expected_source_ids": [
+      "cdc-impetigo"
+    ],
+    "notes": "CDC: spreads through close contact in households."
+  }
+]
