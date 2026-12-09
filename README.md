@@ -16,13 +16,14 @@
 <img src="docs/assets/hero_demo.svg" alt="Animated Pedix chat: a fever question answered in English then in Vietnamese, with a live reasoning trace" width="100%">
 
 <br>
+<br>
 
 <table>
 <tr>
-<td align="center" width="25%"><h2>100%</h2>Hit@3<br><sub>25 clinical cases</sub></td>
-<td align="center" width="25%"><h2>96.7%</h2>Hit@3 in Vietnamese<br><sub>30 paired EN/VI cases</sub></td>
-<td align="center" width="25%"><h2>0</h2>critical safety misses<br><sub>English and Vietnamese</sub></td>
-<td align="center" width="25%"><h2>401</h2>guideline chunks<br><sub>WHO · PH DOH · CDC</sub></td>
+<td align="center"><h2>100%</h2>Hit@3<br><sub>25 clinical cases</sub></td>
+<td align="center"><h2>96.7%</h2>Hit@3 in Vietnamese<br><sub>30 paired EN/VI cases</sub></td>
+<td align="center"><h2>0</h2>critical safety misses<br><sub>English and Vietnamese</sub></td>
+<td align="center"><h2>401</h2>guideline chunks<br><sub>WHO · PH DOH · CDC</sub></td>
 </tr>
 </table>
 
