@@ -1,0 +1,133 @@
+# Pedix source registry — every document must be declared here before ingestion.
+# The license gate refuses any source unless:  status: active  AND  ai_use_permitted: "yes"
+#                                              AND source_url + attribution are filled in.
+# "unknown" blocks. Only change a value to "yes" after reading the source's terms.
+#
+# Fields
+#   source_id         stable key, used to derive the document ID (with `version`)
+#   authority         short label shown in citations (WHO, CDC, VN-MOH, ...)
+#   file              path relative to code/ingestion/
+#   language          en | vi
+#   license_spdx      SPDX-style id, or UNKNOWN
+#   ai_use_permitted  "yes" | "no" | "unknown"   (quote it so YAML keeps it a string)
+#   version           bump to force replacement of the stored chunks
+#   tier              A open+verified, B conditional, C link-out only
+#   status            active | quarantined | superseded
+
+sources:
+  # ── Verified-open WHO documents ────────────────────────────────────────
+  - source_id: who-pocket-book-hospital-care-children
+    title: Pocket Book of Hospital Care for Children (2nd ed.)
+    publisher: World Health Organization
+    authority: WHO
+    file: data/hospital_care_for_children.md
+    language: en
+    license_spdx: CC-BY-NC-SA-3.0-IGO
+    license_url: https://www.who.int/about/who-we-are/publishing-policies/copyright
+    ai_use_permitted: "yes"
+    source_url: https://www.who.int/publications/i/item/978-92-4-154837-3
+    version: "2013"
+    attribution: "Source: WHO, Pocket Book of Hospital Care for Children (CC BY-NC-SA 3.0 IGO). Adapted/ingested text; WHO did not create this adaptation and is not responsible for its content."
+    tier: A
+    status: active
+    notes: "WHO copyright page: publications generally CC BY-NC-SA 3.0 IGO; non-commercial copy/adapt allowed, ShareAlike. No explicit AI statement found. Tables/figures may need WHO permission - confirm before any commercial use."
+
+  - source_id: who-common-childhood-conditions-2012
+    title: WHO Recommendations for Management of Common Childhood Conditions
+    publisher: World Health Organization
+    authority: WHO
+    file: data/recommendations_for_management_of_common_childhood_conditions.md
+    language: en
+    license_spdx: CC-BY-NC-SA-3.0-IGO
+    license_url: https://www.who.int/about/who-we-are/publishing-policies/copyright
+    ai_use_permitted: "yes"
+    source_url: https://www.who.int/publications/i/item/9789241502825
+    version: "2012"
+    attribution: "Source: WHO, Recommendations for Management of Common Childhood Conditions, 2012 (CC BY-NC-SA 3.0 IGO). WHO did not create this adaptation and is not responsible for its content."
+    tier: A
+    status: active
+    notes: "ISBN 978 92 4 150282 5. source_url built from the ISBN - VERIFY it opens the right page. Same WHO license caveats as the Pocket Book."
+
+  # ── Quarantined: provenance or license unknown ─────────────────────────
+  - source_id: doh-ph-newborn-care-first-week
+    title: Newborn Care until the First Week of Life (Pocket Guide)
+    publisher: Department of Health, Philippines
+    authority: DOH-PH
+    file: data/newborn_care_until_the_first_week_of_life.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    source_url: ""
+    version: "1"
+    attribution: ""
+    tier: B
+    status: quarantined
+    notes: "Previously ingested with --source WHO, but the text is a Philippines DOH guide, not a WHO publication. License not checked. Decide: verify terms (then set yes + URL) or remove."
+
+  - source_id: summary-fever-under-5s
+    title: Fever in Children Under 5 Years (condensed summary)
+    publisher: unknown
+    authority: UNKNOWN
+    file: data/fever_under_5s.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    version: "1"
+    tier: C
+    status: quarantined
+    notes: "~230-word summary. Was ingested with --source NICE but the file records no source. NICE content is not licensed for AI use without permission."
+
+  - source_id: summary-childhood-rashes
+    title: Childhood Rashes (condensed summary)
+    publisher: unknown
+    authority: UNKNOWN
+    file: data/childhood_rashes.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    version: "1"
+    tier: C
+    status: quarantined
+    notes: "Was ingested with --source WHO; no source recorded in file."
+
+  - source_id: summary-general-newborn-care
+    title: General Newborn Care (condensed summary)
+    publisher: unknown
+    authority: UNKNOWN
+    file: data/general_newborn_care.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    version: "1"
+    tier: C
+    status: quarantined
+    notes: "Was ingested with --source WHO; no source recorded in file."
+
+  - source_id: summary-infant-feeding-problems
+    title: Infant Feeding Problems (condensed summary)
+    publisher: unknown
+    authority: UNKNOWN
+    file: data/infant_feeding_problems.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    version: "1"
+    tier: C
+    status: quarantined
+    notes: "Was ingested with --source AAP; AAP content is normally copyrighted. No source recorded in file."
+
+  - source_id: summary-respiratory-distress-under-5s
+    title: Respiratory Distress in Children Under 5 (condensed summary)
+    publisher: unknown
+    authority: UNKNOWN
+    file: data/respiratory_distress_under_5s.md
+    language: en
+    license_spdx: UNKNOWN
+    ai_use_permitted: "unknown"
+    version: "1"
+    tier: C
+    status: quarantined
+    notes: "Was ingested with --source CDC; no source recorded in file."
+
+  # New sources (CDC pages, Vietnamese Ministry of Health decisions) are added in step 3,
+  # only after their license and validity are confirmed.
