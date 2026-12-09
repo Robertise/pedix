@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import MessageBubble from './MessageBubble'
 import ConversationStarter from './ConversationStarter'
 import StaleProfileBanner from '../Profiles/StaleProfileBanner'
@@ -8,6 +9,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
 
 export default function ChatWindow({ messages, setMessages, selectedMessageIndex, onSelectMessage }) {
+  const { t } = useTranslation()
   const { user } = useAuthStore()
   const {
     selectedProfileId,
@@ -135,7 +137,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     if (!currentSessionId) {
       currentSessionId = await startSession()
       if (!currentSessionId) {
-        setMessages(prev => [...prev, { role: 'agent', content: { type: 'error', reason: 'Failed to connect to server.' } }])
+        setMessages(prev => [...prev, { role: 'agent', content: { type: 'error', reason: t('chat.errConnect') } }])
         setLoading(false)
         return
       }
@@ -150,7 +152,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
       console.error('Failed to register message:', err)
       setMessages(prev => [...prev, {
         role: 'agent',
-        content: { type: 'error', reason: 'Failed to send message. Please try again.' }
+        content: { type: 'error', reason: t('chat.errSend') }
       }])
       setLoading(false)
       return
@@ -202,7 +204,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
                     latencies: liveLatencies,
                   },
                   latencies: liveLatencies,
-                  lastMessage: sseEvent.message ?? m.content.lastMessage,
+                  lastMessage: null, // progress text is localized in the UI, not taken from the server
                 }
               }
             : m
@@ -247,7 +249,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     source.onerror = () => {
       setMessages(prev => prev.map(m =>
         m.id === streamingMsgId
-          ? { ...m, id: undefined, content: { type: 'error', reason: 'Connection lost. Please try again.' } }
+          ? { ...m, id: undefined, content: { type: 'error', reason: t('chat.errLost') } }
           : m
       ))
       source.close()
@@ -328,7 +330,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
                   <span className="w-2 h-2 rounded-full bg-primary opacity-60 animate-bounce" style={{ animationDelay: '0.15s' }}></span>
                   <span className="w-2 h-2 rounded-full bg-primary opacity-60 animate-bounce" style={{ animationDelay: '0.3s' }}></span>
                 </div>
-                <span className="animate-pulse text-sm">Thinking...</span>
+                <span className="animate-pulse text-sm">{t('chat.thinking')}</span>
               </div>
             </motion.div>
           )}
@@ -351,7 +353,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
             >
               <img src="/logo_light.png" alt="Pedix Logo" className="w-[38px] h-[38px] sm:w-[50px] sm:h-[50px] object-contain opacity-40 grayscale-[20%] dark:hidden block" />
               <img src="/logo_dark.png" alt="Pedix Logo" className="w-[38px] h-[38px] sm:w-[50px] sm:h-[50px] object-contain opacity-40 grayscale-[20%] hidden dark:block" />
-              <h2 className="text-lg sm:text-headline-md font-headline-md font-bold text-on-surface">How can I help you today?</h2>
+              <h2 className="text-lg sm:text-headline-md font-headline-md font-bold text-on-surface">{t('chat.title')}</h2>
               <ConversationStarter onSelect={handleQuickReply} />
             </motion.div>
           )}
@@ -362,8 +364,8 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
               className="flex-1 bg-transparent border-none focus:ring-0 text-sm sm:text-body-md font-body-md text-on-surface placeholder:text-outline py-2 sm:py-sm px-2 sm:px-sm resize-none"
               placeholder={
                 window.innerWidth < 640
-                  ? (selectedProfileId ? 'Ask a question...' : 'Describe symptoms...')
-                  : (selectedProfileId ? 'Ask a follow-up question or describe symptoms...' : 'Describe your child\'s symptoms (select a profile above)...')
+                  ? (selectedProfileId ? t('chat.placeholderShort') : t('chat.placeholderShortNoProfile'))
+                  : (selectedProfileId ? t('chat.placeholderLong') : t('chat.placeholderLongNoProfile'))
               }
               rows={1}
               value={input}
@@ -405,7 +407,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
           
           {messages.length > 0 && (
             <div className="text-center mt-2 text-[11px] text-on-surface-variant flex items-center justify-center gap-xs">
-              <span className="material-symbols-outlined text-[14px]">lock</span> Your information is private and secure. Not a medical diagnosis.
+              <span className="material-symbols-outlined text-[14px]">lock</span> {t('chat.privacy')}
             </div>
           )}
         </div>

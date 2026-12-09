@@ -1,47 +1,17 @@
 import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
-const STAGE_META = {
-  stage0: {
-    label: 'Safety Screen',
-    icon: 'health_and_safety',
-    description: 'Pediatric emergency red flags — keyword match + Haiku context check',
-  },
-  content_check: {
-    label: 'Content Check',
-    icon: 'filter_alt',
-    description: 'Rule-based input filtering — greetings, vague, insufficient content',
-  },
-  intent: {
-    label: 'Intent Classification',
-    icon: 'psychology_alt',
-    description: 'Sonnet tool_use: TRIAGE / GENERAL / HIGH_STAKES_GENERAL',
-  },
-  stage1: {
-    label: 'Query Analysis',
-    icon: 'analytics',
-    description: 'Age detection and symptom parsing',
-  },
-  stage2: {
-    label: 'Retrieval',
-    icon: 'database',
-    description: 'Age-stratified guideline retrieval from Qdrant',
-  },
-  stage3: {
-    label: 'Pathway Reasoning',
-    icon: 'psychology',
-    description: 'Care pathway and urgency assessment via ESI v4',
-  },
-  openfda_lookup: {
-    label: 'Medication Safety',
-    icon: 'medication',
-    description: 'OpenFDA FAERS pediatric adverse event lookup',
-  },
-  stage4: {
-    label: 'Reflection',
-    icon: 'published_with_changes',
-    description: 'Completeness and accuracy check',
-  },
+// Label and description text come from the i18n catalog: stages.<key>.label / .description
+const STAGE_ICONS = {
+  stage0: 'health_and_safety',
+  content_check: 'filter_alt',
+  intent: 'psychology_alt',
+  stage1: 'analytics',
+  stage2: 'database',
+  stage3: 'psychology',
+  openfda_lookup: 'medication',
+  stage4: 'published_with_changes',
 }
 
 const MIN_WIDTH = 260
@@ -59,6 +29,7 @@ const DEFAULT_WIDTH = 360
  *   onWidthChange — callback(newWidth) from drag-to-resize
  */
 export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, width, onWidthChange, isMobile = false }) {
+  const { t } = useTranslation()
   // ── Drag-to-resize ───────────────────────────────────────────────────────────
   const dragStartX = useRef(null)
   const dragStartWidth = useRef(null)
@@ -94,7 +65,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
         {/* Re-open button */}
         <button
           onClick={onToggle}
-          title="Show reasoning trace"
+          title={t('trace.show')}
           className="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
         >
           <span className="material-symbols-outlined text-[20px]">memory</span>
@@ -104,7 +75,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
           className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant opacity-50 select-none"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)' }}
         >
-          Reasoning
+          {t('trace.vertical')}
         </span>
       </aside>
     )
@@ -123,7 +94,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
         <div
           onMouseDown={handleDragMouseDown}
           className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/30 transition-colors z-20 group"
-          title="Drag to resize"
+          title={t('trace.resize')}
         >
           {/* Visual drag pill */}
           <div className="absolute left-[-2px] top-1/2 -translate-y-1/2 w-1.5 h-10 bg-black/10 dark:bg-white/10 group-hover:bg-primary/50 rounded-full transition-colors" />
@@ -135,7 +106,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
         <div className="flex items-center gap-xs text-on-surface min-w-0">
           <span className="material-symbols-outlined text-[20px] text-tertiary shrink-0">memory</span>
           <h3 className="font-label-md text-label-md uppercase tracking-wider font-bold truncate">
-            Reasoning Trace
+            {t('trace.title')}
           </h3>
           {/* Live badge — pulsing dot, only shown during active stream */}
           {isStreaming && (
@@ -144,7 +115,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
-              Live
+              {t('trace.live')}
             </span>
           )}
         </div>
@@ -152,7 +123,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
           {/* Collapse button */}
           <button
             onClick={onToggle}
-            title="Collapse panel"
+            title={t('trace.collapse')}
             className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">chevron_right</span>
@@ -164,14 +135,14 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
       {trace ? (
         <div className="px-4 py-2 border-b border-black/5 dark:border-white/5 bg-surface-container/30 shrink-0">
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            {trace.iterations || 1} iteration{(trace.iterations || 1) !== 1 ? 's' : ''} completed
-            {trace.latencies && Object.keys(trace.latencies).length > 0 && ` · ${Object.values(trace.latencies).reduce((a, b) => a + b, 0) < 1000 ? `${Object.values(trace.latencies).reduce((a, b) => a + b, 0)}ms` : `${(Object.values(trace.latencies).reduce((a, b) => a + b, 0) / 1000).toFixed(1)}s`} total`}
+            {t('trace.iterations', { count: trace.iterations || 1 })}
+            {trace.latencies && Object.keys(trace.latencies).length > 0 && ` · ${Object.values(trace.latencies).reduce((a, b) => a + b, 0) < 1000 ? `${Object.values(trace.latencies).reduce((a, b) => a + b, 0)}ms` : `${(Object.values(trace.latencies).reduce((a, b) => a + b, 0) / 1000).toFixed(1)}s`} ${t('trace.total')}`}
           </p>
         </div>
       ) : (
         <div className="px-4 py-2 border-b border-black/5 dark:border-white/5 shrink-0">
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            Waiting for AI analysis…
+            {t('trace.waiting')}
           </p>
         </div>
       )}
@@ -181,15 +152,15 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
         {!trace ? (
           <div className="flex flex-col items-center gap-sm text-center text-on-surface-variant opacity-50 mt-8">
             <span className="material-symbols-outlined text-[48px]">troubleshoot</span>
-            <p className="text-body-md font-body-md">Clinical reasoning steps will appear here.</p>
+            <p className="text-body-md font-body-md">{t('trace.empty')}</p>
           </div>
         ) : (
-          Object.entries(STAGE_META)
-            .filter(([key]) => trace[key])
-            .map(([stageKey, meta], index, arr) => (
+          Object.keys(STAGE_ICONS)
+            .filter((key) => trace[key])
+            .map((stageKey, index, arr) => (
               <TraceStageRow
                 key={stageKey}
-                meta={meta}
+                meta={{ icon: STAGE_ICONS[stageKey], label: t(`stages.${stageKey}.label`), description: t(`stages.${stageKey}.description`) }}
                 data={trace[stageKey]}
                 latency_ms={trace.latencies?.[stageKey] ?? null}
                 isLast={index === arr.length - 1}
@@ -202,6 +173,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
 }
 
 function TraceStageRow({ meta, data, isLast, latency_ms }) {
+  const { t } = useTranslation()
   const [detailOpen, setDetailOpen] = useState(false)
 
   return (
@@ -229,7 +201,7 @@ function TraceStageRow({ meta, data, isLast, latency_ms }) {
                 onClick={() => setDetailOpen(!detailOpen)}
                 className="text-[12px] font-label-sm text-primary hover:bg-primary-container/20 px-2 py-1 rounded transition-colors"
               >
-                {detailOpen ? 'Hide' : 'View'}
+                {detailOpen ? t('trace.hide') : t('trace.view')}
               </button>
             )}
           </div>

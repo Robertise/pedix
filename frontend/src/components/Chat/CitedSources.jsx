@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next'
+
 export default function CitedSources({ sources }) {
+  const { t } = useTranslation()
   if (!sources || sources.length === 0) return null
 
   const authorityIcons = {
@@ -11,7 +14,7 @@ export default function CitedSources({ sources }) {
   return (
     <div className="flex flex-col gap-sm border-t border-outline-variant/20 pt-md">
       <span className="text-label-md font-label-md text-on-surface flex items-center gap-xs">
-        <span className="material-symbols-outlined text-[18px]">menu_book</span> Guidelines Referenced
+        <span className="material-symbols-outlined text-[18px]">menu_book</span> {t('sources.title')}
       </span>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
         {sources.map((source, idx) => (
@@ -24,7 +27,7 @@ export default function CitedSources({ sources }) {
             <div className="flex flex-col">
               <span className="text-label-sm font-label-sm text-on-surface">{source.source_authority}</span>
               <span className="text-[11px] font-body-sm text-on-surface-variant truncate w-40 md:w-48" title={source.text_snippet || source.content_type}>
-                {source.text_snippet || source.content_type || 'Clinical guideline'}
+                {source.text_snippet || source.content_type || t('sources.fallback')}
               </span>
             </div>
           </div>
