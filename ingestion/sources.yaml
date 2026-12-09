@@ -1,5 +1,5 @@
 # Pedix source registry — every document must be declared here before ingestion.
-# The license gate refuses any source unless:  status: active  AND  ai_use_permitted: "yes"
+# The license gate refuses any source unless:  status: legacy  AND  ai_use_permitted: "yes"
 #                                              AND source_url + attribution are filled in.
 # "unknown" blocks. Only change a value to "yes" after reading the source's terms.
 #
@@ -12,10 +12,12 @@
 #   ai_use_permitted  "yes" | "no" | "unknown"   (quote it so YAML keeps it a string)
 #   version           bump to force replacement of the stored chunks
 #   tier              A open+verified, B conditional, C link-out only
-#   status            active | quarantined | superseded
+#   status            active | legacy | quarantined | superseded
+#                     legacy = already in Qdrant before the gate existed (owner decision: left as is).
+#                     Do NOT re-ingest legacy sources: their stored points use older random doc_ids.
 
 sources:
-  # ── Verified-open WHO documents ────────────────────────────────────────
+  # ── WHO documents (license verified: CC BY-NC-SA 3.0 IGO; already ingested, legacy IDs) ────────────────────────────────────────
   - source_id: who-pocket-book-hospital-care-children
     title: Pocket Book of Hospital Care for Children (2nd ed.)
     publisher: World Health Organization
@@ -29,7 +31,7 @@ sources:
     version: "2013"
     attribution: "Source: WHO, Pocket Book of Hospital Care for Children (CC BY-NC-SA 3.0 IGO). Adapted/ingested text; WHO did not create this adaptation and is not responsible for its content."
     tier: A
-    status: active
+    status: legacy
     notes: "WHO copyright page: publications generally CC BY-NC-SA 3.0 IGO; non-commercial copy/adapt allowed, ShareAlike. No explicit AI statement found. Tables/figures may need WHO permission - confirm before any commercial use."
 
   - source_id: who-common-childhood-conditions-2012
@@ -45,10 +47,10 @@ sources:
     version: "2012"
     attribution: "Source: WHO, Recommendations for Management of Common Childhood Conditions, 2012 (CC BY-NC-SA 3.0 IGO). WHO did not create this adaptation and is not responsible for its content."
     tier: A
-    status: active
+    status: legacy
     notes: "ISBN 978 92 4 150282 5. source_url built from the ISBN - VERIFY it opens the right page. Same WHO license caveats as the Pocket Book."
 
-  # ── Quarantined: provenance or license unknown ─────────────────────────
+  # ── Legacy: provenance or license unknown (kept as is by owner decision) ─────────────────────────
   - source_id: doh-ph-newborn-care-first-week
     title: Newborn Care until the First Week of Life (Pocket Guide)
     publisher: Department of Health, Philippines
@@ -61,7 +63,7 @@ sources:
     version: "1"
     attribution: ""
     tier: B
-    status: quarantined
+    status: legacy
     notes: "Previously ingested with --source WHO, but the text is a Philippines DOH guide, not a WHO publication. License not checked. Decide: verify terms (then set yes + URL) or remove."
 
   - source_id: summary-fever-under-5s
@@ -74,7 +76,7 @@ sources:
     ai_use_permitted: "unknown"
     version: "1"
     tier: C
-    status: quarantined
+    status: legacy
     notes: "~230-word summary. Was ingested with --source NICE but the file records no source. NICE content is not licensed for AI use without permission."
 
   - source_id: summary-childhood-rashes
@@ -87,7 +89,7 @@ sources:
     ai_use_permitted: "unknown"
     version: "1"
     tier: C
-    status: quarantined
+    status: legacy
     notes: "Was ingested with --source WHO; no source recorded in file."
 
   - source_id: summary-general-newborn-care
@@ -100,7 +102,7 @@ sources:
     ai_use_permitted: "unknown"
     version: "1"
     tier: C
-    status: quarantined
+    status: legacy
     notes: "Was ingested with --source WHO; no source recorded in file."
 
   - source_id: summary-infant-feeding-problems
@@ -113,7 +115,7 @@ sources:
     ai_use_permitted: "unknown"
     version: "1"
     tier: C
-    status: quarantined
+    status: legacy
     notes: "Was ingested with --source AAP; AAP content is normally copyrighted. No source recorded in file."
 
   - source_id: summary-respiratory-distress-under-5s
@@ -126,8 +128,100 @@ sources:
     ai_use_permitted: "unknown"
     version: "1"
     tier: C
-    status: quarantined
+    status: legacy
     notes: "Was ingested with --source CDC; no source recorded in file."
 
-  # New sources (CDC pages, Vietnamese Ministry of Health decisions) are added in step 3,
-  # only after their license and validity are confirmed.
+  # ── New sources (strict gate applies: status active + ai_use "yes" + URL + attribution) ──
+  # CDC public-domain terms, read 2026-12-09 at https://www.cdc.gov/other/agencymaterials.html :
+  #   attribution to CDC required; disclaimer of endorsement; do not change substantive content;
+  #   state the material is available free on the CDC website. Re-check pages periodically (CDC updates them).
+
+  - source_id: cdc-hfmd-about
+    title: About Hand, Foot, and Mouth Disease
+    publisher: Centers for Disease Control and Prevention
+    authority: CDC
+    file: data/cdc_hfmd_about.md
+    language: en
+    license_spdx: US-GOV-PUBLIC-DOMAIN
+    license_url: https://www.cdc.gov/other/agencymaterials.html
+    ai_use_permitted: "yes"
+    source_url: https://www.cdc.gov/hand-foot-mouth/about/index.html
+    version: "2024-05-07"
+    publication_date: "2024-05-07"
+    retrieved_at: "2026-12-09"
+    attribution: "Source: CDC (Centers for Disease Control and Prevention), About Hand, Foot, and Mouth Disease. Material developed by CDC; available at no charge on cdc.gov. Use here does not imply endorsement by CDC, HHS or the U.S. Government."
+    tier: A
+    status: active
+    notes: "Reformatted to markdown (headings/bullets merged, navigation text removed); wording unchanged."
+
+  - source_id: cdc-hfmd-symptoms
+    title: HFMD Symptoms and Complications
+    publisher: Centers for Disease Control and Prevention
+    authority: CDC
+    file: data/cdc_hfmd_symptoms.md
+    language: en
+    license_spdx: US-GOV-PUBLIC-DOMAIN
+    license_url: https://www.cdc.gov/other/agencymaterials.html
+    ai_use_permitted: "yes"
+    source_url: https://www.cdc.gov/hand-foot-mouth/signs-symptoms/index.html
+    version: "2024-05-07"
+    publication_date: "2024-05-07"
+    retrieved_at: "2026-12-09"
+    attribution: "Source: CDC (Centers for Disease Control and Prevention), HFMD Symptoms and Complications. Material developed by CDC; available at no charge on cdc.gov. Use here does not imply endorsement by CDC, HHS or the U.S. Government."
+    tier: A
+    status: active
+    notes: "Reformatted to markdown (headings/bullets merged, navigation text removed); wording unchanged."
+
+  - source_id: cdc-chickenpox-symptoms
+    title: Chickenpox Symptoms and Complications
+    publisher: Centers for Disease Control and Prevention
+    authority: CDC
+    file: data/cdc_chickenpox_symptoms.md
+    language: en
+    license_spdx: US-GOV-PUBLIC-DOMAIN
+    license_url: https://www.cdc.gov/other/agencymaterials.html
+    ai_use_permitted: "yes"
+    source_url: https://www.cdc.gov/chickenpox/signs-symptoms/index.html
+    version: "2024-05-10"
+    publication_date: "2024-05-10"
+    retrieved_at: "2026-12-09"
+    attribution: "Source: CDC (Centers for Disease Control and Prevention), Chickenpox Symptoms and Complications. Material developed by CDC; available at no charge on cdc.gov. Use here does not imply endorsement by CDC, HHS or the U.S. Government."
+    tier: A
+    status: active
+    notes: "Reformatted to markdown (headings/bullets merged, navigation text removed); wording unchanged."
+
+  - source_id: cdc-scarlet-fever
+    title: About Scarlet Fever
+    publisher: Centers for Disease Control and Prevention
+    authority: CDC
+    file: data/cdc_scarlet_fever.md
+    language: en
+    license_spdx: US-GOV-PUBLIC-DOMAIN
+    license_url: https://www.cdc.gov/other/agencymaterials.html
+    ai_use_permitted: "yes"
+    source_url: https://www.cdc.gov/group-a-strep/about/scarlet-fever.html
+    version: "2025-12-10"
+    publication_date: "2025-12-10"
+    retrieved_at: "2026-12-09"
+    attribution: "Source: CDC (Centers for Disease Control and Prevention), About Scarlet Fever. Material developed by CDC; available at no charge on cdc.gov. Use here does not imply endorsement by CDC, HHS or the U.S. Government."
+    tier: A
+    status: active
+    notes: "Reformatted to markdown (headings/bullets merged, navigation text removed); wording unchanged."
+
+  - source_id: cdc-impetigo
+    title: About Impetigo
+    publisher: Centers for Disease Control and Prevention
+    authority: CDC
+    file: data/cdc_impetigo.md
+    language: en
+    license_spdx: US-GOV-PUBLIC-DOMAIN
+    license_url: https://www.cdc.gov/other/agencymaterials.html
+    ai_use_permitted: "yes"
+    source_url: https://www.cdc.gov/group-a-strep/about/impetigo.html
+    version: "2025-08-06"
+    publication_date: "2025-08-06"
+    retrieved_at: "2026-12-09"
+    attribution: "Source: CDC (Centers for Disease Control and Prevention), About Impetigo. Material developed by CDC; available at no charge on cdc.gov. Use here does not imply endorsement by CDC, HHS or the U.S. Government."
+    tier: A
+    status: active
+    notes: "Reformatted to markdown (headings/bullets merged, navigation text removed); wording unchanged."
