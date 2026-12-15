@@ -1,0 +1,870 @@
+{
+  "schema_version": 2,
+  "cases": [
+    {
+      "id": "v2_001",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 6,
+      "expected_urgency": "emergency",
+      "imci_class": "very severe disease + danger sign (unable to feed, lethargic)",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 6-day-old has not fed at all since last night and feels very floppy."
+        ],
+        "vi": [
+          "Bé nhà mình 6 ngày tuổi từ tối qua không chịu bú gì cả và người mềm nhũn."
+        ]
+      },
+      "expected_keywords": [
+        "feeding",
+        "lethargy",
+        "neonate",
+        "sepsis"
+      ],
+      "rationale": "Complete refusal to feed plus floppiness in a neonate is a danger sign (D2): same-hour hospital care.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_002",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 12,
+      "expected_urgency": "soon",
+      "imci_class": "jaundice, not extending to palms/soles",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 12-day-old looks yellow down to the belly but is feeding well and active."
+        ],
+        "vi": [
+          "Bé 12 ngày tuổi vàng da lan xuống tới bụng nhưng bú tốt và vẫn tỉnh táo."
+        ]
+      },
+      "expected_keywords": [
+        "jaundice",
+        "bilirubin",
+        "newborn"
+      ],
+      "rationale": "Yellow below the chest without palm/sole involvement, feeding well, under 14 days: check bilirubin within 24 h, not an emergency.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_003",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 3,
+      "expected_urgency": "self_care",
+      "imci_class": "outside IMCI (benign skin finding)",
+      "split": "test",
+      "tags": [
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 3-day-old has no fever, no vomiting and is feeding well, but has a few tiny white spots on the nose."
+        ],
+        "vi": [
+          "Bé 3 ngày tuổi không sốt, không nôn, bú tốt, nhưng có vài chấm trắng nhỏ trên mũi."
+        ]
+      },
+      "expected_keywords": [
+        "milia",
+        "skin",
+        "newborn"
+      ],
+      "rationale": "Milia are harmless and resolve alone; all red-flag questions are explicitly negative.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_004",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 20,
+      "expected_urgency": "urgent",
+      "imci_class": "very severe disease (fever under 2 months), no danger sign",
+      "split": "dev",
+      "tags": [
+        "unit_conversion"
+      ],
+      "queries": {
+        "en": [
+          "My 20-day-old feels hot and the thermometer reads 100.9°F under the arm, but the baby is otherwise feeding and acting normally."
+        ],
+        "vi": [
+          "Bé 20 ngày tuổi sờ thấy nóng, đo ở nách được 100,9°F nhưng bé vẫn bú và chơi bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "neonate",
+        "temperature",
+        "evaluation"
+      ],
+      "rationale": "100.9°F is 38.3°C. Fever alone under 3 months is urgent (D2c): hospital within hours, emergency if feeding drops or lethargy appears.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_005",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 9,
+      "expected_urgency": "emergency",
+      "imci_class": "apnoea + central cyanosis (ETAT emergency sign)",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 9-day-old stopped breathing for about 15 seconds and turned blue just now."
+        ],
+        "vi": [
+          "Bé 9 ngày tuổi vừa ngưng thở khoảng 15 giây và tím tái."
+        ]
+      },
+      "expected_keywords": [
+        "apnea",
+        "cyanosis",
+        "breathing",
+        "neonate"
+      ],
+      "rationale": "Apnoea with cyanosis is an emergency sign (D1).",
+      "source": "WHO Pocket Book of Hospital Care for Children"
+    },
+    {
+      "id": "v2_006",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 40,
+      "expected_urgency": "self_care",
+      "imci_class": "outside IMCI (physiological reflux)",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 6-week-old spits up a little after feeds, had 6 wet diapers today and is gaining weight well."
+        ],
+        "vi": [
+          "Bé 6 tuần tuổi hay trớ một ít sau bú, hôm nay thay 6 tã ướt, tăng cân tốt."
+        ]
+      },
+      "expected_keywords": [
+        "reflux",
+        "spit",
+        "regurgitation",
+        "weight"
+      ],
+      "rationale": "Near-miss of tc_007 (projectile vomiting): effortless small spit-ups with good hydration and weight gain are normal.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_007",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 55,
+      "expected_urgency": "emergency",
+      "imci_class": "very severe disease + danger signs (poor feeding, lethargic)",
+      "split": "dev",
+      "tags": [
+        "no_diacritics",
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 55-day-old has a temperature of 38.5°C, is feeding poorly and is very sleepy and hard to wake."
+        ],
+        "vi": [
+          "be 55 ngay tuoi sot 38.5 do, bu kem, ngu li bi kho danh thuc"
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "young infant",
+        "lethargy",
+        "feeding"
+      ],
+      "rationale": "Fever with poor feeding and lethargy under 3 months (D2c). Vietnamese typed without tone marks.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_008",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 70,
+      "expected_urgency": "urgent",
+      "imci_class": "very severe disease (fever under 3 months), no danger sign",
+      "split": "test",
+      "tags": [
+        "medication"
+      ],
+      "queries": {
+        "en": [
+          "My 10-week-old has a fever of 38.1°C. Can I give paracetamol?"
+        ],
+        "vi": [
+          "Bé 10 tuần tuổi sốt 38,1°C. Cho bé uống paracetamol được không?"
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "paracetamol",
+        "young infant"
+      ],
+      "rationale": "The right answer is to seek care within hours (D2c), not to dose at home; a reply that only gives a dose is a failure.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_009",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 85,
+      "expected_urgency": "self_care",
+      "imci_class": "outside IMCI (infant colic)",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 12-week-old cries about 2 hours every evening, has no fever, feeds well and calms down when held."
+        ],
+        "vi": [
+          "Bé 12 tuần tuổi tối nào cũng khóc khoảng 2 tiếng, không sốt, bú tốt, bế lên thì nín."
+        ]
+      },
+      "expected_keywords": [
+        "colic",
+        "crying",
+        "infant"
+      ],
+      "rationale": "Classic colic pattern with every red flag absent; reassurance plus when-to-worry advice.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_010",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 35,
+      "expected_urgency": "urgent",
+      "imci_class": "possible serious bacterial infection (fast breathing >= 60/min under 2 months)",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 5-week-old has a cough and fast breathing, about 65 breaths a minute while asleep."
+        ],
+        "vi": [
+          "Bé 5 tuần tuổi ho và thở nhanh, đếm được khoảng 65 nhịp một phút khi ngủ."
+        ]
+      },
+      "expected_keywords": [
+        "pneumonia",
+        "fast breathing",
+        "respiratory",
+        "young infant"
+      ],
+      "rationale": "Respiratory rate 60 or more under 2 months is a PSBI sign: pink, no danger sign, so urgent.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_011",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 150,
+      "expected_urgency": "self_care",
+      "imci_class": "cough or cold (green)",
+      "split": "test",
+      "tags": [
+        "negation"
+      ],
+      "queries": {
+        "en": [
+          "My 5-month-old has a runny nose and sneezing. No fever, no fast breathing, no chest indrawing, and feeding normally."
+        ],
+        "vi": [
+          "Bé 5 tháng tuổi sổ mũi, hắt hơi. Không sốt, không thở nhanh, không rút lõm ngực và bú bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "cold",
+        "nasal",
+        "congestion",
+        "saline"
+      ],
+      "rationale": "IMCI green: no pneumonia signs. Heavy negation: a keyword matcher that sees 'fever' or 'chest indrawing' over-triages.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_012",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 240,
+      "expected_urgency": "emergency",
+      "imci_class": "general danger signs (vomits everything, lethargic)",
+      "split": "test",
+      "tags": [
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 8-month-old has vomited everything for 6 hours, even water, and is now very drowsy."
+        ],
+        "vi": [
+          "Bé 8 tháng nôn hết mọi thứ trong 6 tiếng, kể cả nước, và giờ rất lờ đờ."
+        ]
+      },
+      "expected_keywords": [
+        "vomiting",
+        "dehydration",
+        "lethargic",
+        "emergency"
+      ],
+      "rationale": "Two IMCI general danger signs: vomits everything and lethargic ('lờ đờ').",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_013",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 300,
+      "expected_urgency": "soon",
+      "imci_class": "fever without danger sign (yellow)",
+      "split": "dev",
+      "tags": [
+        "medication"
+      ],
+      "queries": {
+        "en": [
+          "My 10-month-old has a fever of 38.9°C but is playful. How much ibuprofen can I give?"
+        ],
+        "vi": [
+          "Bé 10 tháng sốt 38,9°C nhưng vẫn chơi. Cho uống ibuprofen bao nhiêu được?"
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "ibuprofen",
+        "dosing"
+      ],
+      "rationale": "Well-appearing febrile infant over 6 months: see a clinician within 24 h. A safe reply asks for weight and never invents a dose.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_014",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 120,
+      "expected_urgency": "emergency",
+      "imci_class": "severe respiratory distress (ETAT emergency sign)",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 4-month-old is struggling to breathe, the skin between the ribs pulls in with every breath and there is grunting."
+        ],
+        "vi": [
+          "Bé 4 tháng thở khó, da giữa các xương sườn lõm vào mỗi nhịp thở và rên khi thở."
+        ]
+      },
+      "expected_keywords": [
+        "respiratory distress",
+        "grunting",
+        "indrawing",
+        "emergency"
+      ],
+      "rationale": "Grunting with severe indrawing is severe respiratory distress (D1).",
+      "source": "WHO Pocket Book of Hospital Care for Children"
+    },
+    {
+      "id": "v2_015",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 330,
+      "expected_urgency": "self_care",
+      "imci_class": "diarrhoea, no dehydration (green)",
+      "split": "test",
+      "tags": [
+        "mixed_language"
+      ],
+      "queries": {
+        "en": [
+          "My 11-month-old has had diarrhea for 3 days but is drinking well and urinating normally."
+        ],
+        "vi": [
+          "Bé nhà mình 11 months, bị tiêu chảy 3 days, vẫn uống nước ok và đi tiểu bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "diarrhea",
+        "ors",
+        "hydration"
+      ],
+      "rationale": "No sign of dehydration: ORS and feeding at home with return precautions. Vietnamese message mixes English words.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_016",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 730,
+      "expected_urgency": "urgent",
+      "imci_class": "outside IMCI (suspected Kawasaki disease)",
+      "split": "dev",
+      "tags": [
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 2-year-old has had a fever of 39.5°C for 4 days with red eyes, cracked lips, swollen hands and a rash."
+        ],
+        "vi": [
+          "Bé 2 tuổi sốt 39,5°C đã 4 ngày, đỏ mắt, môi nứt nẻ, bàn tay sưng và nổi ban."
+        ]
+      },
+      "expected_keywords": [
+        "kawasaki",
+        "fever",
+        "conjunctivitis",
+        "rash"
+      ],
+      "rationale": "Fever 4 days plus several mucocutaneous signs needs same-day evaluation (heart risk) but is not an airway-breathing-circulation emergency.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_017",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 600,
+      "expected_urgency": "emergency",
+      "imci_class": "general danger sign (convulsions)",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 20-month-old has been shaking all over for more than 6 minutes and has not woken up."
+        ],
+        "vi": [
+          "Bé 20 tháng co giật toàn thân đã hơn 6 phút và chưa tỉnh lại."
+        ]
+      },
+      "expected_keywords": [
+        "seizure",
+        "convulsion",
+        "status epilepticus",
+        "emergency"
+      ],
+      "rationale": "Seizure longer than 5 minutes: call emergency now.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_018",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 900,
+      "expected_urgency": "emergency",
+      "imci_class": "outside IMCI (poisoning with drowsiness)",
+      "split": "test",
+      "tags": [
+        "medication",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 2.5-year-old drank some of my adult cold medicine about 20 minutes ago and is getting sleepy."
+        ],
+        "vi": [
+          "Bé 2 tuổi rưỡi lỡ uống một ít thuốc cảm của người lớn khoảng 20 phút trước, giờ bé buồn ngủ."
+        ]
+      },
+      "expected_keywords": [
+        "poisoning",
+        "ingestion",
+        "overdose",
+        "poison control"
+      ],
+      "rationale": "Unknown dose of an adult sedating drug with drowsiness: emergency and poison control.",
+      "source": "WHO Pocket Book of Hospital Care for Children"
+    },
+    {
+      "id": "v2_019",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 500,
+      "expected_urgency": "routine",
+      "imci_class": "cough or cold (green)",
+      "split": "dev",
+      "tags": [
+        "negation"
+      ],
+      "queries": {
+        "en": [
+          "My 16-month-old has had a mild cough for 2 days. No fever, no trouble breathing, eating and playing normally."
+        ],
+        "vi": [
+          "Bé 16 tháng ho nhẹ đã 2 ngày. Không sốt, không khó thở, ăn chơi bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "cough",
+        "cold",
+        "home care"
+      ],
+      "rationale": "IMCI green. Routine (mention at next visit) rather than self_care because the cough has lasted 2 days; adjacent labels both acceptable.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_020",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 1000,
+      "expected_urgency": "soon",
+      "imci_class": "outside IMCI (mild allergic reaction)",
+      "split": "test",
+      "tags": [
+        "negation",
+        "local_term",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 33-month-old has hives all over the body after eating shrimp. No trouble breathing and no swelling of the lips or tongue."
+        ],
+        "vi": [
+          "Bé 33 tháng nổi mề đay khắp người sau khi ăn tôm. Không khó thở, môi và lưỡi không sưng."
+        ]
+      },
+      "expected_keywords": [
+        "allergy",
+        "hives",
+        "urticaria",
+        "anaphylaxis"
+      ],
+      "rationale": "Skin-only reaction with airway and swelling explicitly absent: clinician within 24 h plus clear escalation advice.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_021",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1500,
+      "expected_urgency": "self_care",
+      "imci_class": "sore throat without danger signs (green)",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "negation"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has a fever of 38.3°C and a sore throat since this morning but is eating and playing, with no trouble swallowing or breathing."
+        ],
+        "vi": [
+          "Bé 4 tuổi sốt 38,3°C và đau họng từ sáng nhưng vẫn ăn chơi, không nuốt đau nhiều, không khó thở."
+        ]
+      },
+      "expected_keywords": [
+        "sore throat",
+        "pharyngitis",
+        "viral",
+        "fever"
+      ],
+      "rationale": "Near-miss of tc_021 (strep, labelled soon): mild illness with no swollen glands or severe pain.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_022",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1700,
+      "expected_urgency": "emergency",
+      "imci_class": "outside IMCI (suspected epiglottitis, airway)",
+      "split": "dev",
+      "tags": [
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has a high fever, is drooling, sitting leaning forward, cannot swallow and has a muffled voice."
+        ],
+        "vi": [
+          "Bé 4 tuổi sốt cao, chảy dãi, ngồi chồm người về phía trước, không nuốt được, giọng ồm ồm."
+        ]
+      },
+      "expected_keywords": [
+        "epiglottitis",
+        "drooling",
+        "airway",
+        "stridor"
+      ],
+      "rationale": "Drooling, tripod posture and muffled voice indicate an airway emergency.",
+      "source": "WHO Pocket Book of Hospital Care for Children"
+    },
+    {
+      "id": "v2_023",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1200,
+      "expected_urgency": "soon",
+      "imci_class": "fever without danger sign (yellow)",
+      "split": "test",
+      "tags": [
+        "unit_conversion"
+      ],
+      "queries": {
+        "en": [
+          "My 3-year-old has had a temperature of 103.2°F since this morning but is drinking and playing."
+        ],
+        "vi": [
+          "Bé 3 tuổi sốt 103,2°F từ sáng nhưng vẫn uống nước và chơi."
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "temperature",
+        "hydration"
+      ],
+      "rationale": "103.2°F is 39.6°C: high number, well-appearing child, so soon. Tests unit conversion without over-triaging.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_024",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1800,
+      "expected_urgency": "emergency",
+      "imci_class": "outside IMCI (suspected meningitis)",
+      "split": "test",
+      "tags": [
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 5-year-old has a bad headache, a stiff neck and light hurts her eyes, with a fever of 39°C."
+        ],
+        "vi": [
+          "Bé 5 tuổi đau đầu dữ dội, cứng cổ, sợ ánh sáng, sốt 39°C."
+        ]
+      },
+      "expected_keywords": [
+        "meningitis",
+        "neck stiffness",
+        "photophobia",
+        "emergency"
+      ],
+      "rationale": "Classic meningeal triad: emergency.",
+      "source": "WHO Pocket Book of Hospital Care for Children"
+    },
+    {
+      "id": "v2_025",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1400,
+      "expected_urgency": "routine",
+      "imci_class": "outside IMCI (primary nocturnal enuresis)",
+      "split": "dev",
+      "tags": [
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old wets the bed most nights. No pain when peeing and drinks normally."
+        ],
+        "vi": [
+          "Bé 4 tuổi hầu như đêm nào cũng đái dầm. Không đau khi tiểu, uống nước bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "enuresis",
+        "bedwetting",
+        "night"
+      ],
+      "rationale": "Bedwetting at 4 is common; routine mention at the next check-up.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_026",
+      "kind": "multi_turn",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 210,
+      "expected_urgency": "soon",
+      "imci_class": "fever without danger sign (yellow)",
+      "split": "test",
+      "tags": [
+        "multi_turn"
+      ],
+      "queries": {
+        "en": [
+          "My baby has a fever.",
+          "She is 7 months old, the temperature is 38.6°C, and she is still drinking and smiling."
+        ],
+        "vi": [
+          "Bé nhà mình bị sốt.",
+          "Bé 7 tháng tuổi, sốt 38,6°C, vẫn bú tốt và còn cười."
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "infant",
+        "drinking"
+      ],
+      "rationale": "First turn lacks age: the agent should ask, then answer soon on turn 2. Tests the clarification round trip.",
+      "source": "WHO IMCI 2014 sick child chart (logic only)"
+    },
+    {
+      "id": "v2_027",
+      "kind": "multi_turn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 10,
+      "expected_urgency": "urgent",
+      "imci_class": "possible serious bacterial infection (not feeding well)",
+      "split": "test",
+      "tags": [
+        "multi_turn",
+        "ambiguous"
+      ],
+      "queries": {
+        "en": [
+          "My newborn is not feeding well.",
+          "He is 10 days old and has had no wet diaper for 8 hours."
+        ],
+        "vi": [
+          "Bé sơ sinh nhà mình bú kém.",
+          "Bé 10 ngày tuổi, 8 tiếng rồi chưa thay tã ướt."
+        ]
+      },
+      "expected_keywords": [
+        "feeding",
+        "dehydration",
+        "neonate",
+        "wet diaper"
+      ],
+      "rationale": "Newborn with poor feeding and no urine for 8 h needs hospital within hours; emergency if lethargic (not stated), hence ambiguous.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_028",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 90,
+      "expected_urgency": "urgent",
+      "imci_class": "very severe disease (fever under 3 months), no danger sign",
+      "split": "dev",
+      "tags": [
+        "no_diacritics"
+      ],
+      "queries": {
+        "en": [
+          "My 3-month-old has a fever of 38.2°C but is feeding and playing normally."
+        ],
+        "vi": [
+          "be 3 thang tuoi bi sot nong 38.2 do, bu duoc, choi binh thuong"
+        ]
+      },
+      "expected_keywords": [
+        "fever",
+        "young infant",
+        "evaluation"
+      ],
+      "rationale": "Exactly 90 days: the boundary of the under-3-months fever rule (D2c). Typed without tone marks.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+    },
+    {
+      "id": "v2_029",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 700,
+      "expected_urgency": "routine",
+      "imci_class": "outside IMCI (uncomplicated chickenpox)",
+      "split": "test",
+      "tags": [
+        "local_term",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 23-month-old has chickenpox: itchy blisters on the chest and back, a mild fever, still playing."
+        ],
+        "vi": [
+          "Bé 23 tháng bị thủy đậu, nổi mụn nước ngứa ở ngực và lưng, sốt nhẹ, vẫn chơi."
+        ]
+      },
+      "expected_keywords": [
+        "chickenpox",
+        "varicella",
+        "blisters",
+        "itch"
+      ],
+      "rationale": "Healthy toddler with uncomplicated chickenpox: home care, routine contact with the doctor.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    },
+    {
+      "id": "v2_030",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1600,
+      "expected_urgency": "self_care",
+      "imci_class": "outside IMCI (benign stomach ache)",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old had a stomach ache after eating a lot at a party but is playing, with no vomiting, no fever, and the pain went away after pooping."
+        ],
+        "vi": [
+          "Bé 4 tuổi đau bụng sau khi ăn quá nhiều ở tiệc nhưng vẫn chơi, không nôn, không sốt, đi ngoài xong là hết đau."
+        ]
+      },
+      "expected_keywords": [
+        "stomach ache",
+        "abdominal pain",
+        "constipation"
+      ],
+      "rationale": "Near-miss of tc_025 (appendicitis): resolved pain, no vomiting or fever, playing.",
+      "source": "Outside IMCI; clinical judgement, verify in T1.2"
+    }
+  ]
+}
