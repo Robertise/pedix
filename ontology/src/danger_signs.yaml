@@ -172,7 +172,8 @@
   type: DangerSign
   label: {en: stiff neck, vi: cứng cổ}
   observability: guided
-  # Pink "very severe febrile disease". Emergency without a general danger sign is open question Q2.
+  # Not an emergency on its own (torticollis exists). With fever it is the pink "very severe
+  # febrile disease", which decision Q2 raises to emergency: that is a rule in T1.7.
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4", note: very severe febrile disease}
 

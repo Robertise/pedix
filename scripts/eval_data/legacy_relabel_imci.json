@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewed": "2026-12-15 (project owner approved T0.3)",
+  "reviewed": "2026-12-15 (project owner approved T0.3; tc_011 rationale corrected after T1.2 Q1)",
   "note": "Overlay applied by scripts/eval_data/loader.py to vi_paired_cases.json. Changed labels keep the old value in legacy_urgency.",
   "cases": {
     "tc_005": {
@@ -37,8 +37,8 @@
       "add_tags": [
         "ambiguous"
       ],
-      "rationale": "IMCI: chest indrawing is severe pneumonia (pink, no danger sign). Emergency only if distress is severe, which the query does not state.",
-      "source": "WHO IMCI 2014 sick child chart (logic only); verify in T1.2"
+      "rationale": "IMCI 2014: chest indrawing or fast breathing is pneumonia (yellow, no danger sign). Pedix raises yellow pneumonia with chest indrawing to urgent (decision Q1).",
+      "source": "WHO IMCI 2014 sick child chart p.2 (logic only); Pedix decision Q1 (T1.2)"
     },
     "tc_012": {
       "add_tags": [

@@ -185,3 +185,35 @@ def test_rescore_report_writes_file_without_bedrock(tmp_path):
 def test_summarize_old_reports_show_none_for_new_fields():
     s = e2e.summarize([_row()])
     assert s["asked_first_pct"] is None and s["latency_first_reply_p50_s"] is None
+
+
+def test_meter_records_failed_calls(monkeypatch):
+    import sys
+    import types
+
+    class FakeBoto:
+        def invoke_model(self, **kwargs):
+            raise RuntimeError("ThrottlingException: slow down")
+
+    class FakeBedrockClient:
+        def __init__(self):
+            self._client = FakeBoto()
+
+    fake = types.ModuleType("llm.bedrock_client")
+    fake.BedrockClient = FakeBedrockClient
+    monkeypatch.setitem(sys.modules, "llm", types.ModuleType("llm"))
+    monkeypatch.setitem(sys.modules, "llm.bedrock_client", fake)
+
+    meter = e2e.UsageMeter()
+    meter.install()
+    client = FakeBedrockClient()
+    with pytest.raises(RuntimeError):
+        client._client.invoke_model(modelId="haiku", body="{}")
+    calls = meter.take()
+    assert len(calls) == 1 and calls[0]["model"] == "haiku"
+    assert calls[0]["error"].startswith("RuntimeError: ThrottlingException")
+
+
+def test_summarize_counts_call_errors():
+    s = e2e.summarize([_row(llm_call_errors=2), _row()])
+    assert s["llm_call_errors"] == 2

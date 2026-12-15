@@ -167,6 +167,7 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         "latency_p95_s": round(percentile(lat, 95), 2),
         "latency_first_reply_p50_s": round(percentile(lat_first, 50), 2) if lat_first else None,
         "llm_calls_mean": round(statistics.mean(r["llm_calls"] for r in ok), 2) if ok else 0,
+        "llm_call_errors": sum(r.get("llm_call_errors", 0) for r in rows),
         "input_tokens_mean": round(statistics.mean(r["input_tokens"] for r in ok), 1) if ok else 0,
         "output_tokens_mean": round(statistics.mean(r["output_tokens"] for r in ok), 1) if ok else 0,
         "cost_usd_per_case_mean": round(statistics.mean(r["cost_usd"] for r in ok), 5) if ok else 0,
@@ -248,7 +249,18 @@ class UsageMeter:
 
             def wrapped(**kwargs):
                 t0 = time.perf_counter()
-                response = original(**kwargs)
+                try:
+                    response = original(**kwargs)
+                except Exception as exc:
+                    # A failed call is invisible in the answer when the caller fails safe
+                    # (Stage 0 turns it into "emergency"), so record it before re-raising.
+                    meter.calls.append({
+                        "stage": "", "model": kwargs.get("modelId", ""),
+                        "latency_s": round(time.perf_counter() - t0, 3), "max_tokens": None,
+                        "input_tokens": 0, "output_tokens": 0, "stop_reason": None,
+                        "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                    })
+                    raise
                 dt = time.perf_counter() - t0
                 raw = response["body"].read()
                 try:
@@ -326,7 +338,8 @@ async def run_one(agent, case, lang: str, meter: UsageMeter, prices, followup: b
         out["answered"] = False
     out["latency_s"] = round(time.perf_counter() - t0, 2)
     calls = meter.take()
-    out["llm_calls"] = len(calls)
+    out["llm_calls"] = sum(1 for c in calls if not c.get("error"))
+    out["llm_call_errors"] = sum(1 for c in calls if c.get("error"))
     out["input_tokens"] = sum(c["input_tokens"] for c in calls)
     out["output_tokens"] = sum(c["output_tokens"] for c in calls)
     out["cost_usd"] = round(cost_usd(out["input_tokens"], out["output_tokens"], *prices), 6)
