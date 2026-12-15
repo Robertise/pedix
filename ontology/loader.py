@@ -26,7 +26,7 @@ import yaml
 from pydantic import TypeAdapter, ValidationError
 
 from .schema import (SCHEMA_VERSION, URGENCY_VALUES, AgeGroup, Classification, ColorMapping,
-                     Finding, Medication, Record, TriageRule, UrgencyLevel)
+                     Finding, Medication, Record, Threshold, TriageRule, UrgencyLevel)
 
 DEFAULT_SRC_DIR = Path(__file__).resolve().parent / "src"
 META_FILE = "meta.yaml"
@@ -84,6 +84,16 @@ class Ontology:
                 seen.add(cur)
                 stack.extend(getattr(self.records[cur], "subClassOf", []))
         return seen
+
+    def threshold_for(self, finding_id: str, age_days: int) -> Optional[Threshold]:
+        """The Threshold of a measurement Finding that applies at `age_days`, or None.
+
+        The loader guarantees at most one window of a Finding contains any given age.
+        """
+        for t in self.records[finding_id].thresholds:
+            if not t.appliesToAge or any(self.records[a].contains(age_days) for a in t.appliesToAge):
+                return t
+        return None
 
     def urgency_for(self, color: str, general_danger_sign: bool = False) -> UrgencyLevel:
         """The Pedix urgency for an IMCI colour (the reviewed mapping table in core.yaml)."""
@@ -188,6 +198,7 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
                 ref(r, "subClassOf", t, FINDING_TYPES)
             for c in r.supportedBy:
                 ref(r, "supportedBy.source", c.source, ("EvidenceSource",))
+            problems += _check_thresholds(onto, r, origin)
             for t in getattr(r, "emergencyFor", []):
                 ref(r, "emergencyFor", t, ("AgeGroup",))
                 band = onto.records.get(t)
@@ -221,6 +232,32 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
             both = set(r.requiresAll + r.requiresAny) & set(r.excludes)
             if both:
                 problems.append(f"{origin[r.id]}: {r.id}: {sorted(both)} are both required and excluded")
+    return problems
+
+
+def _check_thresholds(onto: Ontology, r: Finding, origin: dict[str, str]) -> list[str]:
+    """Age windows of one Finding's thresholds must be AgeGroups, share one measure and
+    never overlap, so that exactly one cut-off applies to a child of a given age."""
+    problems: list[str] = []
+    where = f"{origin[r.id]}: {r.id}.thresholds"
+    if len({t.measure for t in r.thresholds}) > 1:
+        problems.append(f"{where}: mixes measures {sorted({t.measure for t in r.thresholds})}")
+    windows: list[tuple[int, int, str]] = []
+    for t in r.thresholds:
+        if not t.appliesToAge:
+            windows.append((0, 10 ** 6, "every age"))
+        for a in t.appliesToAge:
+            band = onto.records.get(a)
+            if band is None:
+                problems.append(f"{where}: unknown reference {a}")
+            elif band.type != "AgeGroup":
+                problems.append(f"{where}: {a} is a {band.type}, expected AgeGroup")
+            else:
+                windows.append((band.min_days, band.max_days, a))
+    windows.sort()
+    for (lo1, hi1, a1), (lo2, hi2, a2) in zip(windows, windows[1:]):
+        if lo2 <= hi1:
+            problems.append(f"{where}: age windows {a1} and {a2} overlap")
     return problems
 
 
@@ -258,6 +295,10 @@ def _check_core(onto: Ontology) -> list[str]:
     pedix = sorted(a.pedixGroup for a in onto.by_type("AgeGroup") if a.scheme == "pedix")
     if pedix != sorted(["newborn", "young_infant", "infant", "toddler", "preschool"]):
         problems.append(f"core: Pedix age groups {pedix} incomplete")
+    bands = [a for a in onto.by_type("AgeGroup") if a.scheme == "imci"]
+    for sub in (a for a in onto.by_type("AgeGroup") if a.scheme == "imci_sub"):
+        if not any(b.min_days <= sub.min_days and sub.max_days <= b.max_days for b in bands):
+            problems.append(f"core: {sub.id} ({sub.min_days}-{sub.max_days} days) is not inside one IMCI band")
     combos = {(m.color, m.requiresGeneralDangerSign) for m in onto.by_type("ColorMapping")}
     needed = {("pink", True), ("pink", False), ("yellow", None), ("green", None)}
     if not needed <= combos:

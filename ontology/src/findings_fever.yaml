@@ -1,0 +1,205 @@
+# PedOnto findings, part 1a: fever, measles and dengue warning signs (task T1.5a).
+#
+# Content comes from the reviewed T1.2 table (rows A2, B10-B14, C9-C11) and decisions Q4, Q6.
+# A finding says WHAT a parent or clinician can observe; how urgent it is comes from the
+# triage rules (T1.6 young infant, T1.7 child). Measurement findings carry `thresholds`,
+# one per age window, so the engine can turn "38.2 do" or "thở 54 lần/phút" into
+# present / absent for this child's age.
+#
+# The fever cut-offs themselves sit on PO:fd_fever in danger_signs.yaml (it took over a
+# Stage 0 flag). Words here are synonyms for the matcher (T2.1), which folds diacritics,
+# so "sot" already matches "sốt" and no accent-free copies are listed.
+
+# ------------------------------------------------------------ temperature and fever duration
+
+- id: PO:fd_hypothermia
+  type: Finding
+  label: {en: low body temperature, vi: hạ thân nhiệt}
+  alt:
+    en: [hypothermia, cold to the touch, body feels cold, low temperature]
+    vi: [hạ nhiệt độ, người lạnh, sờ người lạnh, thân nhiệt thấp, nhiệt độ thấp]
+  definition:
+    en: Temperature below 35.5 C in an infant under 2 months. A sign of serious infection at that age.
+    vi: Nhiệt độ dưới 35,5°C ở trẻ dưới 2 tháng. Ở tuổi này đó là dấu hiệu nhiễm khuẩn nặng.
+  # "cold" alone is NOT a synonym: "has a cold" means a runny nose.
+  observability: guided
+  thresholds:
+    - {measure: temperature, unit: C, lt: 35.5, appliesToAge: [PO:band_young_infant]}
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: "less than 35.5 C = possible serious bacterial infection"}
+
+- id: PO:fd_fever_over_2_days
+  type: Finding
+  subClassOf: [PO:fd_fever]
+  label: {en: fever for more than 2 days, vi: sốt hơn 2 ngày}
+  alt:
+    en: [fever for several days, fever for days]
+    vi: [sốt mấy ngày liền, sốt nhiều ngày]
+  definition:
+    en: Fever that has lasted more than 2 days. In a dengue area (Vietnam) this starts the dengue review.
+    vi: Sốt kéo dài hơn 2 ngày. Ở vùng có sốt xuất huyết (Việt Nam) phải nghĩ tới sốt xuất huyết.
+  # Day counts ("sốt 3 ngày") are read by the matcher and compared with the threshold;
+  # only wording without a number is listed as a synonym.
+  observability: reported
+  thresholds:
+    - {measure: fever_duration, unit: day, gt: 2}
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: suspect dengue when fever lasts more than 2 days in a dengue area}
+
+- id: PO:fd_fever_over_7_days
+  type: Finding
+  subClassOf: [PO:fd_fever_over_2_days]
+  label: {en: fever every day for more than 7 days, vi: sốt hằng ngày hơn 7 ngày}
+  alt:
+    en: [fever for over a week, fever for more than a week]
+    vi: [sốt hơn một tuần, sốt kéo dài hơn một tuần]
+  observability: reported
+  thresholds:
+    - {measure: fever_duration, unit: day, gt: 7}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: fever present every day for more than 7 days needs referral for assessment}
+
+# ------------------------------------------------------------ measles (IMCI fever box)
+# IMCI: measles now or within the last 3 months = a generalized rash plus one of cough,
+# runny nose or red eyes (PO:fd_cough and PO:fd_runny_nose are in findings_respiratory.yaml).
+# The combination is a rule (T1.7); these are the pieces.
+
+- id: PO:fd_measles
+  type: Finding
+  label: {en: measles (now or in the last 3 months), vi: sởi (đang mắc hoặc trong 3 tháng qua)}
+  alt:
+    en: [measles, rubeola]
+    vi: [bệnh sởi, bị sởi, lên sởi]
+  definition:
+    en: The parent reports a typical measles illness, or a rash all over with cough, runny nose or red eyes.
+    vi: Phụ huynh kể trẻ bị sởi, hoặc ban toàn thân kèm ho, sổ mũi hay đỏ mắt.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: measles now or within the last 3 months}
+    - {source: PO:src_who_pocket_book_2013, page: s6.4, note: "fever, generalized maculopapular rash and one of cough, runny nose, red eyes"}
+
+- id: PO:fd_generalized_rash
+  type: Finding
+  label: {en: rash all over the body, vi: phát ban toàn thân}
+  alt:
+    en: [rash all over, red rash all over, rash all over the body, rash everywhere]
+    vi: [nổi ban toàn thân, ban đỏ khắp người, nổi ban khắp người, phát ban khắp người]
+  definition:
+    en: A red rash spread over the body that fades when pressed. A rash that does NOT fade under a glass is the danger sign PO:ds_non_blanching_rash.
+    vi: Ban đỏ lan khắp người và mờ đi khi ấn. Ban KHÔNG mờ khi ấn ly thủy tinh là dấu hiệu nguy hiểm PO:ds_non_blanching_rash.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+    - {source: PO:src_who_pocket_book_2013, page: s6.4}
+
+- id: PO:fd_red_eyes
+  type: Finding
+  label: {en: red eyes, vi: đỏ mắt}
+  alt:
+    en: [bloodshot eyes, red eye]
+    vi: [mắt đỏ, mắt đỏ ngầu, đỏ hai mắt]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+    - {source: PO:src_who_pocket_book_2013, page: s6.4}
+
+- id: PO:fd_pus_from_eye
+  type: Finding
+  label: {en: pus draining from the eye, vi: mắt chảy mủ}
+  alt:
+    en: [pus from the eyes, eye discharge, sticky eyes, crusty eyes]
+    vi: [mắt có mủ, ghèn mủ, ghèn mắt, dử mắt, mắt nhiều ghèn]
+  # "ghèn" (southern) and "dử" (northern) both mean eye discharge.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: measles with eye complication (yellow)}
+
+- id: PO:fd_mouth_ulcers
+  type: Finding
+  label: {en: mouth ulcers, vi: loét miệng}
+  alt:
+    en: [mouth sores, sores in the mouth, ulcers in the mouth]
+    vi: [lở miệng, lở loét miệng, nhiệt miệng, vết loét trong miệng]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: measles with mouth complication (yellow)}
+
+- id: PO:fd_deep_mouth_ulcers
+  type: Finding
+  subClassOf: [PO:fd_mouth_ulcers]
+  label: {en: deep or extensive mouth ulcers, vi: loét miệng sâu hoặc rộng}
+  observability: clinician
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: severe complicated measles (pink)}
+
+- id: PO:fd_clouding_cornea
+  type: Finding
+  label: {en: clouding of the cornea, vi: giác mạc mờ đục}
+  observability: clinician
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: severe complicated measles (pink)}
+
+# ------------------------------------------------------------ dengue warning signs (Pocket Book s6.10)
+# Pocket Book: return immediately with severe abdominal pain, persistent vomiting, cold
+# clammy extremities, lethargy or restlessness, or bleeding (black stools, coffee-ground
+# vomit). Abdominal pain, vomiting and restlessness live in findings_gi.yaml; lethargy is
+# PO:ds_lethargic. Bleeding signs share one parent so a rule can ask for "any bleeding".
+
+- id: PO:fd_cold_clammy_extremities
+  type: Finding
+  label: {en: "cold, clammy hands and feet", vi: tay chân lạnh và ẩm}
+  alt:
+    en: [cold hands and feet, cold clammy skin, mottled skin, blotchy purple skin]
+    vi: [tay chân lạnh, chân tay lạnh, da lạnh ẩm, da nổi vân tím, da tái vân tím]
+  definition:
+    en: What a parent can see of poor circulation. Measured shock (capillary refill over 3 s, weak fast pulse) is PO:ds_shock_signs.
+    vi: Dấu hiệu tuần hoàn kém mà phụ huynh thấy được. Sốc đo được (làm đầy mao mạch trên 3 giây, mạch nhanh yếu) là PO:ds_shock_signs.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
+
+- id: PO:fd_bleeding
+  type: Finding
+  label: {en: bleeding, vi: chảy máu}
+  alt:
+    en: [bleeding]
+    vi: [xuất huyết]
+  definition:
+    en: Any visible bleeding. Use the narrower findings below when the parent says where.
+    vi: Chảy máu thấy được. Dùng các dấu hiệu cụ thể bên dưới khi phụ huynh nói rõ chỗ chảy.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
+
+- id: PO:fd_mucosal_bleeding
+  type: Finding
+  subClassOf: [PO:fd_bleeding]
+  label: {en: bleeding from the gums or nose, vi: chảy máu chân răng hoặc chảy máu mũi}
+  alt:
+    en: [nosebleed, nose bleed, bleeding gums, gums bleed, gum bleeding]
+    vi: [chảy máu cam, chảy máu mũi, chảy máu chân răng, chảy máu lợi, chảy máu nướu]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: bleeding in suspected dengue}
+
+- id: PO:fd_black_stool
+  type: Finding
+  subClassOf: [PO:fd_bleeding]
+  label: {en: black tarry stool, vi: đi ngoài phân đen}
+  alt:
+    en: [black stool, black poop, tarry stool, melena, melaena]
+    vi: [phân đen, đi cầu phân đen, đi phân đen, phân đen như hắc ín]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: "bleeding: black stools"}
+
+- id: PO:fd_vomiting_blood
+  type: Finding
+  subClassOf: [PO:fd_bleeding]
+  label: {en: vomiting blood or coffee-ground material, vi: nôn ra máu hoặc chất như bã cà phê}
+  alt:
+    en: [vomiting blood, blood in vomit, coffee ground vomit, vomit looks like coffee grounds]
+    vi: [nôn ra máu, ói ra máu, nôn ra chất đen, nôn như bã cà phê, nôn ra bã cà phê]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: "bleeding: coffee-ground vomit"}

@@ -74,6 +74,23 @@
     en: WHO IMCI chart for children from 2 months up to 5 years of age.
     vi: Biểu đồ IMCI của WHO cho trẻ từ 2 tháng đến 5 tuổi.
 
+# Sub-bands of the IMCI sick child for cut-offs that change with age (fast breathing).
+# Months are counted as 30 days, exactly as common/age_utils.py converts "12 months",
+# so a child the parent calls "12 months old" (day 360) gets the 12-59 month cut-off.
+- id: PO:band_child_2_11m
+  type: AgeGroup
+  scheme: imci_sub
+  min_days: 60
+  max_days: 359
+  label: {en: IMCI child 2 up to 12 months, vi: IMCI trẻ từ 2 đến dưới 12 tháng}
+
+- id: PO:band_child_12_59m
+  type: AgeGroup
+  scheme: imci_sub
+  min_days: 360
+  max_days: 1825
+  label: {en: IMCI child 12 months up to 5 years, vi: IMCI trẻ từ 12 tháng đến 5 tuổi}
+
 # ---------------------------------------------------------------- urgency levels
 # `value` is exactly the string the backend uses (agent/models.py UrgencyLevel).
 # rank 0 is the most urgent: the engine compares ranks, never strings.

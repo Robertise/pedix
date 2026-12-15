@@ -44,6 +44,13 @@ def test_imci_bands_partition_birth_to_five_years(onto):
     assert onto.age_groups_for(60, "imci")[0].id == "PO:band_child"
 
 
+def test_imci_sub_bands_partition_the_child_band(onto):
+    # fast-breathing cut-offs (T1.5a) need 2-11 and 12-59 months; together they cover the band
+    child = onto.get("PO:band_child")
+    for day in range(child.min_days, child.max_days + 1):
+        assert len(onto.age_groups_for(day, scheme="imci_sub")) == 1, f"day {day}"
+
+
 @pytest.mark.parametrize("color,gds,expected", [
     ("pink", True, "emergency"),
     ("pink", False, "urgent"),

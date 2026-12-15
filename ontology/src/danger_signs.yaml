@@ -139,7 +139,8 @@
     en: "signs of shock: cold hands, slow capillary refill, weak fast pulse"
     vi: "dấu hiệu sốc: tay lạnh, làm đầy mao mạch chậm, mạch nhanh yếu"
   observability: clinician
-  threshold: {measure: capillary_refill_time, unit: s, gt: 3}
+  thresholds:
+    - {measure: capillary_refill_time, unit: s, gt: 3}
   emergencyFor: [PO:band_young_infant, PO:band_child]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s1.2, note: "ETAT: cold hands + capillary refill > 3 s + weak fast pulse"}
@@ -296,16 +297,20 @@
     en: [temperature, febrile]
     vi: [phát sốt, nóng người, người nóng, nóng ran, nhiệt độ, thân nhiệt]
   definition:
-    en: Fever by history, feels hot, or a measured temperature at or above the threshold of the rule that uses it.
-    vi: Sốt theo lời kể, sờ thấy nóng, hoặc nhiệt độ đo được từ ngưỡng của luật dùng nó trở lên.
-  # Thresholds live in the rules (open question Q4: 38.0 C up to 90 days, 37.5 C after).
-  # "temperature" / "nhiệt độ" are kept only because Stage 0 matched them; the matcher
-  # (T2.1) reads the number next to them instead of treating the word as fever.
+    en: Fever by history, feels hot, or a measured temperature at or above the cut-off for the child's age.
+    vi: Sốt theo lời kể, sờ thấy nóng, hoặc nhiệt độ đo được từ ngưỡng theo tuổi của trẻ trở lên.
+  # Cut-offs by age, decision Q4. "temperature" / "nhiệt độ" are kept only because Stage 0
+  # matched them; the matcher (T2.1) reads the number next to them instead of treating the
+  # word as fever (tc_010: 37.8 C at 2 months is not a fever).
   observability: reported
+  thresholds:
+    - {measure: temperature, unit: C, gte: 38.0, appliesToAge: [PO:age_newborn, PO:age_young_infant], note: "WHO 2019 young infant chart; Pedix keeps it up to 90 days (Q4, D2c)"}
+    - {measure: temperature, unit: C, gte: 37.5, appliesToAge: [PO:age_infant, PO:age_toddler, PO:age_preschool], note: "IMCI 2014 sick child (Q4)"}
   legacyFlags: [fever_young_infant]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: 38.0 C or more (axillary)}
-    - {source: PO:src_who_imci_2014, page: "4", note: fever by history or feels hot}
+    - {source: PO:src_who_imci_2014, page: "4", note: "fever by history, feels hot, or 37.5 C or more"}
+    - {source: PO:src_pedix_decisions, page: Q4}
 
 # ------------------------------------------------------------ feeding findings (young infant)
 

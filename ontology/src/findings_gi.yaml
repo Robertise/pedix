@@ -1,0 +1,153 @@
+# PedOnto findings, part 1c: diarrhoea, vomiting, abdominal pain and dehydration (task T1.5a).
+#
+# Content comes from the reviewed T1.2 table (rows A9-A11, B4-B9, C6, C10) and decision Q1.
+# IMCI grades dehydration by COUNTING signs (two or more of a list), so each sign is its own
+# finding; the counting is a rule (T1.6, T1.7). Signs already in danger_signs.yaml:
+# PO:ds_lethargic, PO:ds_unconscious, PO:ds_unable_to_feed, PO:ds_vomits_everything,
+# PO:fd_sunken_eyes, PO:fd_skin_pinch_slow, plus supporting signs Stage 0 used
+# (little urine, dry mouth, no tears, sunken fontanelle) that IMCI does not count.
+
+# ------------------------------------------------------------ diarrhoea
+
+- id: PO:fd_diarrhoea
+  type: Finding
+  label: {en: diarrhoea, vi: tiêu chảy}
+  alt:
+    en: [diarrhea, watery stools, loose stools, runny poo, runny stools]
+    vi: [đi ngoài phân lỏng, đi ngoài phân nước, đi cầu phân lỏng, đi phân lỏng, phân toàn nước, ỉa chảy, đi tả]
+  definition:
+    en: Loose or watery stools, more often than usual for the child. Frequent soft stools of a breastfed baby are normal.
+    vi: Phân lỏng hoặc toàn nước, đi nhiều lần hơn bình thường. Trẻ bú mẹ đi phân mềm nhiều lần là bình thường.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+    - {source: PO:src_who_young_infant_2019, page: "3"}
+    - {source: PO:src_who_pocket_book_2013, page: s5.1}
+
+- id: PO:fd_diarrhoea_14_days
+  type: Finding
+  subClassOf: [PO:fd_diarrhoea]
+  label: {en: diarrhoea for 14 days or more, vi: tiêu chảy từ 14 ngày trở lên}
+  alt:
+    en: [persistent diarrhea, persistent diarrhoea, diarrhea for weeks, diarrhoea for weeks]
+    vi: [tiêu chảy kéo dài, tiêu chảy mấy tuần, tiêu chảy dai dẳng]
+  observability: reported
+  thresholds:
+    - {measure: diarrhoea_duration, unit: day, gte: 14}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "persistent diarrhoea; severe if there is also dehydration"}
+    - {source: PO:src_who_pocket_book_2013, page: s5.3, note: lasts 14 days or longer}
+
+- id: PO:fd_blood_in_stool
+  type: Finding
+  label: {en: blood in the stool, vi: phân có máu}
+  alt:
+    en: [bloody stool, bloody diarrhea, bloody diarrhoea, blood in poo, blood in the poop]
+    vi: [đi ngoài ra máu, phân lẫn máu, đi cầu ra máu, đi ngoài phân có máu, kiết lỵ]
+  definition:
+    en: Visible red blood in the stool (dysentery). Black, tarry stool is a different sign, PO:fd_black_stool.
+    vi: Phân có máu đỏ nhìn thấy được (lỵ). Phân đen như hắc ín là dấu hiệu khác, PO:fd_black_stool.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: dysentery (yellow)}
+    - {source: PO:src_who_pocket_book_2013, page: s5.4, note: frequent loose stools with visible red blood}
+
+# ------------------------------------------------------------ vomiting and abdominal pain
+
+- id: PO:fd_vomiting
+  type: Finding
+  label: {en: vomiting, vi: nôn}
+  alt:
+    en: [throwing up, being sick, vomited, threw up]
+    vi: [ói, mửa, nôn ói, bị nôn]
+  # Effortless spit-up after feeds ("trớ") is NOT listed: it is normal in babies (v2_006).
+  # Vomiting EVERYTHING is the general danger sign PO:ds_vomits_everything.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: vomiting in suspected dengue}
+
+- id: PO:fd_persistent_vomiting
+  type: Finding
+  subClassOf: [PO:fd_vomiting]
+  label: {en: vomiting again and again, vi: nôn liên tục}
+  alt:
+    en: [persistent vomiting, keeps vomiting, vomiting over and over, repeated vomiting]
+    vi: [nôn nhiều lần, nôn liên tiếp, ói liên tục, nôn hoài]
+  definition:
+    en: Vomiting many times, though some fluid stays down. If nothing at all stays down, it is PO:ds_vomits_everything.
+    vi: Nôn nhiều lần nhưng vẫn giữ được một ít nước. Nếu không giữ được gì thì là PO:ds_vomits_everything.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
+
+- id: PO:fd_abdominal_pain
+  type: Finding
+  label: {en: abdominal pain, vi: đau bụng}
+  alt:
+    en: [stomach ache, tummy ache, belly pain, stomach pain, tummy pain]
+    vi: [kêu đau bụng, đau quanh rốn]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: may occur in dengue}
+
+- id: PO:fd_severe_abdominal_pain
+  type: Finding
+  subClassOf: [PO:fd_abdominal_pain]
+  label: {en: severe abdominal pain, vi: đau bụng dữ dội}
+  alt:
+    en: [severe stomach pain, bad belly pain, terrible tummy pain, doubled over in pain]
+    vi: [đau bụng nhiều, đau bụng quằn quại, đau bụng gập người, đau bụng không chịu nổi]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: severe pain"}
+
+# ------------------------------------------------------------ dehydration signs (IMCI counts them)
+
+- id: PO:fd_skin_pinch_very_slow
+  type: Finding
+  subClassOf: [PO:fd_skin_pinch_slow]
+  label: {en: skin pinch goes back very slowly, vi: nếp véo da mất rất chậm}
+  observability: clinician
+  thresholds:
+    - {measure: skin_pinch_time, unit: s, gt: 2}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "very slowly = longer than 2 seconds (severe dehydration sign)"}
+    - {source: PO:src_who_young_infant_2019, page: "3"}
+
+- id: PO:fd_restless_irritable
+  type: Finding
+  label: {en: restless or irritable, vi: vật vã hoặc kích thích}
+  alt:
+    en: [restless, irritable, agitated, very irritable]
+    vi: [vật vã, bứt rứt, quấy khóc liên tục, kích thích quấy khóc]
+  # Plain "fussy" / "quấy" is NOT a synonym: most sick babies are fussy (vx_05).
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: some dehydration sign}
+    - {source: PO:src_who_young_infant_2019, page: "3", note: some dehydration sign}
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: "dengue warning sign: lethargy or restlessness"}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: restless, continuously irritable"}
+
+- id: PO:fd_drinks_eagerly
+  type: Finding
+  label: {en: "drinks eagerly, thirsty", vi: uống háo hức và khát nước}
+  alt:
+    en: [very thirsty, drinking eagerly, gulping water, grabs the cup]
+    vi: [khát nước, uống háo hức, uống ừng ực, đòi uống liên tục, vồ lấy cốc]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: some dehydration sign}
+
+- id: PO:fd_drinks_poorly
+  type: Finding
+  label: {en: drinking poorly, vi: uống kém}
+  alt:
+    en: [drinking very little, not drinking much, barely drinking]
+    vi: [uống ít, uống rất ít, uống được rất ít]
+  definition:
+    en: Drinks only small amounts. Not able to drink at all is the general danger sign PO:ds_unable_to_feed.
+    vi: Chỉ uống được rất ít. Hoàn toàn không uống được là dấu hiệu nguy hiểm PO:ds_unable_to_feed.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: severe dehydration sign (not able to drink or drinking poorly)}

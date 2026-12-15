@@ -20,7 +20,7 @@ MINI = textwrap.dedent("""\
       label: {en: fever, vi: sốt}
       alt: {en: [high temperature], vi: [sot, nóng]}
       observability: reported
-      threshold: {measure: temperature, unit: C, gte: 37.5}
+      thresholds: [{measure: temperature, unit: C, gte: 37.5}]
       exactMatch: [HP:0001945]
 
     - id: PO:high_fever
@@ -120,7 +120,7 @@ def test_missing_vi_label(tmp_path):
 
 
 def test_unknown_key_rejected(tmp_path):
-    text = MINI.replace("observability: reported\n  threshold", "observability: reported\n  colour: red\n  threshold")
+    text = MINI.replace("observability: reported\n  thresholds", "observability: reported\n  colour: red\n  thresholds")
     assert "colour" in problems(tmp_path, text)
 
 
@@ -160,7 +160,7 @@ def test_required_and_excluded_conflict(tmp_path):
 
 
 def test_subclass_cycle(tmp_path):
-    text = MINI.replace("observability: reported\n  threshold", "observability: reported\n  subClassOf: [PO:high_fever]\n  threshold")
+    text = MINI.replace("observability: reported\n  thresholds", "observability: reported\n  subClassOf: [PO:high_fever]\n  thresholds")
     assert "subClassOf cycle" in problems(tmp_path, text)
 
 
@@ -194,3 +194,22 @@ def test_check_core_requires_core_vocabulary(tmp_path):
     write(tmp_path, MINI)
     with pytest.raises(OntologyError, match="core:"):
         load_ontology(tmp_path)   # check_core defaults to True
+
+
+def test_threshold_unit_must_match_measure(tmp_path):
+    assert "stored in 'C'" in problems(tmp_path, MINI.replace("unit: C, gte: 37.5", "unit: F, gte: 99.5"))
+    assert "unknown measure" in problems(tmp_path, MINI.replace("measure: temperature", "measure: temp"))
+
+
+def test_threshold_age_windows_must_not_overlap(tmp_path):
+    two = ("thresholds: [{measure: temperature, unit: C, gte: 38.0, appliesToAge: [PO:age_0_2m]}, "
+           "{measure: temperature, unit: C, gte: 37.5}]")
+    text = MINI.replace("thresholds: [{measure: temperature, unit: C, gte: 37.5}]", two)
+    assert "overlap" in problems(tmp_path, text)
+
+
+def test_threshold_age_must_be_an_age_group(tmp_path):
+    text = MINI.replace("gte: 37.5}]", "gte: 37.5, appliesToAge: [PO:fever]}]")
+    assert "expected AgeGroup" in problems(tmp_path, text)
+    text = MINI.replace("gte: 37.5}]", "gte: 37.5, appliesToAge: [PO:nowhere]}]")
+    assert "unknown reference PO:nowhere" in problems(tmp_path, text)

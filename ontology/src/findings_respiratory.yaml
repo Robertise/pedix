@@ -1,0 +1,128 @@
+# PedOnto findings, part 1b: cough and breathing (task T1.5a).
+#
+# Content comes from the reviewed T1.2 table (rows A2, A3, B1-B3) and decision Q1.
+# Emergency breathing signs (not breathing, severe distress, stridor, central cyanosis)
+# and chest indrawing are already in danger_signs.yaml; this file adds what the IMCI
+# cough box needs to tell pneumonia from a cold.
+
+- id: PO:fd_cough
+  type: Finding
+  label: {en: cough, vi: ho}
+  alt:
+    en: [coughing]
+    vi: [ho khan, ho có đờm, ho nhiều, ho sù sụ, bị ho]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "main symptom: cough or difficult breathing"}
+
+- id: PO:fd_cough_over_14_days
+  type: Finding
+  subClassOf: [PO:fd_cough]
+  label: {en: cough for more than 14 days, vi: ho hơn 14 ngày}
+  alt:
+    en: [cough for weeks, chronic cough, cough that won't go away]
+    vi: [ho kéo dài, ho dai dẳng, ho mãi không khỏi, ho mấy tuần]
+  definition:
+    en: A cough lasting more than 14 days needs a planned visit to look for asthma or tuberculosis.
+    vi: Ho kéo dài hơn 14 ngày cần đi khám có hẹn để tìm hen hoặc lao.
+  # IMCI 2014 refers at 14 days; the Pocket Book calls a cough chronic (tuberculosis
+  # work-up) at 30 days. Pedix follows IMCI (T1.2 row B3).
+  observability: reported
+  thresholds:
+    - {measure: cough_duration, unit: day, gt: 14}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: cough for more than 14 days or recurrent wheeze -> assess for TB or asthma}
+    - {source: PO:src_who_pocket_book_2013, page: "s4.2, s4.8", note: "chronic cough = more than 30 days (TB work-up)"}
+
+- id: PO:fd_barking_cough
+  type: Finding
+  subClassOf: [PO:fd_cough]
+  label: {en: barking cough, vi: ho ông ổng}
+  alt:
+    en: [seal-like cough, croupy cough, croup]
+    vi: [ho như chó sủa, ho khàn ông ổng]
+  definition:
+    en: A harsh barking cough, typical of croup. Not urgent by itself; stridor while calm is the danger sign PO:ds_stridor.
+    vi: Ho khàn như tiếng chó sủa, hay gặp trong viêm thanh quản (croup). Tự nó không gấp; thở rít khi nằm yên mới là dấu hiệu nguy hiểm PO:ds_stridor.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s4.5, note: "viral croup: barking cough, hoarse voice"}
+
+- id: PO:fd_fast_breathing
+  type: Finding
+  label: {en: fast breathing, vi: thở nhanh}
+  alt:
+    en: [rapid breathing, breathing fast, breathing quickly]
+    vi: [thở gấp, thở dồn dập]
+  definition:
+    en: Breaths counted over one full minute at or above the cut-off for the age. The words alone are not enough; the agent asks the parent to count.
+    vi: Số nhịp thở đếm đủ một phút, từ ngưỡng theo tuổi trở lên. Chỉ nói "thở nhanh" thì chưa đủ; agent hướng dẫn phụ huynh đếm.
+  # Earlier decision (EN+VI work): "thở nhanh/gấp" is NOT a Stage 0 emergency flag. Here it is
+  # a finding whose weight comes from the count and the rules, never from the word.
+  observability: guided
+  thresholds:
+    - {measure: respiratory_rate, unit: /min, gte: 60, appliesToAge: [PO:band_young_infant], note: "WHO 2019: 0-6 days = serious infection (A2), 7-59 days = pneumonia (A3)"}
+    - {measure: respiratory_rate, unit: /min, gte: 50, appliesToAge: [PO:band_child_2_11m]}
+    - {measure: respiratory_rate, unit: /min, gte: 40, appliesToAge: [PO:band_child_12_59m]}
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: 60 breaths per minute or more}
+    - {source: PO:src_who_imci_2014, page: "2", note: "50 or more at 2-11 months, 40 or more at 12 months-5 years"}
+
+- id: PO:fd_severe_chest_indrawing
+  type: Finding
+  subClassOf: [PO:fd_chest_indrawing]
+  label: {en: severe chest indrawing, vi: rút lõm lồng ngực nặng}
+  alt:
+    en: [deep chest indrawing]
+    vi: [rút lõm ngực nặng, lõm ngực sâu]
+  definition:
+    en: Deep and easily seen indrawing in a young infant. Mild indrawing is normal under 2 months.
+    vi: Rút lõm sâu, thấy rõ ở trẻ dưới 2 tháng. Rút lõm nhẹ là bình thường ở tuổi này.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: possible serious bacterial infection}
+
+- id: PO:fd_wheeze
+  type: Finding
+  label: {en: wheezing, vi: thở khò khè}
+  alt:
+    en: [wheeze, whistling when breathing out, whistling chest]
+    vi: [khò khè, ngực kêu cò cử, thở cò cử]
+  # Wheeze is a sound on breathing OUT. A harsh sound on breathing IN is stridor ("thở rít").
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "with wheeze, give a bronchodilator and count again; recurrent wheeze -> assess for asthma"}
+
+- id: PO:fd_runny_nose
+  type: Finding
+  label: {en: runny nose, vi: sổ mũi}
+  alt:
+    en: [snotty nose, nasal discharge, runny nose and sneezing]
+    vi: [chảy nước mũi, chảy mũi, nước mũi chảy]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: one of the measles criteria}
+    - {source: PO:src_who_pocket_book_2013, page: s6.4}
+
+- id: PO:fd_blocked_nose
+  type: Finding
+  label: {en: blocked nose, vi: nghẹt mũi}
+  alt:
+    en: [stuffy nose, nasal congestion, stuffed up nose]
+    vi: [ngạt mũi, tắc mũi, mũi bị nghẹt]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, note: descriptive finding of a cold; no IMCI rule (green cough or cold)}
+
+- id: PO:fd_low_oxygen_saturation
+  type: Finding
+  label: {en: low oxygen saturation, vi: SpO2 thấp}
+  alt:
+    en: [low oxygen, low SpO2, low oxygen level]
+    vi: [oxy máu thấp, chỉ số oxy thấp, độ bão hòa oxy thấp]
+  # A parent who owns a pulse oximeter may report a number; the agent never asks for one.
+  observability: clinician
+  thresholds:
+    - {measure: oxygen_saturation, unit: "%", lt: 90}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "oxygen saturation < 90% = severe pneumonia, if a pulse oximeter is available"}

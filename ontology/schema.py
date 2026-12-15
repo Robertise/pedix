@@ -51,15 +51,34 @@ class LocalizedText(_Strict):
 
 
 class LocalizedAlts(_Strict):
-    """Synonyms per language. Vietnamese entries should include no-diacritics variants
-    ("sot" for "sốt"), because parents often type without tone marks."""
+    """Synonyms per language. Accent-free spellings ("sot" for "sốt") are not listed: the
+    matcher folds tone marks itself (see ontology/README.md, "Synonyms and the matcher")."""
 
     en: list[str] = Field(default_factory=list)
     vi: list[str] = Field(default_factory=list)
 
 
+# Measures a Threshold may test, with the one unit each is stored in. The matcher (T2.1)
+# converts what a parent types (Fahrenheit, "3 weeks") into these units before comparing.
+MEASURES = {
+    "temperature": "C",                # axillary or unspecified, degrees Celsius
+    "respiratory_rate": "/min",        # breaths counted over a full minute
+    "capillary_refill_time": "s",
+    "skin_pinch_time": "s",            # time for a skin pinch to go back
+    "oxygen_saturation": "%",          # SpO2 from a pulse oximeter
+    "fever_duration": "day",
+    "cough_duration": "day",
+    "diarrhoea_duration": "day",
+}
+
+
 class Threshold(_Strict):
-    """A numeric criterion for a measurement Finding, e.g. fever = temperature >= 37.5 C."""
+    """A numeric criterion for a measurement Finding, e.g. fast breathing = rate >= 50/min.
+
+    `appliesToAge` lists AgeGroup ids; empty means every age. A Finding whose cut-off
+    depends on age (fever, fast breathing) carries one Threshold per age window, and the
+    loader checks that the windows of one Finding never overlap.
+    """
 
     measure: str
     unit: str
@@ -67,12 +86,23 @@ class Threshold(_Strict):
     gt: Optional[float] = None
     lte: Optional[float] = None
     lt: Optional[float] = None
+    appliesToAge: list[str] = Field(default_factory=list)
+    note: Optional[str] = None
 
     @model_validator(mode="after")
     def _one_bound(self) -> "Threshold":
         if all(v is None for v in (self.gte, self.gt, self.lte, self.lt)):
             raise ValueError("threshold needs at least one of gte/gt/lte/lt")
+        if self.measure not in MEASURES:
+            raise ValueError(f"unknown measure {self.measure!r}; known: {sorted(MEASURES)}")
+        if self.unit != MEASURES[self.measure]:
+            raise ValueError(f"{self.measure} is stored in {MEASURES[self.measure]!r}, not {self.unit!r}")
         return self
+
+    def met(self, value: float) -> bool:
+        """True when `value` (already in `unit`) satisfies every bound."""
+        return ((self.gte is None or value >= self.gte) and (self.gt is None or value > self.gt)
+                and (self.lte is None or value <= self.lte) and (self.lt is None or value < self.lt))
 
 
 class Citation(_Strict):
@@ -101,7 +131,10 @@ class Concept(_Strict):
 
 class AgeGroup(Concept):
     type: Literal["AgeGroup"] = "AgeGroup"
-    scheme: Literal["pedix", "imci"]
+    # pedix     = the five Pedix groups (common/age_utils.py)
+    # imci      = the two WHO chart bands, which partition birth to 5 years
+    # imci_sub  = a window inside one IMCI band, used only for age-dependent cut-offs
+    scheme: Literal["pedix", "imci", "imci_sub"]
     min_days: int = Field(ge=0)
     max_days: int = Field(ge=0)            # inclusive
     pedixGroup: Optional[str] = None        # only for scheme == "pedix"
@@ -180,7 +213,7 @@ class Finding(Concept):
     type: Literal["Finding"] = "Finding"
     subClassOf: list[str] = Field(default_factory=list)
     observability: Literal["reported", "guided", "clinician"]
-    threshold: Optional[Threshold] = None
+    thresholds: list[Threshold] = Field(default_factory=list)
     exactMatch: list[str] = Field(default_factory=list)   # HPO ids (HP:0001945)
     closeMatch: list[str] = Field(default_factory=list)
     supportedBy: list[Citation] = Field(default_factory=list)
