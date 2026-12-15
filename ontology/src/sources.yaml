@@ -1,0 +1,39 @@
+# Evidence sources cited by PedOnto records (task T1.4; table in the T1.2 review doc).
+# usage: logic_only = we encode the clinical logic and cite pages, never copy text;
+#        reference  = open licence, paraphrased with attribution;
+#        ingested   = also chunked into the retrieval knowledge base.
+
+- id: PO:src_who_young_infant_2019
+  type: EvidenceSource
+  title: "Integrated Management of Childhood Illness: management of the sick young infant aged up to 2 months. IMCI chart booklet"
+  publisher: World Health Organization
+  year: 2019
+  url: https://www.who.int/publications/i/item/9789241516365
+  license: CC BY-NC-SA 3.0 IGO
+  usage: reference
+
+- id: PO:src_who_imci_2014
+  type: EvidenceSource
+  title: "Integrated Management of Childhood Illness: chart booklet (March 2014)"
+  publisher: World Health Organization
+  year: 2014
+  url: "https://www.who.int/publications/m/item/integrated-management-of-childhood-illness---chart-booklet-(march-2014)"
+  license: All rights reserved
+  usage: logic_only
+
+- id: PO:src_who_pocket_book_2013
+  type: EvidenceSource
+  title: "Pocket Book of Hospital Care for Children: guidelines for the management of common childhood illnesses, 2nd edition"
+  publisher: World Health Organization
+  year: 2013
+  url: https://www.who.int/publications/i/item/978-92-4-154837-3
+  license: CC BY-NC-SA 3.0 IGO
+  usage: ingested
+
+- id: PO:src_pedix_decisions
+  type: EvidenceSource
+  title: "Pedix clinical design decisions D1-D3 (T0.3) and Q1-Q5 (T1.2), approved by the project owner"
+  publisher: Pedix project
+  year: 2026
+  license: Project document
+  usage: reference

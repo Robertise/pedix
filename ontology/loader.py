@@ -186,6 +186,13 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
         if isinstance(r, Finding):                       # also DangerSign
             for t in r.subClassOf:
                 ref(r, "subClassOf", t, FINDING_TYPES)
+            for c in r.supportedBy:
+                ref(r, "supportedBy.source", c.source, ("EvidenceSource",))
+            for t in getattr(r, "emergencyFor", []):
+                ref(r, "emergencyFor", t, ("AgeGroup",))
+                band = onto.records.get(t)
+                if band is not None and getattr(band, "scheme", None) == "pedix":
+                    problems.append(f"{origin[r.id]}: {r.id}.emergencyFor: {t} is a Pedix group; use an IMCI band")
         elif isinstance(r, Classification):
             for t in r.appliesToAge:
                 ref(r, "appliesToAge", t, ("AgeGroup",))

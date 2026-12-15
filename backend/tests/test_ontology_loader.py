@@ -19,7 +19,7 @@ MINI = textwrap.dedent("""\
       type: Finding
       label: {en: fever, vi: sốt}
       alt: {en: [high temperature], vi: [sot, nóng]}
-      observability: parent
+      observability: reported
       threshold: {measure: temperature, unit: C, gte: 37.5}
       exactMatch: [HP:0001945]
 
@@ -27,13 +27,13 @@ MINI = textwrap.dedent("""\
       type: Finding
       subClassOf: [PO:fever]
       label: {en: high fever, vi: sốt cao}
-      observability: parent
+      observability: reported
 
     - id: PO:convulsions
       type: DangerSign
       generalDangerSign: true
       label: {en: convulsions, vi: co giật}
-      observability: parent
+      observability: reported
 
     - id: PO:src_test
       type: EvidenceSource
@@ -120,7 +120,7 @@ def test_missing_vi_label(tmp_path):
 
 
 def test_unknown_key_rejected(tmp_path):
-    text = MINI.replace("observability: parent\n  threshold", "observability: parent\n  colour: red\n  threshold")
+    text = MINI.replace("observability: reported\n  threshold", "observability: reported\n  colour: red\n  threshold")
     assert "colour" in problems(tmp_path, text)
 
 
@@ -160,7 +160,7 @@ def test_required_and_excluded_conflict(tmp_path):
 
 
 def test_subclass_cycle(tmp_path):
-    text = MINI.replace("observability: parent\n  threshold", "observability: parent\n  subClassOf: [PO:high_fever]\n  threshold")
+    text = MINI.replace("observability: reported\n  threshold", "observability: reported\n  subClassOf: [PO:high_fever]\n  threshold")
     assert "subClassOf cycle" in problems(tmp_path, text)
 
 

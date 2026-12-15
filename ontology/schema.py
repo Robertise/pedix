@@ -169,14 +169,24 @@ class ColorMapping(_Strict):
 
 # ----------------------------------------------------------------------------- clinical content
 
+# Who can tell whether a finding is present (T1.2 doc, "observability"):
+#   reported  = a parent can say it without help ("he had a fit", "blood in the stool")
+#   guided    = a parent can check it if the app explains how (count breaths, look at the palms)
+#   clinician = needs an examiner or an instrument (skin pinch, SpO2, MUAC); never asked
+OBSERVABILITY = ("reported", "guided", "clinician")
+
+
 class Finding(Concept):
     type: Literal["Finding"] = "Finding"
     subClassOf: list[str] = Field(default_factory=list)
-    # parent  = a parent can check it at home;  clinician = needs an examiner/instrument
-    observability: Literal["parent", "clinician"]
+    observability: Literal["reported", "guided", "clinician"]
     threshold: Optional[Threshold] = None
     exactMatch: list[str] = Field(default_factory=list)   # HPO ids (HP:0001945)
     closeMatch: list[str] = Field(default_factory=list)
+    supportedBy: list[Citation] = Field(default_factory=list)
+    # Stage 0 keyword flags (backend/agent/safety_rules/*.yaml) whose keywords this
+    # concept takes over. ontology/coverage.py proves every old keyword has a home.
+    legacyFlags: list[str] = Field(default_factory=list)
 
     @field_validator("exactMatch", "closeMatch")
     @classmethod
@@ -188,11 +198,19 @@ class Finding(Concept):
 
 
 class DangerSign(Finding):
-    """A Finding that signals serious illness. `generalDangerSign` marks the IMCI
-    *general* danger signs (any one of them makes a pink classification an emergency)."""
+    """A Finding that signals serious illness.
+
+    generalDangerSign  one of the IMCI *general* danger signs of the sick child
+                       (2 months to 5 years); any one makes a pink classification an emergency.
+    emergencyFor       IMCI age bands (AgeGroup ids) in which this sign ALONE means
+                       emergency (decision D1: IMCI general danger signs, WHO ETAT
+                       emergency signs, non-blanching rash, bulging fontanelle).
+                       Empty = serious, but the urgency comes from the triage rules.
+    """
 
     type: Literal["DangerSign"] = "DangerSign"  # type: ignore[assignment]
     generalDangerSign: bool = False
+    emergencyFor: list[str] = Field(default_factory=list)
 
 
 class Classification(Concept):
