@@ -1,0 +1,234 @@
+# PedOnto core vocabulary (task T1.3): age windows, urgency levels, care settings,
+# actions and the IMCI colour -> Pedix urgency mapping.
+#
+# The ColorMapping block at the bottom is a DESIGN DECISION that changes how the
+# eval cases are labelled: it is reviewed by the project owner (spec, "Ánh xạ màu IMCI").
+
+# ---------------------------------------------------------------- age windows
+# Pedix groups mirror common/age_utils.py (a test keeps them identical).
+# IMCI bands mirror the WHO charts: "sick young infant" (up to 2 months) and
+# "sick child" (2 months up to 5 years). The 29-90 day Pedix group straddles the
+# IMCI boundary at day 60, which is why rules point at IMCI bands, not Pedix groups.
+- id: PO:age_newborn
+  type: AgeGroup
+  scheme: pedix
+  pedixGroup: newborn
+  min_days: 0
+  max_days: 28
+  label: {en: newborn (0-28 days), vi: sơ sinh (0-28 ngày)}
+  alt: {en: [neonate], vi: [so sinh]}
+
+- id: PO:age_young_infant
+  type: AgeGroup
+  scheme: pedix
+  pedixGroup: young_infant
+  min_days: 29
+  max_days: 90
+  label: {en: young infant (29-90 days), vi: trẻ nhỏ (29-90 ngày)}
+  alt: {en: [], vi: [tre nho]}
+
+- id: PO:age_infant
+  type: AgeGroup
+  scheme: pedix
+  pedixGroup: infant
+  min_days: 91
+  max_days: 365
+  label: {en: infant (3-12 months), vi: trẻ nhũ nhi (3-12 tháng)}
+  alt: {en: [baby], vi: [tre nhu nhi]}
+
+- id: PO:age_toddler
+  type: AgeGroup
+  scheme: pedix
+  pedixGroup: toddler
+  min_days: 366
+  max_days: 1095
+  label: {en: toddler (1-3 years), vi: trẻ tập đi (1-3 tuổi)}
+  alt: {en: [], vi: [tre tap di]}
+
+- id: PO:age_preschool
+  type: AgeGroup
+  scheme: pedix
+  pedixGroup: preschool
+  min_days: 1096
+  max_days: 1825
+  label: {en: preschool (3-5 years), vi: trẻ mẫu giáo (3-5 tuổi)}
+  alt: {en: [], vi: [tre mau giao]}
+
+- id: PO:band_young_infant
+  type: AgeGroup
+  scheme: imci
+  min_days: 0
+  max_days: 59
+  label: {en: IMCI sick young infant (up to 2 months), vi: IMCI trẻ nhỏ bệnh (dưới 2 tháng)}
+  definition:
+    en: WHO IMCI chart for infants from birth up to 2 months of age.
+    vi: Biểu đồ IMCI của WHO cho trẻ từ sơ sinh đến dưới 2 tháng tuổi.
+
+- id: PO:band_child
+  type: AgeGroup
+  scheme: imci
+  min_days: 60
+  max_days: 1825
+  label: {en: IMCI sick child (2 months up to 5 years), vi: IMCI trẻ bệnh (từ 2 tháng đến 5 tuổi)}
+  definition:
+    en: WHO IMCI chart for children from 2 months up to 5 years of age.
+    vi: Biểu đồ IMCI của WHO cho trẻ từ 2 tháng đến 5 tuổi.
+
+# ---------------------------------------------------------------- urgency levels
+# `value` is exactly the string the backend uses (agent/models.py UrgencyLevel).
+# rank 0 is the most urgent: the engine compares ranks, never strings.
+- id: PO:urg_emergency
+  type: UrgencyLevel
+  value: emergency
+  rank: 0
+  label: {en: emergency, vi: cấp cứu}
+  definition:
+    en: Life-threatening; call the emergency number or go to the emergency department now.
+    vi: Đe dọa tính mạng; gọi cấp cứu hoặc đến khoa cấp cứu ngay.
+
+- id: PO:urg_urgent
+  type: UrgencyLevel
+  value: urgent
+  rank: 1
+  label: {en: urgent, vi: khẩn}
+  definition:
+    en: Needs to be seen by a clinician within a few hours.
+    vi: Cần được bác sĩ thăm khám trong vài giờ.
+
+- id: PO:urg_soon
+  type: UrgencyLevel
+  value: soon
+  rank: 2
+  label: {en: soon, vi: sớm}
+  definition:
+    en: Needs a clinician visit within 24 hours.
+    vi: Cần khám với bác sĩ trong vòng 24 giờ.
+
+- id: PO:urg_routine
+  type: UrgencyLevel
+  value: routine
+  rank: 3
+  label: {en: routine, vi: thường quy}
+  definition:
+    en: A normal appointment is enough; no rush.
+    vi: Đặt lịch khám thường quy là đủ; không cần gấp.
+
+- id: PO:urg_self_care
+  type: UrgencyLevel
+  value: self_care
+  rank: 4
+  label: {en: self-care, vi: chăm sóc tại nhà}
+  definition:
+    en: Can be managed at home with clear instructions on when to seek care.
+    vi: Có thể chăm sóc tại nhà kèm hướng dẫn rõ khi nào cần đi khám.
+
+# ---------------------------------------------------------------- care settings
+- id: PO:care_emergency_department
+  type: CareSetting
+  label: {en: emergency department, vi: khoa cấp cứu nhi}
+  alt: {en: [ER, emergency room, A&E], vi: [cap cuu, phong cap cuu]}
+
+- id: PO:care_hospital_same_day
+  type: CareSetting
+  label: {en: hospital or pediatric clinic today, vi: bệnh viện hoặc phòng khám nhi trong ngày}
+  alt: {en: [urgent care], vi: [benh vien, phong kham nhi]}
+
+- id: PO:care_clinic_24h
+  type: CareSetting
+  label: {en: pediatric clinic or family doctor within 24 hours, vi: phòng khám nhi hoặc bác sĩ gia đình trong 24 giờ}
+  alt: {en: [GP, pediatrician], vi: [bac si gia dinh, bac si nhi]}
+
+- id: PO:care_clinic_routine
+  type: CareSetting
+  label: {en: routine clinic appointment, vi: lịch khám thường quy}
+  alt: {en: [], vi: [kham dinh ky]}
+
+- id: PO:care_home
+  type: CareSetting
+  label: {en: care at home, vi: chăm sóc tại nhà}
+  alt: {en: [home care], vi: [cham soc tai nha]}
+
+# ---------------------------------------------------------------- actions
+- id: PO:act_call_emergency
+  type: Action
+  label:
+    en: Call your local emergency number (911 in the US, 115 in Vietnam)
+    vi: Gọi số cấp cứu địa phương (115 tại Việt Nam, 911 tại Mỹ)
+  alt: {en: [call ambulance], vi: [goi cap cuu, goi 115]}
+
+- id: PO:act_go_to_er_now
+  type: Action
+  label: {en: Go to the nearest emergency department now, vi: Đưa trẻ đến khoa cấp cứu gần nhất ngay}
+  alt: {en: [], vi: [di cap cuu ngay]}
+
+- id: PO:act_see_doctor_today
+  type: Action
+  label: {en: Have your child seen by a clinician within a few hours, vi: Cho trẻ đi khám bác sĩ trong vài giờ tới}
+  alt: {en: [], vi: [di kham trong ngay]}
+
+- id: PO:act_see_doctor_24h
+  type: Action
+  label: {en: Book a clinician visit within 24 hours, vi: Đặt lịch khám bác sĩ trong vòng 24 giờ}
+  alt: {en: [], vi: [kham trong 24 gio]}
+
+- id: PO:act_book_routine_visit
+  type: Action
+  label: {en: Book a routine appointment, vi: Đặt lịch khám thường quy}
+  alt: {en: [], vi: [dat lich kham]}
+
+- id: PO:act_continue_breastfeeding
+  type: Action
+  label: {en: Keep breastfeeding or feeding as usual, vi: Tiếp tục cho bú hoặc ăn như bình thường}
+  alt: {en: [keep feeding], vi: [tiep tuc cho bu]}
+
+- id: PO:act_give_fluids
+  type: Action
+  label: {en: "Offer extra fluids often, in small amounts", vi: "Cho trẻ uống thêm nước, chia nhiều lần với lượng nhỏ"}
+  alt: {en: [hydrate], vi: [cho uong nuoc]}
+
+- id: PO:act_keep_warm
+  type: Action
+  label: {en: Keep the baby warm (skin-to-skin contact helps), vi: Giữ ấm cho bé (da kề da giúp ích)}
+  alt: {en: [], vi: [giu am]}
+
+- id: PO:act_monitor_at_home
+  type: Action
+  label: {en: Watch your child closely at home, vi: Theo dõi sát trẻ tại nhà}
+  alt: {en: [observe], vi: [theo doi tai nha]}
+
+- id: PO:act_return_if_worse
+  type: Action
+  label: {en: Seek care right away if any warning sign appears or your child gets worse, vi: Đi khám ngay nếu xuất hiện dấu hiệu cảnh báo hoặc trẻ nặng hơn}
+  alt: {en: [], vi: [di kham ngay neu nang hon]}
+
+# ---------------------------------------------------------------- IMCI colour -> Pedix urgency
+# Pink  = "urgent referral" in the WHO charts, yellow = "treat / follow up soon",
+# green = "home care". A pink classification becomes `emergency` when the child also
+# has any GENERAL danger sign, otherwise `urgent`. Green is `self_care` by default;
+# a green classification that needs a booked review overrides to `routine`
+# through Classification.hasUrgency.
+- id: PO:cmap_pink_gds
+  type: ColorMapping
+  color: pink
+  requiresGeneralDangerSign: true
+  urgency: PO:urg_emergency
+  note: {en: Pink classification plus a general danger sign., vi: Phân loại hồng kèm dấu hiệu nguy hiểm toàn thân.}
+
+- id: PO:cmap_pink
+  type: ColorMapping
+  color: pink
+  requiresGeneralDangerSign: false
+  urgency: PO:urg_urgent
+  note: {en: Pink classification without a general danger sign., vi: Phân loại hồng không có dấu hiệu nguy hiểm toàn thân.}
+
+- id: PO:cmap_yellow
+  type: ColorMapping
+  color: yellow
+  urgency: PO:urg_soon
+  note: {en: Yellow classification., vi: Phân loại vàng.}
+
+- id: PO:cmap_green
+  type: ColorMapping
+  color: green
+  urgency: PO:urg_self_care
+  note: {en: Green classification (routine only when a review visit is advised)., vi: Phân loại xanh (thường quy chỉ khi cần hẹn tái khám).}
