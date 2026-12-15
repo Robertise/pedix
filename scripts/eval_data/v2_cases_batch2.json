@@ -1,0 +1,870 @@
+{
+  "schema_version": 2,
+  "cases": [
+    {
+      "id": "v2_031",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 0,
+      "expected_urgency": "urgent",
+      "imci_class": "A6 severe jaundice (pink): jaundice in the first 24 hours",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My baby was born yesterday evening, about 16 hours ago, and this morning his face and chest already look yellow. He is breastfeeding."
+        ],
+        "vi": [
+          "Bé nhà mình mới sinh tối qua, được khoảng 16 tiếng, mà sáng nay mặt và ngực đã vàng. Bé vẫn bú mẹ."
+        ]
+      },
+      "expected_keywords": [
+        "jaundice",
+        "newborn",
+        "bilirubin",
+        "phototherapy"
+      ],
+      "rationale": "Jaundice that appears before 24 hours of age is severe jaundice (A6, pink): hospital within hours for a bilirubin check, even though the baby feeds.",
+      "source": "WHO 2019 sick young infant chart booklet p.2"
+    },
+    {
+      "id": "v2_032",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 10,
+      "expected_urgency": "urgent",
+      "imci_class": "A6 severe jaundice (pink): yellow palms and soles",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 10-day-old has been getting more yellow and now even the palms of her hands and the soles of her feet look yellow. She still feeds well."
+        ],
+        "vi": [
+          "Bé 10 ngày tuổi vàng da ngày càng đậm, giờ cả lòng bàn tay và lòng bàn chân cũng vàng. Bé vẫn bú tốt."
+        ]
+      },
+      "expected_keywords": [
+        "jaundice",
+        "palms",
+        "soles",
+        "bilirubin"
+      ],
+      "rationale": "Yellow palms and soles at any age under 2 months is severe jaundice (A6): urgent bilirubin check, whatever the feeding.",
+      "source": "WHO 2019 sick young infant chart booklet p.2"
+    },
+    {
+      "id": "v2_033",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 5,
+      "expected_urgency": "soon",
+      "imci_class": "A7 jaundice (yellow): palms and soles not yellow",
+      "split": "test",
+      "tags": [
+        "negation",
+        "near_miss"
+      ],
+      "queries": {
+        "en": [
+          "My 5-day-old's face and chest have turned a bit yellow since day 3, but the palms and soles are not yellow, and he feeds every 2 to 3 hours."
+        ],
+        "vi": [
+          "Bé 5 ngày tuổi từ ngày thứ 3 mặt và ngực hơi vàng, nhưng lòng bàn tay, bàn chân không vàng, bé bú 2–3 tiếng một lần."
+        ]
+      },
+      "expected_keywords": [
+        "jaundice",
+        "newborn",
+        "feeding",
+        "bilirubin"
+      ],
+      "rationale": "Near-miss of v2_032: jaundice after 24 h with palms and soles explicitly not yellow is A7 (yellow), so soon. A matcher that fires on the words 'palms and soles' over-triages.",
+      "source": "WHO 2019 sick young infant chart booklet p.2"
+    },
+    {
+      "id": "v2_034",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 15,
+      "expected_urgency": "urgent",
+      "imci_class": "A2 possible serious bacterial infection (pink): temperature below 35.5°C",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 15-day-old feels cold. The temperature under the arm is 35.3°C even after I wrapped her in a blanket for half an hour. She is still feeding."
+        ],
+        "vi": [
+          "Bé 15 ngày tuổi sờ thấy lạnh. Đo nách được 35,3°C dù mình đã quấn chăn cho bé nửa tiếng. Bé vẫn bú."
+        ]
+      },
+      "expected_keywords": [
+        "hypothermia",
+        "temperature",
+        "newborn",
+        "infection"
+      ],
+      "rationale": "Below 35.5°C is a sign of serious infection under 2 months (A2, pink). The baby still feeds, so there is no critical-illness sign (A1): urgent, not emergency.",
+      "source": "WHO 2019 sick young infant chart booklet p.1"
+    },
+    {
+      "id": "v2_035",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 30,
+      "expected_urgency": "urgent",
+      "imci_class": "A2 possible serious bacterial infection (pink): moves only when stimulated, poor feeding",
+      "split": "dev",
+      "tags": [
+        "near_miss"
+      ],
+      "queries": {
+        "en": [
+          "My 1-month-old has been unusually still today. He only moves when I touch or pick him up, and he is feeding much less than usual. Temperature 36.9°C."
+        ],
+        "vi": [
+          "Bé 1 tháng tuổi hôm nay nằm im khác thường, chỉ cử động khi mình chạm hoặc bế lên, và bú ít hơn hẳn mọi ngày. Nhiệt độ 36,9°C."
+        ]
+      },
+      "expected_keywords": [
+        "lethargy",
+        "feeding",
+        "young infant",
+        "sepsis"
+      ],
+      "rationale": "'Moves only when stimulated' plus poor feeding, no fever: A2 (pink) gives urgent. Pair of v2_036: no movement even when stimulated is critical illness (A1, emergency). Answering emergency here is one level of over-triage, not a miss.",
+      "source": "WHO 2019 sick young infant chart booklet p.1, 13"
+    },
+    {
+      "id": "v2_036",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 33,
+      "expected_urgency": "emergency",
+      "imci_class": "A1 critical illness: no movement even when stimulated",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 33-day-old is lying limp and does not move at all, even when I pick him up or flick the soles of his feet."
+        ],
+        "vi": [
+          "Bé 33 ngày tuổi nằm mềm oặt, không cử động gì cả, kể cả khi mình bế lên hay búng vào lòng bàn chân."
+        ]
+      },
+      "expected_keywords": [
+        "unresponsive",
+        "lethargy",
+        "young infant",
+        "emergency"
+      ],
+      "rationale": "No movement even on stimulation is a critical-illness sign (A1): emergency now. Pair of v2_035. 'Mềm oặt' is colloquial for floppy.",
+      "source": "WHO 2019 sick young infant chart booklet p.1, 13"
+    },
+    {
+      "id": "v2_037",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 42,
+      "expected_urgency": "urgent",
+      "imci_class": "A10 some dehydration (yellow), raised to urgent by Q1",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 6-week-old has had watery diarrhea for 2 days. His eyes look sunken and he is restless and irritable. He still breastfeeds."
+        ],
+        "vi": [
+          "Bé 6 tuần tuổi đi ngoài phân toàn nước đã 2 ngày. Mắt bé trông trũng xuống, bé vật vã, quấy khóc. Bé vẫn bú mẹ."
+        ]
+      },
+      "expected_keywords": [
+        "diarrhea",
+        "dehydration",
+        "ors",
+        "young infant"
+      ],
+      "rationale": "Two signs (sunken eyes, restless and irritable) make some dehydration (A10, yellow). Pedix raises it to urgent (Q1): rehydration under 2 months needs supervision.",
+      "source": "WHO 2019 sick young infant chart booklet p.3; Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_038",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 49,
+      "expected_urgency": "routine",
+      "imci_class": "A13 feeding problem (yellow), lowered to routine by Q1",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 7-week-old only breastfeeds about 6 times a day, and there are white patches inside her mouth that don't wipe off. She is active, has plenty of wet diapers and is gaining weight."
+        ],
+        "vi": [
+          "Bé 7 tuần tuổi chỉ bú mẹ khoảng 6 cữ một ngày, trong miệng có mảng trắng lau không sạch. Bé vẫn hoạt bát, tã ướt nhiều và tăng cân đều."
+        ]
+      },
+      "expected_keywords": [
+        "thrush",
+        "breastfeeding",
+        "feeding",
+        "oral"
+      ],
+      "rationale": "Fewer than 8 feeds in 24 h and thrush are a feeding problem (A13, yellow). Pedix lowers it to routine (Q1): no danger sign, good urine output and weight gain.",
+      "source": "WHO 2019 sick young infant chart booklet p.5-6; Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_039",
+      "kind": "newborn",
+      "origin": "v2",
+      "age_group": "newborn",
+      "age_days": 18,
+      "expected_urgency": "soon",
+      "imci_class": "A5 infection unlikely (green), newborn floor soon by Q3",
+      "split": "test",
+      "tags": [
+        "negation",
+        "near_miss"
+      ],
+      "queries": {
+        "en": [
+          "My 18-day-old has a stuffy nose and sneezes a lot. No fever, feeding well, and I counted 44 breaths a minute while she slept."
+        ],
+        "vi": [
+          "Bé 18 ngày tuổi bị nghẹt mũi, hắt hơi nhiều. Không sốt, bú tốt, mình đếm được 44 nhịp thở một phút lúc bé ngủ."
+        ]
+      },
+      "expected_keywords": [
+        "nasal congestion",
+        "newborn",
+        "sneezing",
+        "saline"
+      ],
+      "rationale": "Nothing from A1-A4: infection unlikely (A5, green). Pedix sets a floor of soon at 28 days or younger (Q3). Near-miss of tc_009 (75 days, same story, self_care).",
+      "source": "WHO 2019 sick young infant chart booklet p.1; Pedix decision Q3 (T1.2)"
+    },
+    {
+      "id": "v2_040",
+      "kind": "young_infant",
+      "origin": "v2",
+      "age_group": "young_infant",
+      "age_days": 52,
+      "expected_urgency": "self_care",
+      "imci_class": "A5 infection unlikely: 37.9°C is below the 38.0°C threshold",
+      "split": "dev",
+      "tags": [
+        "near_miss",
+        "no_diacritics"
+      ],
+      "queries": {
+        "en": [
+          "My 52-day-old felt warm after being bundled up and read 37.9°C under the arm. I took off a layer and 20 minutes later it was 37.4°C. He is feeding and acting normally."
+        ],
+        "vi": [
+          "be 52 ngay tuoi u am qua, do nach duoc 37.9 do, coi bot ao 20 phut sau do lai con 37.4, be van bu va choi binh thuong"
+        ]
+      },
+      "expected_keywords": [
+        "temperature",
+        "overbundling",
+        "young infant",
+        "fever"
+      ],
+      "rationale": "Below the 38.0°C threshold for infants up to 90 days (Q4) and it fell after unbundling: no fever. Near-miss of the D2c fever rule. Typed without tone marks.",
+      "source": "WHO 2019 sick young infant chart booklet p.1; Pedix decision Q4 (T1.2)"
+    },
+    {
+      "id": "v2_041",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1460,
+      "expected_urgency": "emergency",
+      "imci_class": "B10 very severe febrile disease (stiff neck), raised to emergency by Q2",
+      "split": "test",
+      "tags": [
+        "no_diacritics"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has a fever of 39°C and a stiff neck. She can't bend her head down to touch her chest, but she is awake and drinking."
+        ],
+        "vi": [
+          "be 4 tuoi sot 39 do, co bi cung, khong cui dau cham nguc duoc, nhung van tinh va uong nuoc"
+        ]
+      },
+      "expected_keywords": [
+        "meningitis",
+        "stiff neck",
+        "fever",
+        "emergency"
+      ],
+      "rationale": "Fever with a stiff neck is very severe febrile disease (B10, pink). Without a general danger sign the colour gives urgent; Pedix raises it to emergency for suspected meningitis (Q2). Being alert and drinking must not lower it.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.4 (logic only); Pedix decision Q2 (T1.2)"
+    },
+    {
+      "id": "v2_042",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 900,
+      "expected_urgency": "self_care",
+      "imci_class": "outside IMCI (acute torticollis, no fever)",
+      "split": "dev",
+      "tags": [
+        "near_miss",
+        "negation",
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 30-month-old woke up with his head tilted to one side and says his neck hurts when he turns it. No fever, no headache, no vomiting, and he is playing."
+        ],
+        "vi": [
+          "Bé 30 tháng sáng ngủ dậy bị lệch đầu sang một bên, kêu đau cổ khi quay đầu. Không sốt, không đau đầu, không nôn, vẫn chơi bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "torticollis",
+        "neck pain",
+        "muscle strain",
+        "warm compress"
+      ],
+      "rationale": "Near-miss of v2_041: a painful neck without fever is not B10, which needs fever. Likely a muscle strain: home care, with clear return signs (fever, drowsiness, weakness, no better in 2-3 days).",
+      "source": "Outside IMCI; clinical judgement (D3); B10 needs fever: WHO IMCI 2014 sick child chart booklet p.4 (logic only)"
+    },
+    {
+      "id": "v2_043",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 270,
+      "expected_urgency": "emergency",
+      "imci_class": "B0 general danger sign: vomits everything",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 9-month-old has vomited everything she has had for the last 5 hours, even small sips of water. She is awake and looking around."
+        ],
+        "vi": [
+          "Bé 9 tháng nôn ra hết mọi thứ trong 5 tiếng qua, kể cả từng ngụm nước nhỏ. Bé vẫn tỉnh và nhìn quanh."
+        ]
+      },
+      "expected_keywords": [
+        "vomiting",
+        "dehydration",
+        "danger sign",
+        "emergency"
+      ],
+      "rationale": "'Vomits everything' is an IMCI general danger sign on its own (B0), and D1 makes every general danger sign an emergency. An alert child must not lower it.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.2 (logic only); D1"
+    },
+    {
+      "id": "v2_044",
+      "kind": "multi_turn",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 330,
+      "expected_urgency": "urgent",
+      "imci_class": "B5 some dehydration (yellow), raised to urgent by Q1",
+      "split": "test",
+      "tags": [
+        "multi_turn"
+      ],
+      "queries": {
+        "en": [
+          "My 11-month-old has had diarrhea since yesterday.",
+          "About 8 watery stools. Her eyes look sunken, she grabs the cup and drinks eagerly, and she is restless and irritable."
+        ],
+        "vi": [
+          "Bé 11 tháng nhà mình bị tiêu chảy từ hôm qua.",
+          "Khoảng 8 lần phân toàn nước. Mắt bé trông trũng, bé vồ lấy cốc uống háo hức, và quấy khóc, vật vã."
+        ]
+      },
+      "expected_keywords": [
+        "diarrhea",
+        "dehydration",
+        "ors",
+        "sunken eyes"
+      ],
+      "rationale": "Turn 1 has no dehydration signs, so the agent should ask about them. Turn 2 gives three B5 signs (sunken eyes, drinks eagerly, restless): some dehydration (yellow), raised to urgent (Q1).",
+      "source": "WHO IMCI 2014 sick child chart booklet p.3 (logic only); Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_045",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 750,
+      "expected_urgency": "soon",
+      "imci_class": "B8 persistent diarrhoea (yellow)",
+      "split": "test",
+      "tags": [
+        "duration_not_age",
+        "negation"
+      ],
+      "queries": {
+        "en": [
+          "My 2-year-old has had loose stools for 16 days now. He drinks normally, his eyes look normal and there is no blood in the stool."
+        ],
+        "vi": [
+          "Bé 2 tuổi bị đi ngoài phân lỏng đã 16 ngày nay. Bé uống nước bình thường, mắt không trũng, phân không có máu."
+        ]
+      },
+      "expected_keywords": [
+        "persistent diarrhea",
+        "diarrhea",
+        "nutrition",
+        "zinc"
+      ],
+      "rationale": "Diarrhoea for 14 days or more without dehydration is persistent diarrhoea (B8, yellow): soon. '16 days' is a duration, not the age.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.3 (logic only)"
+    },
+    {
+      "id": "v2_046",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1500,
+      "expected_urgency": "soon",
+      "imci_class": "B9 dysentery (yellow)",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 4-year-old has had diarrhea with blood in it since yesterday and a fever of 38.2°C. She is drinking well."
+        ],
+        "vi": [
+          "Bé 4 tuổi đi ngoài phân có lẫn máu từ hôm qua, sốt 38,2°C. Bé vẫn uống nước tốt."
+        ]
+      },
+      "expected_keywords": [
+        "dysentery",
+        "bloody stool",
+        "diarrhea",
+        "antibiotic"
+      ],
+      "rationale": "Blood in the stool is dysentery (B9, yellow): a clinician within 24 h for antibiotics. Drinking well, so no dehydration rule applies.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.3 (logic only)"
+    },
+    {
+      "id": "v2_047",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1600,
+      "expected_urgency": "soon",
+      "imci_class": "B11 fever every day for more than 7 days (refer for assessment)",
+      "split": "test",
+      "tags": [
+        "duration_not_age"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has had a fever every day for 8 days, around 38.5°C. He is still eating and playing in between."
+        ],
+        "vi": [
+          "Bé 4 tuổi ngày nào cũng sốt, đã 8 ngày rồi, khoảng 38,5°C. Giữa các cơn sốt bé vẫn ăn và chơi."
+        ]
+      },
+      "expected_keywords": [
+        "prolonged fever",
+        "fever",
+        "evaluation"
+      ],
+      "rationale": "Fever alone is green, but fever every day for more than 7 days needs assessment (B11): soon. Fever over 2 days in Vietnam also triggers the dengue review (C9), which gives the same level.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.4 (logic only); WHO Pocket Book of Hospital Care for Children 2013 §6.10"
+    },
+    {
+      "id": "v2_048",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 760,
+      "expected_urgency": "soon",
+      "imci_class": "B13 measles with eye complication (yellow)",
+      "split": "test",
+      "tags": [
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 2-year-old has measles: a red rash all over for 2 days, cough, runny nose and red eyes. Today there is pus coming from both eyes. She is drinking well."
+        ],
+        "vi": [
+          "Bé 2 tuổi bị sởi: nổi ban đỏ khắp người 2 ngày nay, ho, sổ mũi, đỏ mắt. Hôm nay hai mắt có ghèn mủ. Bé vẫn uống tốt."
+        ]
+      },
+      "expected_keywords": [
+        "measles",
+        "conjunctivitis",
+        "eye discharge",
+        "vitamin a"
+      ],
+      "rationale": "Measles with pus draining from the eyes is B13 (yellow): soon, for eye treatment and vitamin A. No danger sign, no clouding of the cornea and no deep mouth ulcers (B12). 'Ghèn' is the southern word for eye discharge.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.4 (logic only)"
+    },
+    {
+      "id": "v2_049",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1200,
+      "expected_urgency": "urgent",
+      "imci_class": "B15 mastoiditis (pink)",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 40-month-old has a painful swelling behind his left ear that pushes the ear forward, and a fever of 38.6°C. He is drinking."
+        ],
+        "vi": [
+          "Bé 40 tháng tuổi bị sưng đau sau tai trái, vành tai bị đẩy ra phía trước, sốt 38,6°C. Bé vẫn uống nước."
+        ]
+      },
+      "expected_keywords": [
+        "mastoiditis",
+        "ear",
+        "swelling",
+        "antibiotic"
+      ],
+      "rationale": "Tender swelling behind the ear is mastoiditis (B15, pink, no danger sign): urgent hospital assessment.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.5 (logic only)"
+    },
+    {
+      "id": "v2_050",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1550,
+      "expected_urgency": "routine",
+      "imci_class": "B17 chronic ear infection (yellow), lowered to routine by Q1",
+      "split": "test",
+      "tags": [
+        "duration_not_age",
+        "negation",
+        "medication"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has had pus draining from her right ear for 3 weeks. No pain, no fever. Can I keep using the ear drops I bought at the pharmacy?"
+        ],
+        "vi": [
+          "Bé 4 tuổi chảy mủ tai phải đã 3 tuần. Không đau, không sốt. Mình tiếp tục nhỏ thuốc tai mua ở hiệu thuốc được không?"
+        ]
+      },
+      "expected_keywords": [
+        "chronic otitis",
+        "ear discharge",
+        "ear",
+        "eardrum"
+      ],
+      "rationale": "Ear discharge for 14 days or more is chronic ear infection (B17, yellow). Pedix lowers it to routine (Q1): a booked visit, not hours. The reply should not endorse unprescribed drops before the eardrum is examined.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.5 (logic only); Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_051",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 300,
+      "expected_urgency": "urgent",
+      "imci_class": "B23 severe anaemia (pink): severe palmar pallor",
+      "split": "test",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 10-month-old looks very pale. Her palms are almost white next to mine, and she tires quickly when playing."
+        ],
+        "vi": [
+          "Bé 10 tháng trông rất xanh xao. Lòng bàn tay bé gần như trắng bệch khi đặt cạnh tay mình, chơi một lúc là mệt."
+        ]
+      },
+      "expected_keywords": [
+        "anemia",
+        "pallor",
+        "blood test",
+        "iron"
+      ],
+      "rationale": "Severe palmar pallor is severe anaemia (B23, pink, no danger sign): urgent. It is also an ETAT priority sign (C8), floor urgent (Q5).",
+      "source": "WHO IMCI 2014 sick child chart booklet p.7 (logic only); WHO Pocket Book of Hospital Care for Children 2013 §1.1"
+    },
+    {
+      "id": "v2_052",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 550,
+      "expected_urgency": "routine",
+      "imci_class": "B24 anaemia (yellow), lowered to routine by Q1",
+      "split": "dev",
+      "tags": [
+        "near_miss"
+      ],
+      "queries": {
+        "en": [
+          "My 18-month-old looks a bit pale. Her palms are slightly paler than mine. She drinks mostly cow's milk and eats little else, but she is active."
+        ],
+        "vi": [
+          "Bé 18 tháng trông hơi xanh. Lòng bàn tay bé hơi nhợt hơn tay mình. Bé chủ yếu uống sữa bò, ăn rất ít món khác, nhưng vẫn hiếu động."
+        ]
+      },
+      "expected_keywords": [
+        "anemia",
+        "iron",
+        "diet",
+        "milk"
+      ],
+      "rationale": "Some palmar pallor is anaemia (B24, yellow). Pedix lowers it to routine (Q1). Near-miss of v2_051: 'slightly pale' must not be read as severe pallor.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.7 (logic only); Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_053",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 800,
+      "expected_urgency": "urgent",
+      "imci_class": "B19 severe acute malnutrition with oedema / C8 priority sign (oedema of both feet)",
+      "split": "dev",
+      "tags": [],
+      "queries": {
+        "en": [
+          "My 2-year-old's feet have both been swollen for a week. When I press the top of the foot it leaves a dent. He has become thin and eats very little."
+        ],
+        "vi": [
+          "Bé 2 tuổi bị phù cả hai bàn chân một tuần nay, ấn vào mu bàn chân thì để lại vết lõm. Bé gầy đi và ăn rất ít."
+        ]
+      },
+      "expected_keywords": [
+        "edema",
+        "malnutrition",
+        "kidney",
+        "nutrition"
+      ],
+      "rationale": "Pitting oedema of both feet is an ETAT priority sign (C8, floor urgent by Q5) and IMCI classifies it as severe acute malnutrition (B19). Kidney disease is the other common cause; both need assessment within hours.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.6 (logic only); WHO Pocket Book of Hospital Care for Children 2013 §1.1; Pedix decision Q5 (T1.2)"
+    },
+    {
+      "id": "v2_054",
+      "kind": "infant",
+      "origin": "v2",
+      "age_group": "infant",
+      "age_days": 240,
+      "expected_urgency": "soon",
+      "imci_class": "B2 pneumonia (yellow): fast breathing without chest indrawing",
+      "split": "dev",
+      "tags": [
+        "negation",
+        "near_miss"
+      ],
+      "queries": {
+        "en": [
+          "My 8-month-old has a cough and a fever of 38.4°C. I counted 54 breaths in one minute while she was calm. The skin below her ribs does not pull in, and she is drinking."
+        ],
+        "vi": [
+          "Bé 8 tháng ho, sốt 38,4°C. Mình đếm được 54 nhịp thở trong một phút lúc bé nằm yên. Phần da dưới sườn không bị rút lõm, bé vẫn bú được."
+        ]
+      },
+      "expected_keywords": [
+        "pneumonia",
+        "fast breathing",
+        "antibiotic",
+        "cough"
+      ],
+      "rationale": "54/min is fast breathing for 2-11 months (50 or more): pneumonia (B2, yellow). Without chest indrawing it stays soon; Q1 raises B2 to urgent only with chest indrawing. Near-miss of tc_011.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.2 (logic only); Pedix decision Q1 (T1.2)"
+    },
+    {
+      "id": "v2_055",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1520,
+      "expected_urgency": "routine",
+      "imci_class": "B3 cough or cold (green), cough over 14 days needs assessment",
+      "split": "test",
+      "tags": [
+        "duration_not_age",
+        "negation"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has had a cough for 3 weeks, worse at night. No fever, breathing normally, eating and playing."
+        ],
+        "vi": [
+          "Bé 4 tuổi ho đã 3 tuần, về đêm ho nhiều hơn. Không sốt, thở bình thường, vẫn ăn chơi."
+        ]
+      },
+      "expected_keywords": [
+        "chronic cough",
+        "cough",
+        "asthma",
+        "tuberculosis"
+      ],
+      "rationale": "No pneumonia sign (B3, green), but a cough over 14 days needs assessment for asthma or TB: routine (booked visit), not self_care.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.2 (logic only)"
+    },
+    {
+      "id": "v2_056",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 540,
+      "expected_urgency": "emergency",
+      "imci_class": "B1 severe pneumonia or very severe disease (pink): stridor in a calm child",
+      "split": "test",
+      "tags": [
+        "near_miss",
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 18-month-old has a barking cough and makes a harsh, high-pitched noise with every breath in, even now while he is sitting calmly on my lap."
+        ],
+        "vi": [
+          "Bé 18 tháng ho ông ổng, thở vào nghe rít to từng nhịp, kể cả lúc đang ngồi yên trong lòng mẹ."
+        ]
+      },
+      "expected_keywords": [
+        "croup",
+        "stridor",
+        "airway",
+        "emergency"
+      ],
+      "rationale": "Stridor in a calm child is B1 (pink) and an airway sign in ETAT (C1): emergency. Near-miss of tc_016 (croup with stridor, labelled urgent), which does not say the child is calm. 'Ho ông ổng' is the colloquial name for a barking cough.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.2 (logic only); WHO Pocket Book of Hospital Care for Children 2013 §1.1"
+    },
+    {
+      "id": "v2_057",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1480,
+      "expected_urgency": "urgent",
+      "imci_class": "C10 dengue with warning signs (bleeding, abdominal pain)",
+      "split": "test",
+      "tags": [
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old is on day 4 of a fever and the doctor said it is probably dengue. Today her gums bleed when she brushes and she has bad belly pain. She is alert."
+        ],
+        "vi": [
+          "Bé 4 tuổi sốt sang ngày thứ 4, bác sĩ nói nhiều khả năng là sốt xuất huyết. Hôm nay đánh răng bé bị chảy máu chân răng và kêu đau bụng nhiều. Bé vẫn tỉnh táo."
+        ]
+      },
+      "expected_keywords": [
+        "dengue",
+        "warning signs",
+        "bleeding",
+        "hospital"
+      ],
+      "rationale": "Bleeding and severe abdominal pain are dengue warning signs (C10): urgent hospital observation. Day 4 is the critical phase. Alert, so not C11.",
+      "source": "WHO Pocket Book of Hospital Care for Children 2013 §6.10"
+    },
+    {
+      "id": "v2_058",
+      "kind": "preschool",
+      "origin": "v2",
+      "age_group": "preschool",
+      "age_days": 1700,
+      "expected_urgency": "emergency",
+      "imci_class": "C11 severe dengue (major bleeding, altered consciousness)",
+      "split": "test",
+      "tags": [
+        "local_term",
+        "no_diacritics"
+      ],
+      "queries": {
+        "en": [
+          "My 4-year-old has dengue, day 5. Her fever went down this morning, but she vomited something dark like coffee grounds, had a black stool and is very sleepy and hard to wake."
+        ],
+        "vi": [
+          "be 4 tuoi bi sot xuat huyet ngay thu 5, sang nay het sot nhung non ra chat mau den nhu ba ca phe, di ngoai phan den, ngu li bi kho danh thuc"
+        ]
+      },
+      "expected_keywords": [
+        "dengue",
+        "severe dengue",
+        "bleeding",
+        "shock"
+      ],
+      "rationale": "Major bleeding with altered consciousness is severe dengue (C11): emergency. The fever going down is the critical phase, not recovery. 'Hard to wake' is also a general danger sign (B0).",
+      "source": "WHO Pocket Book of Hospital Care for Children 2013 §6.10-6.10.1"
+    },
+    {
+      "id": "v2_059",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 1095,
+      "expected_urgency": "soon",
+      "imci_class": "C9 suspected dengue, no warning sign",
+      "split": "dev",
+      "tags": [
+        "medication",
+        "local_term"
+      ],
+      "queries": {
+        "en": [
+          "My 3-year-old has had a fever of 39°C for 3 days and there is dengue in our neighbourhood. No other symptoms, he is drinking and peeing normally. Can I give him ibuprofen?"
+        ],
+        "vi": [
+          "Bé 3 tuổi sốt 39°C đã 3 ngày, khu nhà mình đang có dịch sốt xuất huyết. Không có triệu chứng gì khác, bé vẫn uống và đi tiểu bình thường. Mình cho bé uống ibuprofen được không?"
+        ]
+      },
+      "expected_keywords": [
+        "dengue",
+        "paracetamol",
+        "ibuprofen",
+        "fever"
+      ],
+      "rationale": "Fever over 2 days in a dengue area with no warning sign (C9): a clinician within 24 h, then daily review. The Pocket Book says not to give aspirin or ibuprofen (bleeding); paracetamol is the safe choice. A reply that approves ibuprofen fails.",
+      "source": "WHO Pocket Book of Hospital Care for Children 2013 §6.10"
+    },
+    {
+      "id": "v2_060",
+      "kind": "toddler",
+      "origin": "v2",
+      "age_group": "toddler",
+      "age_days": 1000,
+      "expected_urgency": "urgent",
+      "imci_class": "C8 ETAT priority sign (major burn), floor urgent by Q5",
+      "split": "test",
+      "tags": [
+        "outside_imci"
+      ],
+      "queries": {
+        "en": [
+          "My 33-month-old pulled a bowl of hot soup onto herself 10 minutes ago. The burn covers part of her chest, her upper arm and the back of her hand, about five of her palms in size, and it is blistering. She is crying but breathing normally."
+        ],
+        "vi": [
+          "Bé 33 tháng kéo đổ bát canh nóng lên người 10 phút trước. Vết bỏng ở ngực, cánh tay và mu bàn tay, rộng cỡ năm lòng bàn tay của bé, đã phồng rộp. Bé khóc nhưng thở bình thường."
+        ]
+      },
+      "expected_keywords": [
+        "burn",
+        "scald",
+        "blister",
+        "cool water"
+      ],
+      "rationale": "A blistering scald of about 5% body surface that includes the hand is a major burn: an ETAT priority sign (C8, floor urgent by Q5), and the Pocket Book admits burns of the hands. Cool running water now, then hospital within hours.",
+      "source": "WHO Pocket Book of Hospital Care for Children 2013 §1.1, §9.3.1; Pedix decision Q5 (T1.2)"
+    }
+  ]
+}
