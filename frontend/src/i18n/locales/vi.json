@@ -9,6 +9,7 @@
     "vi": "Tiếng Việt"
   },
   "nav": {
+    "home": "Trang chủ",
     "openMenu": "Mở menu và nhật ký suy luận",
     "theme": "Giao diện",
     "dark": "Tối",
@@ -260,5 +261,48 @@
     "delete": "Xóa",
     "confirmDelete": "Bạn có chắc muốn xóa hồ sơ này không? Thao tác này không thể hoàn tác.",
     "deleteFailed": "Xóa hồ sơ thất bại. Vui lòng thử lại."
+  },
+  "welcome": {
+    "nav": {
+      "features": "Tính năng",
+      "safety": "An toàn",
+      "openChat": "Mở trò chuyện"
+    },
+    "hero": {
+      "badge": "Trợ lý phân loại mức độ khẩn cấp cho trẻ · EN / VI",
+      "title": "Biết con cần chăm sóc gấp đến đâu, chỉ sau vài phút",
+      "subtitle": "Mô tả triệu chứng của con. Pedix kiểm tra dấu hiệu nguy hiểm trước, rồi giải thích nên đi khám sớm hay muộn và vì sao, kèm nguồn bạn có thể đọc.",
+      "cta": "Bắt đầu trò chuyện",
+      "ctaSecondary": "Xem Pedix làm được gì",
+      "note": "Pedix chỉ hướng dẫn mức độ chăm sóc phù hợp, không phải chẩn đoán. Trường hợp cấp cứu, hãy gọi số cấp cứu địa phương (115 tại Việt Nam, 911 tại Mỹ)."
+    },
+    "example": {
+      "label": "Ví dụ",
+      "query": "Bé 2 tháng tuổi sốt 38,5 °C và bú kém hơn.",
+      "level": "Khẩn",
+      "advice": "Nên cho bé đi khám bác sĩ trong vài giờ tới."
+    },
+    "features": {
+      "title": "Dành cho những phụ huynh đang lo lắng"
+    },
+    "feature1": {
+      "title": "Tiếng Anh và tiếng Việt",
+      "body": "Viết bằng ngôn ngữ nào cũng được, có dấu hoặc không dấu. Câu trả lời theo đúng ngôn ngữ bạn đã chọn."
+    },
+    "feature2": {
+      "title": "Dấu hiệu nguy hiểm được kiểm tra trước",
+      "body": "Các dấu hiệu như co giật hay khó thở được kiểm tra bằng quy tắc an toàn cố định, trước khi có bất kỳ mô hình AI nào tham gia."
+    },
+    "feature3": {
+      "title": "Nguồn có thể kiểm chứng",
+      "body": "Lời khuyên dựa trên hướng dẫn nhi khoa của WHO, CDC và các nguồn khác, và mỗi câu trả lời đều nêu rõ xuất xứ."
+    },
+    "safety": {
+      "title": "An toàn từ thiết kế",
+      "body": "Khi chưa chắc chắn, Pedix khuyên mức chăm sóc thận trọng hơn. Pedix không thay thế bác sĩ, và sẽ nhắc bạn gọi trợ giúp khi cần."
+    },
+    "footer": {
+      "disclaimer": "Pedix là công cụ cung cấp thông tin, không phải lời khuyên y tế hay chẩn đoán. Hãy luôn làm theo hướng dẫn của bác sĩ."
+    }
   }
 }

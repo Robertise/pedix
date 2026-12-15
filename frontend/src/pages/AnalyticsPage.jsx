@@ -9,7 +9,7 @@ export default function AnalyticsPage() {
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-md sm:py-xl">
         <div className="flex items-center gap-2 mb-sm sm:mb-lg">
           <button 
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/chat')}
             className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
             aria-label="Back to chat"
           >

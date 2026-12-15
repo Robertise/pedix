@@ -63,7 +63,7 @@ export default function ProfilesPage() {
         <div className="flex justify-between items-center mb-sm sm:mb-lg">
           <div className="flex items-center gap-2">
             <button 
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/chat')}
               className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
               aria-label={t('profilesPage.back')}
             >

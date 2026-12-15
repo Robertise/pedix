@@ -32,7 +32,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
             <span className="material-symbols-outlined text-[24px]">menu</span>
           </button>
 
-          <Link to="/" onClick={() => triggerChatReset()} className="hidden md:flex items-center gap-sm transition-transform active:scale-95">
+          <Link to="/chat" onClick={() => triggerChatReset()} className="hidden md:flex items-center gap-sm transition-transform active:scale-95">
             <img src="/logo_light.png" alt="Pedix Logo" className="w-9 h-9 object-contain dark:hidden block" />
             <img src="/logo_dark.png" alt="Pedix Logo" className="w-9 h-9 object-contain hidden dark:block" />
             <div className="flex flex-col">
@@ -50,6 +50,9 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
         {/* Right Actions: Theme Toggle & Avatar / Login */}
         <div className="flex items-center gap-xs sm:gap-sm relative z-10">
           <LanguageSwitcher />
+          <Link to="/" title={t('nav.home')} aria-label={t('nav.home')} className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">home</span>
+          </Link>
           <div className="hidden md:block">
             <ThemeToggle />
           </div>
@@ -141,7 +144,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
             >
               {/* Drawer Top Header */}
               <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between bg-surface-container-low dark:bg-surface-container">
-                <Link to="/" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false); }} className="flex items-center gap-2">
+                <Link to="/chat" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false); }} className="flex items-center gap-2">
                   <img src="/logo_light.png" alt="Pedix Logo" className="w-7 h-7 object-contain dark:hidden block" />
                   <img src="/logo_dark.png" alt="Pedix Logo" className="w-7 h-7 object-contain hidden dark:block" />
                   <span className="text-headline-sm font-bold text-primary dark:text-primary-fixed-dim">Pedix</span>

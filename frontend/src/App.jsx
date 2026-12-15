@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useAppStore } from './store/appStore'
 import Navbar from './components/Layout/Navbar'
@@ -7,31 +8,37 @@ import ProfilesPage from './pages/ProfilesPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import AuthModal from './components/Auth/AuthModal'
 import ProfileModal from './components/Profiles/ProfileModal'
+import { useThemeStore } from './store/themeStore'
+
+// The landing page is lazy-loaded so it adds nothing to the chat's first load.
+const WelcomePage = lazy(() => import('./pages/WelcomePage'))
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
   const { user } = useAuthStore()
-  if (!user) return <Navigate to="/" replace />
+  if (!user) return <Navigate to="/chat" replace />
   return children
 }
 
 function AdminRoute({ children }) {
   const { user, isAdmin } = useAuthStore()
-  if (!user || !isAdmin()) return <Navigate to="/" replace />
+  if (!user || !isAdmin()) return <Navigate to="/chat" replace />
   return children
 }
 
-import { useEffect } from 'react'
-import { useThemeStore } from './store/themeStore'
-
-function MainLayout({ children }) {
+/** Keeps the light/dark class on <html> in sync with the saved theme, on every page. */
+function ThemeSync() {
   const { theme } = useThemeStore()
-
   useEffect(() => {
     const root = window.document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
   }, [theme])
+  return null
+}
+
+/** Layout of the app pages (chat, profiles, analytics): fixed-height shell with the navbar. */
+function MainLayout() {
 
   // Mobile Visual Viewport Handling: Dynamically adjust app height to fit above mobile virtual keyboard
   useEffect(() => {
@@ -67,7 +74,7 @@ function MainLayout({ children }) {
     >
       <Navbar />
       <div className="flex flex-1 overflow-hidden min-h-0 w-full">
-        {children}
+        <Outlet />
       </div>
       <AuthModal />
       <ProfileModal />
@@ -75,23 +82,31 @@ function MainLayout({ children }) {
   )
 }
 
-export default function App() {
+/** Route table. "/" is the welcome page; the chat lives at "/chat" and stays directly reachable. */
+export function AppRoutes() {
   const { chatResetKey } = useAppStore()
-  
+  return (
+    <Routes>
+      <Route path="/" element={<Suspense fallback={<div className="fixed inset-0 bg-background" />}><WelcomePage /></Suspense>} />
+      <Route element={<MainLayout />}>
+        <Route path="/chat"      element={<ChatPage key={chatResetKey} />} />
+        <Route path="/profiles"  element={
+          <ProtectedRoute><ProfilesPage /></ProtectedRoute>
+        } />
+        <Route path="/analytics" element={
+          <AdminRoute><AnalyticsPage /></AdminRoute>
+        } />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+export default function App() {
   return (
     <BrowserRouter>
-      <MainLayout>
-        <Routes>
-          <Route path="/"          element={<ChatPage key={chatResetKey} />} />
-          <Route path="/profiles"  element={
-            <ProtectedRoute><ProfilesPage /></ProtectedRoute>
-          } />
-          <Route path="/analytics" element={
-            <AdminRoute><AnalyticsPage /></AdminRoute>
-          } />
-          <Route path="*"          element={<Navigate to="/" replace />} />
-        </Routes>
-      </MainLayout>
+      <ThemeSync />
+      <AppRoutes />
     </BrowserRouter>
   )
 }
