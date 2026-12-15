@@ -123,3 +123,66 @@ def test_summarize_counts():
     s = loader.summarize(loader.load_cases(LEGACY))
     assert s["cases"] == 30
     assert sum(s["by_split"].values()) == 30
+
+
+# --- T0.3 IMCI relabel overlay ------------------------------------------------
+
+def test_relabel_overlay_applied_by_default():
+    by_id = {c.id: c for c in loader.load_cases(LEGACY)}
+    assert by_id["tc_005"].expected_urgency == "soon"
+    assert by_id["tc_006"].expected_urgency == "urgent"
+    assert by_id["vx_02"].expected_urgency == "urgent"
+    changed = [c for c in by_id.values() if c.legacy_urgency is not None]
+    assert len(changed) == 5
+    assert all(c.legacy_urgency != c.expected_urgency for c in changed)
+    assert "outside_imci" in by_id["tc_007"].tags
+    assert "ambiguous" in by_id["tc_010"].tags
+    assert by_id["tc_010"].legacy_urgency is None           # tag-only entry keeps its label
+
+
+def test_relabel_can_be_switched_off():
+    on = {c.id: c for c in loader.load_cases(LEGACY)}
+    off = {c.id: c for c in loader.load_cases(LEGACY, relabel=False)}
+    for cid, c in on.items():
+        if c.legacy_urgency is not None:
+            assert off[cid].expected_urgency == c.legacy_urgency
+        assert off[cid].legacy_urgency is None
+        assert "outside_imci" not in off[cid].tags
+
+
+def test_relabel_unknown_id_is_an_error(tmp_path):
+    p = tmp_path / "overlay.json"
+    p.write_text(json.dumps({"version": 1, "cases": {"tc_999": {"expected_urgency": "soon"}}}),
+                 encoding="utf-8")
+    with pytest.raises(ValueError, match="tc_999"):
+        loader.apply_relabel(loader.load_cases(LEGACY, relabel=False), p)
+
+
+def test_legacy_urgency_is_validated():
+    with pytest.raises(ValidationError):
+        EvalCase.model_validate(_case(legacy_urgency="later"))
+    assert EvalCase.model_validate(_case(legacy_urgency="urgent")).legacy_urgency == "urgent"
+
+
+def test_relabel_does_not_touch_the_legacy_file():
+    # test_vi_paired_cases.py requires vi_paired labels == rag_testcases.json labels
+    raw = json.loads(LEGACY.read_text(encoding="utf-8"))
+    tc_005 = next(item for item in raw if item["id"] == "tc_005")
+    assert tc_005["expected_urgency"] != "soon"
+
+
+# --- T0.4 reviewed batches ------------------------------------------------------
+
+def test_default_paths_include_reviewed_batches():
+    paths = loader.default_case_paths()
+    assert paths[0] == loader.LEGACY_PATH
+    assert any(p.name == "v2_cases_batch1.json" for p in paths)
+
+
+def test_combined_default_set():
+    cases = loader.load_many(loader.default_case_paths())
+    ids = [c.id for c in cases]
+    assert len(ids) == len(set(ids)) >= 60
+    v2 = [c for c in cases if c.origin == "v2"]
+    assert len(v2) >= 30 and all(set(c.queries) == {"en", "vi"} for c in v2)
+    assert {"dev", "test"} == {c.split for c in v2}

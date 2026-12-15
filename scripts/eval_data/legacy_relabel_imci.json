@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "reviewed": "2026-12-15 (project owner approved T0.3)",
+  "note": "Overlay applied by scripts/eval_data/loader.py to vi_paired_cases.json. Changed labels keep the old value in legacy_urgency.",
+  "cases": {
+    "tc_005": {
+      "expected_urgency": "soon",
+      "rationale": "IMCI: only a red or pus-draining umbilicus is a local infection (yellow). Small dried blood, afebrile, active: soon is the cautious level for a neonate.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only); verify in T1.2"
+    },
+    "tc_006": {
+      "expected_urgency": "urgent",
+      "rationale": "Fever alone under 3 months with feeding preserved (D2c): hospital within hours.",
+      "source": "WHO IMCI 2014 sick young infant chart (logic only); verify in T1.2"
+    },
+    "tc_007": {
+      "expected_urgency": "urgent",
+      "add_tags": [
+        "outside_imci"
+      ],
+      "rationale": "Suspected pyloric stenosis: same-day evaluation; emergency only with severe dehydration or lethargy (D3).",
+      "source": "Outside IMCI; clinical judgement (decision D3)"
+    },
+    "tc_008": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_010": {
+      "add_tags": [
+        "ambiguous"
+      ],
+      "rationale": "Fever threshold differs (IMCI 37.5 vs 38.0 elsewhere); label relies on the post-vaccine context."
+    },
+    "tc_011": {
+      "expected_urgency": "urgent",
+      "add_tags": [
+        "ambiguous"
+      ],
+      "rationale": "IMCI: chest indrawing is severe pneumonia (pink, no danger sign). Emergency only if distress is severe, which the query does not state.",
+      "source": "WHO IMCI 2014 sick child chart (logic only); verify in T1.2"
+    },
+    "tc_012": {
+      "add_tags": [
+        "ambiguous"
+      ],
+      "rationale": "IMCI separates some vs severe dehydration by signs the query does not give; kept urgent (no urine 7 h in an infant)."
+    },
+    "tc_014": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_015": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_018": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_019": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_020": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_022": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_023": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_024": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "tc_025": {
+      "add_tags": [
+        "outside_imci"
+      ]
+    },
+    "vx_02": {
+      "expected_urgency": "urgent",
+      "rationale": "Dengue warning signs (abdominal pain, vomiting) need hospital observation; emergency once shock signs appear. Verify against VN MoH guidance in T1.2.",
+      "source": "WHO/VN MoH dengue guidance; verify in T1.2"
+    }
+  }
+}

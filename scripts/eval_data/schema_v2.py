@@ -50,6 +50,8 @@ class EvalCase(BaseModel):
     age_group: str
     age_days: Optional[int] = Field(None, ge=0, description="Exact age when the scenario states it")
     expected_urgency: str
+    # Label before the IMCI relabel (T0.3); reports show both so a relabel can't hide a regression.
+    legacy_urgency: Optional[str] = None
     imci_class: Optional[str] = Field(
         None, description="PedOnto classification id, e.g. 'PO:cls_very_severe_disease'"
     )
@@ -69,10 +71,10 @@ class EvalCase(BaseModel):
             raise ValueError(f"age_group must be one of {AGE_GROUPS}, got {v!r}")
         return v
 
-    @field_validator("expected_urgency")
+    @field_validator("expected_urgency", "legacy_urgency")
     @classmethod
-    def _urgency_known(cls, v: str) -> str:
-        if v not in URGENCY_LEVELS:
+    def _urgency_known(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in URGENCY_LEVELS:
             raise ValueError(f"expected_urgency must be one of {URGENCY_LEVELS}, got {v!r}")
         return v
 

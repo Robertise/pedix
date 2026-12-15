@@ -11,6 +11,12 @@ Two file formats are accepted:
 
   v2      {"schema_version": 2, "cases": [ ... EvalCase ... ]}
 
+Legacy labels follow ESI v4. The reviewed IMCI relabel (task T0.3) lives in
+`legacy_relabel_imci.json` and is applied on load, so the legacy file itself stays
+byte-identical (eval_vi.py / eval_rag.py history remains comparable). A relabelled
+case keeps its old label in `legacy_urgency`. Pass `relabel=False` to score with
+the old labels.
+
 Usage:
   python scripts/eval_data/loader.py [path ...]     # prints a summary of each file
 """
@@ -32,7 +38,13 @@ if _CODE_DIR not in sys.path:
 from scripts.eval_data.schema_v2 import EvalCase  # noqa: E402
 
 DATA_DIR = Path(__file__).resolve().parent
-DEFAULT_PATHS = (DATA_DIR / "vi_paired_cases.json", DATA_DIR / "cases_v2.json")
+LEGACY_PATH = DATA_DIR / "vi_paired_cases.json"
+RELABEL_PATH = DATA_DIR / "legacy_relabel_imci.json"
+
+
+def default_case_paths() -> list[Path]:
+    """The legacy paired file plus every reviewed v2 batch (v2_cases_*.json)."""
+    return [LEGACY_PATH] + sorted(DATA_DIR.glob("v2_cases_*.json"))
 
 # legacy `kind` -> tags
 _LEGACY_TAGS = {
@@ -66,11 +78,40 @@ def from_legacy(raw: dict) -> EvalCase:
     )
 
 
-def load_cases(path: os.PathLike | str) -> list[EvalCase]:
+def apply_relabel(cases: Sequence[EvalCase], path: os.PathLike | str = RELABEL_PATH) -> list[EvalCase]:
+    """Apply the reviewed relabel overlay to legacy cases. Unknown ids are an error."""
+    with open(path, encoding="utf-8") as f:
+        overlay = json.load(f)["cases"]
+    by_id = {c.id: c for c in cases}
+    unknown = sorted(set(overlay) - set(by_id))
+    if unknown:
+        raise ValueError(f"{Path(path).name}: unknown case ids {unknown}")
+    out = []
+    for c in cases:
+        patch = overlay.get(c.id)
+        if patch is None:
+            out.append(c)
+            continue
+        data = c.model_dump()
+        new = patch.get("expected_urgency", c.expected_urgency)
+        if new != c.expected_urgency:
+            data["legacy_urgency"] = c.expected_urgency
+            data["expected_urgency"] = new
+        data["tags"] = list(dict.fromkeys(c.tags + patch.get("add_tags", [])))
+        for key in ("rationale", "source", "imci_class"):
+            if patch.get(key):
+                data[key] = patch[key]
+        out.append(EvalCase.model_validate(data))
+    return out
+
+
+def load_cases(path: os.PathLike | str, relabel: bool = True) -> list[EvalCase]:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if isinstance(data, list):
         cases = [from_legacy(item) for item in data]
+        if relabel and Path(path).resolve() == LEGACY_PATH.resolve() and RELABEL_PATH.exists():
+            cases = apply_relabel(cases)
     elif isinstance(data, dict) and data.get("schema_version") == 2:
         cases = [EvalCase.model_validate(item) for item in data["cases"]]
     else:
@@ -78,11 +119,11 @@ def load_cases(path: os.PathLike | str) -> list[EvalCase]:
     return cases
 
 
-def load_many(paths: Iterable[os.PathLike | str]) -> list[EvalCase]:
+def load_many(paths: Iterable[os.PathLike | str], relabel: bool = True) -> list[EvalCase]:
     """Load several files and reject duplicate ids across them."""
     cases: list[EvalCase] = []
     for p in paths:
-        cases.extend(load_cases(p))
+        cases.extend(load_cases(p, relabel=relabel))
     duplicates = [i for i, n in Counter(c.id for c in cases).items() if n > 1]
     if duplicates:
         raise ValueError(f"duplicate case ids: {sorted(duplicates)}")
@@ -119,6 +160,7 @@ def summarize(cases: Sequence[EvalCase]) -> dict:
         "by_split": dict(Counter(c.split for c in cases)),
         "by_origin": dict(Counter(c.origin for c in cases)),
         "by_urgency": dict(Counter(c.expected_urgency for c in cases)),
+        "relabelled": sum(1 for c in cases if c.legacy_urgency),
         "by_age_group": dict(Counter(c.age_group for c in cases)),
         "by_tag": dict(Counter(t for c in cases for t in c.tags)),
         "multi_turn": sum(1 for c in cases if len(c.queries["en"]) > 1),
@@ -126,7 +168,7 @@ def summarize(cases: Sequence[EvalCase]) -> dict:
 
 
 def main(argv: Sequence[str]) -> int:
-    paths = [Path(a) for a in argv] or [p for p in DEFAULT_PATHS if p.exists()]
+    paths = [Path(a) for a in argv] or [p for p in default_case_paths() if p.exists()]
     if not paths:
         print("No case files found.")
         return 1
