@@ -265,7 +265,7 @@
       "age_group": "young_infant",
       "age_days": 35,
       "expected_urgency": "urgent",
-      "imci_class": "possible serious bacterial infection (fast breathing >= 60/min under 2 months)",
+      "imci_class": "A3 pneumonia (yellow): fast breathing 60/min or more at 7-59 days, raised to urgent by Q1",
       "split": "dev",
       "tags": [],
       "queries": {
@@ -282,8 +282,8 @@
         "respiratory",
         "young infant"
       ],
-      "rationale": "Respiratory rate 60 or more under 2 months is a PSBI sign: pink, no danger sign, so urgent.",
-      "source": "WHO IMCI 2014 sick young infant chart (logic only)"
+      "rationale": "WHO 2019 classes fast breathing (60/min or more) at 7-59 days with no other sign as pneumonia (A3, yellow), not serious infection. Pedix raises A3 to urgent (decision Q1), so the label stays urgent.",
+      "source": "WHO 2019 sick young infant chart booklet p.1; Pedix decision Q1 (T1.2)"
     },
     {
       "id": "v2_011",
@@ -665,11 +665,9 @@
       "age_group": "preschool",
       "age_days": 1800,
       "expected_urgency": "emergency",
-      "imci_class": "outside IMCI (suspected meningitis)",
+      "imci_class": "B10 very severe febrile disease (stiff neck), raised to emergency by Q2",
       "split": "test",
-      "tags": [
-        "outside_imci"
-      ],
+      "tags": [],
       "queries": {
         "en": [
           "My 5-year-old has a bad headache, a stiff neck and light hurts her eyes, with a fever of 39°C."
@@ -684,8 +682,8 @@
         "photophobia",
         "emergency"
       ],
-      "rationale": "Classic meningeal triad: emergency.",
-      "source": "WHO Pocket Book of Hospital Care for Children"
+      "rationale": "Fever with a stiff neck is very severe febrile disease (B10, pink); Pedix raises it to emergency for suspected meningitis (decision Q2). Headache and photophobia complete the classic meningeal picture.",
+      "source": "WHO IMCI 2014 sick child chart booklet p.4 (logic only); Pedix decision Q2 (T1.2)"
     },
     {
       "id": "v2_025",
