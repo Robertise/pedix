@@ -1,0 +1,125 @@
+"""Tests for eval case schema v2 and the loader (scripts/eval_data)."""
+
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from scripts.eval_data import loader
+from scripts.eval_data.schema_v2 import EvalCase
+
+LEGACY = Path(loader.DATA_DIR) / "vi_paired_cases.json"
+
+
+def _case(**over):
+    base = dict(
+        id="v2_001",
+        kind="near_miss",
+        age_group="infant",
+        expected_urgency="soon",
+        split="dev",
+        queries={"en": ["My 8-month-old has a mild cough."], "vi": ["Bé 8 tháng ho nhẹ."]},
+        expected_keywords=["cough"],
+        rationale="Mild cough, feeding well, no breathing difficulty.",
+        source="IMCI 2014 cough or cold (green)",
+    )
+    base.update(over)
+    return base
+
+
+def test_legacy_file_loads_and_is_valid():
+    cases = loader.load_cases(LEGACY)
+    assert len(cases) == 30
+    assert all(c.origin == "legacy" for c in cases)
+    assert all(set(c.queries) == {"en", "vi"} for c in cases)
+    assert len({c.id for c in cases}) == 30
+
+
+def test_legacy_split_is_stable_and_uses_both_splits():
+    first = [c.split for c in loader.load_cases(LEGACY)]
+    second = [c.split for c in loader.load_cases(LEGACY)]
+    assert first == second
+    assert {"dev", "test"} == set(first)
+    assert loader.legacy_split("tc_001") == loader.legacy_split("tc_001")
+
+
+def test_legacy_kinds_become_tags():
+    by_id = {c.id: c for c in loader.load_cases(LEGACY)}
+    assert "no_diacritics" in by_id["vx_01"].tags or any(
+        "no_diacritics" in c.tags for c in by_id.values()
+    )
+
+
+def test_valid_v2_case():
+    c = EvalCase.model_validate(_case())
+    assert c.first_turn("vi").startswith("Bé")
+    assert c.turns("en") == ["My 8-month-old has a mild cough."]
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"expected_urgency": "panic"},
+        {"age_group": "teen"},
+        {"queries": {"en": ["only english"]}},
+        {"queries": {"en": [" "], "vi": ["x"]}},
+        {"queries": {"en": ["a", "b"], "vi": ["a"]}},
+        {"expected_keywords": []},
+        {"rationale": ""},
+        {"source": ""},
+        {"split": "validation"},
+        {"tags": ["not_a_tag"]},
+    ],
+)
+def test_invalid_cases_rejected(override):
+    with pytest.raises(ValidationError):
+        EvalCase.model_validate(_case(**override))
+
+
+def test_age_days_must_match_age_group():
+    EvalCase.model_validate(_case(age_days=200))  # infant: 91 to 365 days
+    with pytest.raises(ValidationError):
+        EvalCase.model_validate(_case(age_days=10))
+
+
+def test_multi_turn_needs_tag():
+    turns = {"en": ["a", "b"], "vi": ["a", "b"]}
+    with pytest.raises(ValidationError):
+        EvalCase.model_validate(_case(queries=turns))
+    c = EvalCase.model_validate(_case(queries=turns, tags=["multi_turn"]))
+    assert len(c.turns("vi")) == 2
+
+
+def test_v2_file_and_duplicate_detection(tmp_path):
+    p = tmp_path / "cases_v2.json"
+    p.write_text(json.dumps({"schema_version": 2, "cases": [_case(), _case(id="v2_002")]}), encoding="utf-8")
+    assert [c.id for c in loader.load_cases(p)] == ["v2_001", "v2_002"]
+
+    dup = tmp_path / "dup.json"
+    dup.write_text(json.dumps({"schema_version": 2, "cases": [_case()]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        loader.load_many([p, dup])
+
+
+def test_unknown_format_rejected(tmp_path):
+    p = tmp_path / "bad.json"
+    p.write_text(json.dumps({"cases": []}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        loader.load_cases(p)
+
+
+def test_select_filters():
+    cases = loader.load_cases(LEGACY)
+    dev = loader.select(cases, split="dev")
+    test = loader.select(cases, split="test")
+    assert len(dev) + len(test) == len(cases)
+    assert [c.id for c in loader.select(cases, only=["tc_001", "tc_002"])] == ["tc_001", "tc_002"]
+    tagged = loader.select(cases, tags=["no_diacritics"])
+    assert tagged and all("no_diacritics" in c.tags for c in tagged)
+
+
+def test_summarize_counts():
+    s = loader.summarize(loader.load_cases(LEGACY))
+    assert s["cases"] == 30
+    assert sum(s["by_split"].values()) == 30
