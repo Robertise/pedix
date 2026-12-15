@@ -18,3 +18,4 @@ pytest
 pytest-asyncio
 pyyaml
 email-validator
+langgraph>=1.3
