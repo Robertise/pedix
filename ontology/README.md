@@ -17,8 +17,15 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `loader.py` | Reads `src/*.yaml`, checks references, subClassOf cycles and the core vocabulary |
 | `src/meta.yaml` | Name, semver `version`, `schema_version` |
 | `src/core.yaml` | Age windows, urgency levels, care settings, actions, IMCI colour to urgency mapping |
+| `src/sources.yaml` | Evidence sources cited by records (WHO 2019 young infant, IMCI 2014, Pocket Book 2013, Pedix decisions) |
+| `src/danger_signs.yaml` | Danger signs (emergency set of decision D1) and the findings that take over every Stage 0 keyword |
+| `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
+| `reports/stage0_coverage.md` | Generated coverage report (a test fails when it is out of date) |
 
-Every record needs `id` (`PO:snake_case`) and `type`. Labels need both `en` and `vi`; Vietnamese
+Every record needs `id` (`PO:snake_case`) and `type`. Findings carry `observability`:
+`reported` (a parent can say it), `guided` (a parent can check it with instructions) or `clinician`
+(never asked). A `DangerSign` lists in `emergencyFor` the IMCI bands where it alone means emergency.
+Labels need both `en` and `vi`; Vietnamese
 aliases should include no-diacritics variants ("sot" for "sốt").
 
 ## YAML pitfall
