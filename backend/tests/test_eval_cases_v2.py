@@ -132,8 +132,10 @@ def test_relabel_overlay_applied_by_default():
     assert by_id["tc_005"].expected_urgency == "soon"
     assert by_id["tc_006"].expected_urgency == "urgent"
     assert by_id["vx_02"].expected_urgency == "urgent"
+    assert by_id["vx_05"].expected_urgency == "self_care"   # decision Q6: IMCI green fever
+    assert by_id["vx_05"].legacy_urgency == "soon"
     changed = [c for c in by_id.values() if c.legacy_urgency is not None]
-    assert len(changed) == 5
+    assert len(changed) == 6
     assert all(c.legacy_urgency != c.expected_urgency for c in changed)
     assert "outside_imci" in by_id["tc_007"].tags
     assert "ambiguous" in by_id["tc_010"].tags
