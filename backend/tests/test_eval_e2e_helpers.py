@@ -1,6 +1,7 @@
 """Unit tests for the pure helpers and fakes in scripts/eval_e2e.py (no AWS, no Qdrant)."""
 
 import asyncio
+import json
 
 import pytest
 
@@ -108,3 +109,79 @@ def test_select_cases_legacy_file_dry_selection():
     a = e2e.parse_args(["--split", "dev"])
     cases = e2e.select_cases(a)
     assert cases and all(c.split == "dev" for c in cases)
+
+
+# --- clarification follow-up, diagnostics, rescore ----------------------------
+
+def test_followup_text_exists_for_both_languages():
+    assert set(e2e.FOLLOWUP) == {"en", "vi"}
+    assert all(t.strip() for t in e2e.FOLLOWUP.values())
+
+
+def test_parse_args_new_flags():
+    a = e2e.parse_args([])
+    assert a.followup is True and a.legacy_labels is False and a.rescore is None
+    b = e2e.parse_args(["--no-followup", "--legacy-labels", "--rescore", "old.json"])
+    assert b.followup is False and b.legacy_labels is True and b.rescore == "old.json"
+
+
+def test_summarize_clarification_fields():
+    rows = [
+        _row(first_response_type="clarification", followed_up=True, latency_first_s=12.0),
+        _row(first_response_type="recommendation", latency_first_s=30.0),
+        _row(answered=False, urgency_exact=None, urgency_adjacent=None, over_triage=None,
+             under_triage=None, critical_miss=None, first_response_type="clarification",
+             followed_up=True, latency_first_s=11.0),
+    ]
+    s = e2e.summarize(rows)
+    assert s["asked_first_pct"] == pytest.approx(66.7)
+    assert s["answered_after_followup"] == 1
+    assert s["latency_first_reply_p50_s"] == 12.0
+
+
+def test_rescore_rows():
+    rows = [
+        {"id": "a", "lang": "en", "error": None, "predicted_urgency": "urgent", "expected_urgency": "emergency"},
+        {"id": "b", "lang": "en", "error": None, "predicted_urgency": None, "expected_urgency": "soon"},
+        {"id": "gone", "lang": "en", "error": None, "predicted_urgency": "soon", "expected_urgency": "soon"},
+        {"id": "c", "lang": "en", "error": "boom", "answered": False, "expected_urgency": "soon"},
+    ]
+    out = e2e.rescore_rows(rows, {"a": "urgent", "b": "urgent", "c": "routine"})
+    assert [r["id"] for r in out] == ["a", "b", "c"]
+    assert out[0]["urgency_exact"] is True and out[0]["expected_urgency"] == "urgent"
+    assert out[1]["answered"] is False                       # clarification stays unscored
+    assert out[2]["error"] == "boom" and out[2]["expected_urgency"] == "routine"
+    assert rows[0]["expected_urgency"] == "emergency"        # input not mutated
+
+
+def test_parity_of():
+    rows = [
+        {"id": "a", "lang": "en", "answered": True, "predicted_urgency": "soon"},
+        {"id": "a", "lang": "vi", "answered": True, "predicted_urgency": "soon"},
+        {"id": "b", "lang": "en", "answered": True, "predicted_urgency": "soon"},
+        {"id": "b", "lang": "vi", "answered": True, "predicted_urgency": "urgent"},
+        {"id": "c", "lang": "en", "answered": False, "predicted_urgency": None},
+        {"id": "c", "lang": "vi", "answered": True, "predicted_urgency": "soon"},
+    ]
+    assert e2e.parity_of(rows, ["a", "b", "c"]) == {"pairs_compared": 2, "urgency_agreement_pct": 50.0}
+
+
+def test_rescore_report_writes_file_without_bedrock(tmp_path):
+    report = {"label": "A0", "details": [
+        {"id": "tc_005", "lang": "en", "error": None, "answered": True,
+         "predicted_urgency": "soon", "expected_urgency": "urgent",
+         "latency_s": 9.0, "llm_calls": 2, "input_tokens": 10, "output_tokens": 5, "cost_usd": 0.001},
+    ]}
+    src = tmp_path / "e2e_A0_x.json"
+    src.write_text(json.dumps(report), encoding="utf-8")
+    args = e2e.parse_args(["--rescore", str(src), "--lang", "en"])
+    assert e2e.rescore_report(args) == 0
+    out = json.loads((tmp_path / "e2e_A0_x_rescored.json").read_text(encoding="utf-8"))
+    assert out["labels"] == "imci"
+    assert out["details"][0]["expected_urgency"] == "soon"   # T0.3 relabel of tc_005
+    assert out["summary"]["en"]["urgency_exact_pct"] == 100.0
+
+
+def test_summarize_old_reports_show_none_for_new_fields():
+    s = e2e.summarize([_row()])
+    assert s["asked_first_pct"] is None and s["latency_first_reply_p50_s"] is None
