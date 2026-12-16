@@ -15,6 +15,7 @@ r.age_days         # 240
 | `matcher.py` | Text to concepts with a status (present, absent, unknown); whole words, longest phrase first, tone marks respected |
 | `lexicon.py` | The cue words as data: negation, uncertainty, resolution, words that stop a negation |
 | `engine.py` | Rule engine: finding statuses and measurements in, urgency, fired rules with sources, next questions out |
+| `graph.py` | Graph queries: `expand` (concepts to retrieve evidence for), `trace` (nodes and links behind one answer), `explain`, `path` |
 | `measure.py` | Temperature, breathing rate, oxygen, weight, feeds a day and how many days a symptom has lasted |
 
 ## Rules the matcher follows
