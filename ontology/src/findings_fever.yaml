@@ -28,6 +28,25 @@
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: "less than 35.5 C = possible serious bacterial infection"}
 
+- id: PO:fd_high_fever
+  type: Finding
+  subClassOf: [PO:fd_fever]
+  label: {en: high fever (39 C or more), vi: sốt cao (từ 39°C trở lên)}
+  alt:
+    en: [very high fever, burning up, very hot to the touch]
+    vi: [sốt cao, sốt rất cao, nóng hầm hập]
+  definition:
+    en: Temperature of 39 C or more. The Pocket Book gives paracetamol only when such a fever distresses the child.
+    vi: Nhiệt độ từ 39°C trở lên. Pocket Book chỉ cho paracetamol khi sốt cao làm trẻ khó chịu.
+  # Added in T1.5b for the medication rules (PO:med_paracetamol). A parent's "sốt cao" without
+  # a number also lands here; a measured temperature below 39 overrides the word.
+  observability: reported
+  thresholds:
+    - {measure: temperature, unit: C, gte: 39.0}
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s4.3, note: "relieve high fever (39 C or more) with paracetamol if it causes distress"}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: child is very hot"}
+
 - id: PO:fd_fever_over_2_days
   type: Finding
   subClassOf: [PO:fd_fever]

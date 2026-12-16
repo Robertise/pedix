@@ -1,0 +1,163 @@
+# PedOnto medications (task T1.5b).
+#
+# Pedix never gives doses. These records let the Medication agent (T3.3) and the MCP tool
+# check_medication answer one question: is there a recorded reason NOT to give this medicine
+# at home to this child? Ontology.medication_cautions(med_id, age_days, present_findings)
+# returns the reasons. The OpenFDA lookup (openfdaName) adds label warnings on top.
+#
+#   contraindicatedFor  AgeGroup ids where it should not be given at home
+#   minAgeDays          not below this age (months = 30 days, years = 365, as the age parser)
+#   avoidWith           Finding ids; a subclass counts (black stool is a kind of bleeding)
+#
+# Sources: WHO Pocket Book 2013 (paraphrased) and U.S. FDA safety communications (public
+# domain). Brand names are synonyms only so the matcher recognises them; common brands in
+# Vietnam are included (Hapacol, Efferalgan, Terpin-Codein, Oresol).
+
+# ------------------------------------------------------------ fever and pain
+
+- id: PO:med_paracetamol
+  type: Medication
+  label: {en: paracetamol (acetaminophen), vi: paracetamol}
+  alt:
+    en: [acetaminophen, tylenol, calpol, panadol]
+    vi: [hapacol, efferalgan, panadol, para]
+  # "para" is how many Vietnamese parents name it ("cho bé uống para").
+  definition:
+    en: Used for high fever (39 C or more) that distresses the child or for pain. Not to bring down fever in an infant under 2 months, who needs to be seen instead.
+    vi: Dùng khi sốt cao (từ 39°C) làm trẻ khó chịu hoặc khi đau. Không dùng để hạ sốt cho trẻ dưới 2 tháng; trẻ cần được khám.
+  # "thuốc hạ sốt" is not a synonym: it can mean any antipyretic, including ibuprofen.
+  contraindicatedFor: [PO:band_young_infant, PO:age_young_infant]
+  openfdaName: acetaminophen
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s3.9.4, note: do not use antipyretics such as paracetamol to control fever in young infants}
+    - {source: PO:src_who_pocket_book_2013, page: s4.3, note: "fever of 39 C or more causing distress: paracetamol"}
+    - {source: PO:src_pedix_decisions, page: D2c, note: "fever up to 90 days needs a clinician within hours (v2_008), so no home antipyretic"}
+
+- id: PO:med_ibuprofen
+  type: Medication
+  label: {en: ibuprofen, vi: ibuprofen}
+  alt:
+    en: [advil, motrin, nurofen]
+    vi: [thuốc ibuprofen, siro ibuprofen]
+  contraindicatedFor: [PO:band_young_infant, PO:age_young_infant]
+  # Vietnam is a dengue area: fever for more than 2 days already means suspected dengue (T1.2 C9).
+  # A non-blanching rash is bleeding under the skin.
+  avoidWith: [PO:fd_suspected_dengue, PO:fd_fever_over_2_days, PO:fd_bleeding, PO:ds_non_blanching_rash]
+  openfdaName: ibuprofen
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: do not give aspirin or ibuprofen in dengue as they may aggravate bleeding}
+    - {source: PO:src_who_pocket_book_2013, page: s3.9.4, note: no antipyretics for fever in young infants}
+    - {source: PO:src_pedix_decisions, page: D2c}
+
+- id: PO:med_aspirin
+  type: Medication
+  label: {en: aspirin, vi: aspirin}
+  alt:
+    en: [acetylsalicylic acid]
+    vi: [axit acetylsalicylic, aspegic]
+  # Reye syndrome age limits are not in the sources read so far; add with a source at gate G1.
+  contraindicatedFor: [PO:band_young_infant, PO:age_young_infant]
+  avoidWith: [PO:fd_suspected_dengue, PO:fd_fever_over_2_days, PO:fd_bleeding, PO:ds_non_blanching_rash]
+  openfdaName: aspirin
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s6.10, note: do not give aspirin or ibuprofen in dengue}
+    - {source: PO:src_who_pocket_book_2013, page: s1.5, note: aspirin ingestion always needs admission}
+
+# ------------------------------------------------------------ cough and cold
+
+- id: PO:med_codeine
+  type: Medication
+  label: {en: codeine (in cough or pain medicines), vi: codein (trong thuốc ho hoặc giảm đau)}
+  alt:
+    en: [codeine cough syrup, cough medicine with codeine]
+    vi: [terpin codein, thuốc ho có codein, siro ho có codein]
+  minAgeDays: 4380          # under 12 years
+  openfdaName: codeine
+  supportedBy:
+    - {source: PO:src_fda_codeine_2017, note: contraindicated for pain or cough in children younger than 12 years}
+    - {source: PO:src_who_pocket_book_2013, page: s4.3, note: remedies containing codeine or its derivatives may be harmful}
+
+- id: PO:med_cough_cold_combination
+  type: Medication
+  label: {en: cough and cold medicine with a decongestant or antihistamine, vi: thuốc ho cảm có chất chống nghẹt mũi hoặc kháng histamin}
+  alt:
+    en: [cold medicine, cough and cold medicine, decongestant, antihistamine syrup]
+    vi: [thuốc ho cảm, siro ho cảm, thuốc cảm cúm trẻ em, thuốc chống nghẹt mũi, siro kháng histamin]
+  minAgeDays: 720           # under 2 years ("24 months" parses to 720 days)
+  supportedBy:
+    - {source: PO:src_fda_cough_cold_children, note: "under 2 years: no cough and cold product with a decongestant or antihistamine (convulsions, fast heart rate, deaths reported)"}
+    - {source: PO:src_who_pocket_book_2013, page: s4.3, note: "no remedies with atropine, codeine or alcohol for cough or cold"}
+    - {source: PO:src_who_pocket_book_2013, page: s4.7, note: "pertussis: no cough suppressants, sedatives, mucolytics or antihistamines"}
+
+- id: PO:med_decongestant_nose_drops
+  type: Medication
+  label: {en: decongestant nose drops, vi: thuốc nhỏ mũi co mạch}
+  alt:
+    en: [medicated nose drops, xylometazoline, oxymetazoline, otrivin]
+    vi: [naphazolin, thuốc nhỏ mũi naphazolin, thuốc xịt mũi co mạch]
+  # Saline drops ("nước muối sinh lý") are not this medicine and are fine to use.
+  contraindicatedFor: [PO:band_young_infant, PO:band_child]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s4.3, note: "cough or cold: do not give medicated nose drops"}
+
+- id: PO:med_benzocaine_teething
+  type: Medication
+  label: {en: benzocaine teething gel, vi: gel bôi mọc răng chứa benzocain}
+  alt:
+    en: [teething gel, numbing gel for teething, orajel]
+    vi: [gel bôi lợi mọc răng, kem bôi mọc răng, benzocain]
+  minAgeDays: 720           # under 2 years
+  openfdaName: benzocaine
+  supportedBy:
+    - {source: PO:src_fda_benzocaine_2018, note: "not for infants and children under 2 years (methemoglobinemia)"}
+
+# ------------------------------------------------------------ diarrhoea and vomiting
+
+- id: PO:med_antidiarrhoeal
+  type: Medication
+  label: {en: antidiarrhoeal medicine (e.g. loperamide), vi: thuốc cầm tiêu chảy (ví dụ loperamid)}
+  alt:
+    en: [loperamide, imodium, anti-diarrhea medicine]
+    vi: [loperamid, thuốc cầm ỉa chảy, thuốc cầm đi ngoài]
+  avoidWith: [PO:fd_diarrhoea, PO:fd_blood_in_stool]
+  openfdaName: loperamide
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: ch5, note: antidiarrhoeal drugs should not be given to young children with diarrhoea or dysentery}
+
+- id: PO:med_antiemetic
+  type: Medication
+  label: {en: anti-vomiting medicine, vi: thuốc chống nôn}
+  alt:
+    en: [antiemetic, domperidone, metoclopramide]
+    vi: [domperidon, motilium, metoclopramid, primperan]
+  avoidWith: [PO:fd_diarrhoea, PO:fd_blood_in_stool]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: ch5, note: anti-emetics should not be given to young children with diarrhoea or dysentery}
+
+- id: PO:med_ors
+  type: Medication
+  label: {en: oral rehydration solution (ORS), vi: dung dịch bù nước (ORS)}
+  alt:
+    en: [ors, oral rehydration salts, rehydration solution, pedialyte]
+    vi: [oresol, gói bù nước, hydrite, nước bù điện giải]
+  definition:
+    en: The first treatment for diarrhoea at home. No recorded reason to withhold it.
+    vi: Cách xử trí đầu tiên cho tiêu chảy tại nhà. Không có lý do nào được ghi để tránh dùng.
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: plans A and B for diarrhoea}
+    - {source: PO:src_who_pocket_book_2013, page: s5.2}
+
+- id: PO:med_zinc
+  type: Medication
+  label: {en: zinc supplement, vi: bổ sung kẽm}
+  alt:
+    en: [zinc, zinc syrup, zinc tablets]
+    vi: [siro kẽm, viên kẽm, cốm kẽm]
+  # Bare "kẽm" folds to "kem" (cream, ice cream) and "uống kẽm" to "uống kém" (drinks
+  # poorly, PO:fd_drinks_poorly), so neither is listed.
+  definition:
+    en: Given with ORS for diarrhoea in children from 2 months. No recorded reason to withhold it.
+    vi: Dùng cùng ORS khi tiêu chảy ở trẻ từ 2 tháng. Không có lý do nào được ghi để tránh dùng.
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+    - {source: PO:src_who_pocket_book_2013, page: s5.2}

@@ -32,8 +32,37 @@
 
 - id: PO:src_pedix_decisions
   type: EvidenceSource
-  title: "Pedix clinical design decisions D1-D3 (T0.3) and Q1-Q5 (T1.2), approved by the project owner"
+  title: "Pedix clinical design decisions D1-D3 (T0.3), Q1-Q6 (T1.2, T0.4) and outside-IMCI scope notes; decisions approved by the project owner, scope notes reviewed at gate G1"
   publisher: Pedix project
   year: 2026
   license: Project document
+  usage: reference
+
+# U.S. FDA drug safety communications (T1.5b). Works of the U.S. Government are in the
+# public domain; Pedix paraphrases and links them. Used only to say when NOT to give a
+# medicine at home.
+- id: PO:src_fda_codeine_2017
+  type: EvidenceSource
+  title: "FDA restricts use of prescription codeine pain and cough medicines and tramadol medicines in children (Drug Safety Communication, 20 April 2017)"
+  publisher: U.S. Food and Drug Administration
+  year: 2017
+  url: https://www.fda.gov/drugs/fda-drug-safety-podcasts/fda-drug-safety-podcast-fda-restricts-use-prescription-codeine-pain-and-cough-medicines-and-tramadol
+  license: Public domain (U.S. Government work)
+  usage: reference
+
+- id: PO:src_fda_cough_cold_children
+  type: EvidenceSource
+  title: "Frequently asked questions: children's cough and cold medicines"
+  publisher: U.S. Food and Drug Administration
+  url: https://www.fda.gov/drugs/understanding-over-counter-medicines/frequently-asked-question-childrens-cough-and-cold-medicines
+  license: Public domain (U.S. Government work)
+  usage: reference
+
+- id: PO:src_fda_benzocaine_2018
+  type: EvidenceSource
+  title: "Safety information on benzocaine-containing products (Drug Safety Communication, 23 May 2018)"
+  publisher: U.S. Food and Drug Administration
+  year: 2018
+  url: https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/safety-information-benzocaine-containing-products
+  license: Public domain (U.S. Government work)
   usage: reference

@@ -32,7 +32,7 @@
     - {measure: cough_duration, unit: day, gt: 14}
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "2", note: cough for more than 14 days or recurrent wheeze -> assess for TB or asthma}
-    - {source: PO:src_who_pocket_book_2013, page: "s4.2, s4.8", note: "chronic cough = more than 30 days (TB work-up)"}
+    - {source: PO:src_who_pocket_book_2013, page: "s4.6, s4.8", note: "chronic cough = 30 days or more (s4.6), tuberculosis work-up (s4.8)"}
 
 - id: PO:fd_barking_cough
   type: Finding

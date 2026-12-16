@@ -95,6 +95,26 @@ class Ontology:
                 return t
         return None
 
+    def medication_cautions(self, med_id: str, age_days: int, present: Iterable[str] = ()) -> list[str]:
+        """Why `med_id` should not be given at home to this child; empty list = no recorded caution.
+
+        `present` holds Finding ids known to be present. A finding counts when it or any of
+        its subclasses is present (black stool is a kind of bleeding). Returns readable
+        reasons such as "age: under 720 days" or "avoid with: PO:fd_suspected_dengue".
+        """
+        med = self.records[med_id]
+        reasons: list[str] = []
+        for a in med.contraindicatedFor:
+            if self.records[a].contains(age_days):
+                reasons.append(f"age group: {a}")
+        if med.minAgeDays is not None and age_days < med.minAgeDays:
+            reasons.append(f"age: under {med.minAgeDays} days")
+        expanded = {p for f in present for p in ({f} | self.ancestors(f))}
+        for f in med.avoidWith:
+            if f in expanded:
+                reasons.append(f"avoid with: {f}")
+        return reasons
+
     def urgency_for(self, color: str, general_danger_sign: bool = False) -> UrgencyLevel:
         """The Pedix urgency for an IMCI colour (the reviewed mapping table in core.yaml)."""
         for m in self.by_type("ColorMapping"):
@@ -216,6 +236,10 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
         elif isinstance(r, Medication):
             for t in r.contraindicatedFor:
                 ref(r, "contraindicatedFor", t, ("AgeGroup",))
+            for t in r.avoidWith:
+                ref(r, "avoidWith", t, FINDING_TYPES)
+            if not r.supportedBy:
+                problems.append(f"{origin[r.id]}: {r.id}: a Medication needs a source (supportedBy)")
             for c in r.supportedBy:
                 ref(r, "supportedBy.source", c.source, ("EvidenceSource",))
         elif isinstance(r, ColorMapping):

@@ -1,0 +1,134 @@
+# PedOnto findings, part 2c: feeding, growth and nutrition (task T1.5b).
+#
+# Young infant feeding problems follow T1.2 row A13 (WHO 2019 p5-6); poor attachment,
+# poor feeding and "not eating" were already taken over from Stage 0 in danger_signs.yaml.
+# Acute malnutrition follows IMCI 2014 p6 (rows B19-B22) and the ETAT priority signs
+# "visible severe wasting" and "oedema of both feet" (C8). Weight-for-height and MUAC need
+# a scale or a tape, so they are clinician-only and never asked.
+
+# ------------------------------------------------------------ breastfeeding (under 2 months)
+
+- id: PO:fd_ineffective_suckling
+  type: Finding
+  label: {en: not suckling effectively, vi: mút bú không hiệu quả}
+  alt:
+    en: [weak suck, sucking weakly, sucks weakly]
+    vi: [bú yếu, mút yếu, mút không hiệu quả, bú không có lực]
+  definition:
+    en: The baby sucks without slow, deep sucks and pauses, so little milk goes in.
+    vi: Bé mút nhưng không có những nhịp mút chậm, sâu và nghỉ, nên sữa vào rất ít.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: feeding problem (yellow)}
+
+- id: PO:fd_few_breastfeeds
+  type: Finding
+  label: {en: fewer than 8 breastfeeds in 24 hours, vi: bú mẹ dưới 8 cữ trong 24 giờ}
+  alt:
+    en: [few feeds, feeding less often, only a few feeds a day]
+    vi: [bú ít cữ, ít cữ bú, cữ bú thưa]
+  observability: reported
+  thresholds:
+    - {measure: feeds_per_day, unit: /day, lt: 8}
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: less than 8 breastfeeds in 24 hours}
+
+- id: PO:fd_other_foods_drinks
+  type: Finding
+  label: {en: young infant gets other foods or drinks, vi: trẻ nhỏ được cho ăn uống thứ khác ngoài sữa mẹ}
+  alt:
+    en: [gives water, started solids, gives other foods, gives other drinks]
+    vi: [cho uống nước lọc, cho uống thêm nước, ăn dặm sớm, cho ăn bột sớm, cho ăn thứ khác]
+  definition:
+    en: Under 6 months, anything other than breast milk (water, other milk, foods) replaces breast milk.
+    vi: Dưới 6 tháng, mọi thứ khác ngoài sữa mẹ (nước, sữa khác, thức ăn) đều làm giảm lượng sữa mẹ.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: receives other foods or drinks}
+
+- id: PO:fd_oral_thrush
+  type: Finding
+  label: {en: oral thrush (white patches in the mouth), vi: tưa miệng}
+  alt:
+    en: [thrush, white patches in the mouth, white coating on the tongue]
+    vi: [tưa lưỡi, bị đẹn, đẹn miệng, nấm miệng, mảng trắng trong miệng]
+  # Bare "đẹn" folds to "den" (đen, black); "bị đẹn" and "đẹn miệng" are listed instead.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: thrush (ulcers or white patches in mouth)}
+
+- id: PO:fd_low_weight_for_age
+  type: Finding
+  label: {en: low weight for age, vi: nhẹ cân so với tuổi}
+  alt:
+    en: [underweight, weight is low for age]
+    vi: [nhẹ cân, thiếu cân, suy dinh dưỡng nhẹ cân]
+  definition:
+    en: Weight-for-age below -2 z-scores on a growth chart. Parents can repeat it from a clinic visit.
+    vi: Cân nặng theo tuổi dưới -2 độ lệch chuẩn trên biểu đồ tăng trưởng. Phụ huynh có thể kể lại từ lần khám.
+  observability: clinician
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: weight for age less than -2 z}
+
+- id: PO:fd_spitting_up
+  type: Finding
+  label: {en: spitting up small amounts after feeds, vi: trớ sữa}
+  alt:
+    en: [spit up, spits up, spitting up, posseting]
+    vi: [trớ, ọc sữa, nhả sữa, trớ sau bú]
+  definition:
+    en: Milk comes up without effort after a feed in a baby who is feeding and growing well. It is not vomiting.
+    vi: Sữa trào ra nhẹ sau bú, không gắng sức, ở bé vẫn bú tốt và tăng cân. Đây không phải nôn.
+  # Kept apart from PO:fd_vomiting on purpose (v2_006): matching "trớ" as vomiting over-triages.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; separates normal spit-up from vomiting (v2_006)"}
+
+# ------------------------------------------------------------ acute malnutrition (2 months to 5 years)
+
+- id: PO:fd_visible_severe_wasting
+  type: Finding
+  label: {en: visible severe wasting, vi: gầy mòn nặng nhìn thấy rõ}
+  alt:
+    en: [very thin, skin and bones, severely wasted, ribs showing]
+    vi: [gầy trơ xương, gầy mòn, gầy còm, gầy da bọc xương]
+  definition:
+    en: Very thin with no fat; wasted shoulders, arms, buttocks and thighs, ribs visible.
+    vi: Rất gầy, không còn mỡ; vai, tay, mông, đùi teo, nhìn rõ xương sườn.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s7.1}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: visible severe wasting"}
+
+- id: PO:fd_oedema_both_feet
+  type: Finding
+  label: {en: swelling (oedema) of both feet, vi: phù hai bàn chân}
+  alt:
+    en: [swollen feet, both feet swollen, puffy feet, pitting oedema]
+    vi: [sưng hai bàn chân, phù chân, chân phù, ấn vào chân bị lõm]
+  definition:
+    en: Pressing a thumb on the top of both feet for 3 seconds leaves a dent.
+    vi: Ấn ngón cái lên mu hai bàn chân 3 giây, bỏ ra vẫn còn vết lõm.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: severe acute malnutrition}
+    - {source: PO:src_who_pocket_book_2013, page: s7.1}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: oedema of both feet"}
+
+- id: PO:fd_low_muac
+  type: Finding
+  label: {en: MUAC below 115 mm, vi: vòng cánh tay dưới 115 mm}
+  observability: clinician
+  thresholds:
+    - {measure: muac, unit: mm, lt: 115, note: "measured from 6 months of age"}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: severe acute malnutrition}
+
+- id: PO:fd_moderately_low_muac
+  type: Finding
+  label: {en: MUAC 115 up to 125 mm, vi: vòng cánh tay từ 115 đến dưới 125 mm}
+  observability: clinician
+  thresholds:
+    - {measure: muac, unit: mm, gte: 115, lt: 125, note: "measured from 6 months of age"}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: moderate acute malnutrition}

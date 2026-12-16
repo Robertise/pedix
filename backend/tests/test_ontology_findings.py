@@ -107,15 +107,23 @@ def test_every_synonym_points_at_one_concept(onto):
 
 
 def test_ambiguous_everyday_words_are_not_synonyms(onto):
-    # "cold" means a runny nose, "fussy"/"quấy" describes most sick babies, "trớ" is normal spit-up.
+    # "cold" means a runny nose, "fussy"/"quấy" describes most sick babies.
     words = {fold(w) for r in onto.by_type("Finding", "DangerSign") for w in (*r.alt.en, *r.alt.vi)}
-    assert not {"cold", "fussy", "quay", "tro"} & words
+    assert not {"cold", "fussy", "quay"} & words
+
+
+def test_spit_up_is_its_own_concept_not_vomiting(onto):
+    # "trớ" is normal spit-up (v2_006); since T1.5b it names PO:fd_spitting_up, never vomiting.
+    owners = {r.id for r in onto.by_type("Finding", "DangerSign")
+              if "tro" in {fold(w) for w in (*r.alt.en, *r.alt.vi)}}
+    assert owners == {"PO:fd_spitting_up"}
+    assert "PO:fd_vomiting" not in onto.ancestors("PO:fd_spitting_up")
 
 
 def test_new_findings_are_not_emergency_signs(onto):
     # T1.5a adds plain findings only; emergencies stay the reviewed D1 set in danger_signs.yaml.
     new = [r for r in onto.by_type("Finding", "DangerSign") if r.id in _ids_in(T15A_FILES)]
-    assert len(new) == 35
+    assert len(new) == 36          # 35 from T1.5a + PO:fd_high_fever (T1.5b)
     assert all(r.type == "Finding" and not r.legacyFlags for r in new)
 
 

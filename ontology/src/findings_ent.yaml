@@ -1,0 +1,139 @@
+# PedOnto findings, part 2a: ear, throat and upper airway (task T1.5b).
+#
+# Ear findings follow the reviewed T1.2 rows B15-B17 (IMCI 2014 p5 logic, Pocket Book s6.7).
+# Throat and airway findings come from the Pocket Book differential table for a child with
+# an airway or breathing problem (s1.4.1). IMCI 2014 has no throat box, so sore throat,
+# drooling and a muffled voice are Pedix scope notes (outside IMCI, decision D3) that
+# exist for eval cases tc_021, v2_021 and v2_022; their rules are written in T1.7.
+# Synonyms are matched with tone marks when the message has them (README, "Synonyms and
+# the matcher"): folded, "đau họng" would also match "đau hông" (flank pain).
+
+# ------------------------------------------------------------ ear (IMCI ear problem box)
+
+- id: PO:fd_ear_pain
+  type: Finding
+  label: {en: ear pain, vi: đau tai}
+  alt:
+    en: [earache, ear ache, sore ear, ear hurts, ear is hurting]
+    vi: [đau lỗ tai, đau trong tai, nhức tai, tai bị đau]
+  # Tugging at the ear is NOT a synonym: babies do it when tired or teething.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: acute ear infection (yellow)}
+    - {source: PO:src_who_pocket_book_2013, page: s6.7.2, note: acute otitis media = ear pain or pus draining from the ear for less than 2 weeks}
+
+- id: PO:fd_ear_discharge
+  type: Finding
+  label: {en: pus or fluid draining from the ear, vi: chảy mủ tai}
+  alt:
+    en: [pus from the ear, ear discharge, ear is draining, fluid coming out of the ear, discharge from the ear]
+    vi: [tai chảy mủ, chảy nước tai, tai có mủ, tai chảy dịch, chảy dịch tai]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5"}
+    - {source: PO:src_who_pocket_book_2013, page: s6.7.2}
+
+- id: PO:fd_ear_discharge_14_days
+  type: Finding
+  subClassOf: [PO:fd_ear_discharge]
+  label: {en: ear discharge for 14 days or more, vi: chảy mủ tai từ 14 ngày trở lên}
+  alt:
+    en: [ear has been draining for weeks, chronic ear discharge]
+    vi: [chảy mủ tai kéo dài, chảy mủ tai mấy tuần, tai chảy mủ lâu ngày]
+  observability: reported
+  thresholds:
+    - {measure: ear_discharge_duration, unit: day, gte: 14}
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: chronic ear infection (yellow)}
+    - {source: PO:src_who_pocket_book_2013, page: s6.7.3, note: pus draining from the ear for 2 weeks or longer}
+
+- id: PO:fd_swelling_behind_ear
+  type: Finding
+  label: {en: tender swelling behind the ear, vi: sưng đau sau tai}
+  alt:
+    en: [swelling behind the ear, lump behind the ear, swollen behind the ear]
+    vi: [sưng sau tai, sưng phía sau tai, u sưng sau tai, sau tai sưng đỏ]
+  # Swelling in front of and below the ear ("sưng mang tai") is mumps, not this sign.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: mastoiditis (pink)}
+    - {source: PO:src_who_pocket_book_2013, page: s6.7.1, note: high fever and tender swelling behind the ear}
+
+# ------------------------------------------------------------ throat and upper airway
+
+- id: PO:fd_sore_throat
+  type: Finding
+  label: {en: sore throat, vi: đau họng}
+  alt:
+    en: [throat hurts, throat pain, painful throat, scratchy throat]
+    vi: [rát họng, viêm họng, họng bị đau, đau rát họng]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; needed for tc_021 and v2_021; rule in T1.7"}
+
+- id: PO:fd_difficulty_swallowing
+  type: Finding
+  label: {en: difficulty or pain when swallowing, vi: khó nuốt hoặc nuốt đau}
+  alt:
+    en: [trouble swallowing, difficulty swallowing, painful swallowing, hurts to swallow, cannot swallow, can't swallow]
+    vi: [khó nuốt, nuốt đau, nuốt khó, không nuốt được, đau khi nuốt]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.4.1, note: "retropharyngeal abscess: inability to swallow, high fever"}
+
+- id: PO:fd_drooling
+  type: Finding
+  label: {en: new drooling because the child cannot swallow, vi: chảy dãi vì không nuốt được}
+  alt:
+    en: [drooling, dribbling saliva]
+    vi: [chảy dãi, chảy nước dãi, chảy nước miếng]
+  definition:
+    en: Saliva running from the mouth in a child who no longer drools, usually with a sore throat. Teething babies drool normally.
+    vi: Nước dãi chảy ra ở trẻ đã hết chảy dãi, thường kèm đau họng. Trẻ đang mọc răng chảy dãi là bình thường.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; airway warning for v2_022; rule in T1.7"}
+
+- id: PO:fd_hoarse_voice
+  type: Finding
+  label: {en: hoarse voice, vi: khàn tiếng}
+  alt:
+    en: [hoarse, lost voice, raspy voice]
+    vi: [giọng khàn, mất tiếng, khàn giọng]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.4.1, note: "croup: barking cough, hoarse voice"}
+    - {source: PO:src_who_pocket_book_2013, page: s4.5.1}
+
+- id: PO:fd_muffled_voice
+  type: Finding
+  label: {en: muffled voice, vi: giọng ồm như ngậm vật trong miệng}
+  alt:
+    en: [hot potato voice, voice sounds muffled]
+    vi: [giọng ồm, giọng nói ồm ồm, nói như ngậm hột thị, nói như ngậm hạt thị]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; airway warning for v2_022; rule in T1.7"}
+
+- id: PO:fd_neck_swelling
+  type: Finding
+  label: {en: swelling of the neck, vi: sưng cổ}
+  alt:
+    en: [swollen neck, bull neck, swollen glands in the neck, neck is swollen]
+    vi: [cổ sưng to, cổ bạnh, nổi hạch cổ, sưng hạch cổ]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.4.1, note: "examination: swelling of the neck; diphtheria: bull neck"}
+
+- id: PO:fd_choking_episode
+  type: Finding
+  label: {en: sudden choking on food or a small object, vi: bị hóc hoặc sặc dị vật đột ngột}
+  alt:
+    en: [choked on, choking episode, inhaled a small object, something stuck in the throat]
+    vi: [bị hóc, hóc dị vật, mắc nghẹn, hóc đồ chơi, hóc hạt]
+  # Bare "hóc" folds to "hoc" (học, to study) and "sặc" alone is usually milk going down the
+  # wrong way in a well baby, so neither is listed on its own.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.4.1, note: "foreign body: history of sudden choking"}
+    - {source: PO:src_who_pocket_book_2013, page: s4.9}

@@ -1,0 +1,147 @@
+# PedOnto findings, part 2e: injuries, burns, poisoning and severe pain (task T1.5b).
+#
+# IMCI has no injury box. These findings come from the Pocket Book: the ETAT priority signs
+# (s1.1: trauma, poisoning, severe pain, major burns; decision Q5 makes them an urgent
+# floor, for severe trauma only), poisoning (s1.5), snake bite (s1.6) and surgical
+# injuries (s9.3). Emergency signs after an injury (unconscious, convulsions, shock,
+# breathing) are the danger signs in danger_signs.yaml; a rule combines them.
+
+# ------------------------------------------------------------ injuries
+
+- id: PO:fd_injury
+  type: Finding
+  label: {en: injury, vi: chấn thương}
+  alt:
+    en: [injured, got hurt, had a fall, fell off, fell down]
+    vi: [bị thương, bị ngã, té ngã, bị té, bị va đập]
+  # "fell" alone is not listed ("fell asleep"); bare "ngã" is too short to match safely.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3}
+
+- id: PO:fd_major_trauma
+  type: Finding
+  subClassOf: [PO:fd_injury]
+  label: {en: serious injury (major trauma), vi: chấn thương nặng}
+  alt:
+    en: [car accident, hit by a car, hit by a motorbike, fall from a height, serious injury, major trauma]
+    vi: [tai nạn giao thông, bị xe tông, bị xe đâm, ngã từ trên cao, rơi từ trên cao, tai nạn nặng]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: trauma or other urgent surgical condition"}
+    - {source: PO:src_pedix_decisions, page: Q5, note: priority signs set an urgent floor; trauma counts only when severe}
+
+- id: PO:fd_head_injury
+  type: Finding
+  subClassOf: [PO:fd_injury]
+  label: {en: head injury, vi: chấn thương đầu}
+  alt:
+    en: [hit his head, hit her head, bumped his head, bumped her head, banged his head, banged her head, head bump]
+    vi: [đập đầu, va đầu, ngã đập đầu, té đập đầu, u đầu, bị đập đầu]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3.4, note: "warning signs: lower consciousness, confusion, seizure, unequal pupils"}
+
+- id: PO:fd_suspected_fracture
+  type: Finding
+  subClassOf: [PO:fd_injury]
+  label: {en: possible broken bone, vi: nghi gãy xương}
+  alt:
+    en: [broken bone, broken arm, broken leg, arm looks bent, cannot move the arm, cannot move the leg]
+    vi: [gãy xương, gãy tay, gãy chân, tay bị biến dạng, chân bị biến dạng, không cử động được tay, không cử động được chân]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3.3, note: "pain, swelling, deformity, unnatural movement, loss of function"}
+
+# ------------------------------------------------------------ burns
+
+- id: PO:fd_burn
+  type: Finding
+  label: {en: burn or scald, vi: bỏng}
+  alt:
+    en: [burn, burned, burnt, scald, scalded]
+    vi: [bị bỏng, bị phỏng, bỏng nước sôi, bỏng lửa, bỏng dầu]
+  # "phỏng" is the southern word.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3.1}
+
+- id: PO:fd_major_burn
+  type: Finding
+  subClassOf: [PO:fd_burn]
+  label: {en: major burn, vi: bỏng nặng}
+  alt:
+    en: [large burn, severe burn, big burn]
+    vi: [bỏng rộng, bỏng diện rộng, bỏng nhiều chỗ]
+  definition:
+    en: A burn over more than 10% of the body (the child's palm is about 1%), or on the face, hands, feet, genitals, across a joint or all the way round a limb.
+    vi: Bỏng hơn 10% cơ thể (một lòng bàn tay của trẻ khoảng 1%), hoặc bỏng ở mặt, bàn tay, bàn chân, vùng kín, qua khớp hay vòng quanh chi.
+  observability: guided
+  thresholds:
+    - {measure: burn_area, unit: "%", gt: 10}
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3.1, note: "admit burns over 10% or on face, hands, feet, perineum, across joints, circumferential"}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: burns (major)"}
+
+- id: PO:fd_burn_special_area
+  type: Finding
+  subClassOf: [PO:fd_major_burn]
+  label: {en: "burn on the face, hands, feet or genitals", vi: "bỏng ở mặt, bàn tay, bàn chân hoặc vùng kín"}
+  alt:
+    en: [burn on the face, burned face, burned hand, burned hands, burned foot, burned feet, burn on the genitals]
+    vi: [bỏng mặt, bỏng bàn tay, bỏng bàn chân, bỏng vùng kín, bỏng bộ phận sinh dục]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s9.3.1}
+
+# ------------------------------------------------------------ poisoning and bites
+
+- id: PO:fd_poisoning
+  type: Finding
+  label: {en: swallowed a medicine or poison, vi: uống nhầm thuốc hoặc chất độc}
+  alt:
+    en: [poisoning, poisoned, swallowed pills, ate pills, swallowed medicine, drank medicine]
+    vi: [ngộ độc, uống nhầm thuốc, nuốt nhầm thuốc, uống nhầm, nuốt phải thuốc, ăn phải thuốc]
+  definition:
+    en: Any medicine, household chemical or plant the child may have swallowed. Iron, pesticides, paracetamol, aspirin, narcotics and antidepressants always need admission.
+    vi: Bất kỳ thuốc, hóa chất gia dụng hay cây cỏ trẻ có thể đã nuốt. Sắt, thuốc trừ sâu, paracetamol, aspirin, thuốc gây nghiện và thuốc chống trầm cảm luôn cần nhập viện.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.5, note: "admit all children who ingested iron, pesticides, paracetamol, aspirin, narcotics, antidepressants"}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: poisoning"}
+
+- id: PO:fd_corrosive_or_fuel_ingestion
+  type: Finding
+  subClassOf: [PO:fd_poisoning]
+  label: {en: swallowed a corrosive or petrol product, vi: uống phải chất ăn mòn hoặc xăng dầu}
+  alt:
+    en: [drank bleach, swallowed bleach, swallowed kerosene, drank kerosene, drank petrol, drank gasoline, swallowed drain cleaner]
+    vi: [uống phải xăng, uống phải dầu hỏa, uống nước tẩy, uống thuốc tẩy, uống chất tẩy rửa, uống phải axit]
+  definition:
+    en: Do not make the child vomit. Needs at least 6 hours of observation even if well.
+    vi: Không được gây nôn. Cần theo dõi ít nhất 6 giờ ở cơ sở y tế dù trẻ trông vẫn khỏe.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.5, note: "corrosives or petroleum products: no induced vomiting, observe 6 hours"}
+
+- id: PO:fd_snake_bite
+  type: Finding
+  label: {en: snake bite, vi: rắn cắn}
+  alt:
+    en: [bitten by a snake, snakebite]
+    vi: [bị rắn cắn, bị rắn mổ]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.6}
+
+# ------------------------------------------------------------ pain
+
+- id: PO:fd_severe_pain
+  type: Finding
+  label: {en: severe pain, vi: đau dữ dội}
+  alt:
+    en: [in a lot of pain, terrible pain, excruciating pain]
+    vi: [đau quằn quại, đau dữ lắm, đau không chịu nổi]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: pain (severe)"}

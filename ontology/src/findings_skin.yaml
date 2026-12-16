@@ -1,0 +1,96 @@
+# PedOnto findings, part 2b: skin and colour (task T1.5b).
+#
+# Skin pustules come from the young infant chart (T1.2 row A4), palmar pallor from the
+# IMCI anaemia box (B23, B24) and the ETAT priority sign "severe pallor" (C8).
+# Hives, lip or tongue swelling and chickenpox are outside IMCI (decision D3); they exist
+# for eval cases v2_020 and v2_029 and get their rules and sources in T1.7.
+# The rash findings of measles and the non-blanching rash live in findings_fever.yaml and
+# danger_signs.yaml; burns are injuries (findings_injury.yaml).
+
+- id: PO:fd_skin_pustules
+  type: Finding
+  label: {en: skin pustules, vi: mụn mủ ngoài da}
+  alt:
+    en: [pus spots on the skin, pustules, pimples with pus]
+    vi: [mụn mủ, nốt mủ trên da, mụn có mủ, da nổi mụn mủ]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection (yellow)}
+
+# ------------------------------------------------------------ pallor (anaemia, ETAT priority)
+
+- id: PO:fd_pallor
+  type: Finding
+  label: {en: looks pale, vi: da xanh xao}
+  alt:
+    en: [pale, pallor, pale skin, looks very pale]
+    vi: [xanh xao, da tái, nhợt nhạt, da nhợt]
+  definition:
+    en: Pale skin noticed by the parent. Checking the palms tells how pale (see the two kinds below).
+    vi: Phụ huynh thấy trẻ xanh, tái. Nhìn lòng bàn tay để biết mức độ (hai loại bên dưới).
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7"}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: pallor (severe)"}
+
+- id: PO:fd_severe_palmar_pallor
+  type: Finding
+  subClassOf: [PO:fd_pallor]
+  label: {en: very pale palms, vi: lòng bàn tay rất nhợt}
+  alt:
+    en: [palms are white, palms very pale]
+    vi: [lòng bàn tay trắng bệch, bàn tay trắng bệch]
+  definition:
+    en: The palm is so pale it looks white when compared with the parent's own palm.
+    vi: Lòng bàn tay nhợt tới mức gần như trắng khi so với lòng bàn tay người lớn.
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7", note: severe anaemia (pink)}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: pallor (severe)"}
+
+- id: PO:fd_some_palmar_pallor
+  type: Finding
+  subClassOf: [PO:fd_pallor]
+  label: {en: slightly pale palms, vi: lòng bàn tay hơi nhợt}
+  alt:
+    en: [palms a bit pale, palms slightly pale]
+    vi: [lòng bàn tay nhợt, bàn tay hơi nhợt]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7", note: anaemia (yellow)}
+
+# ------------------------------------------------------------ outside IMCI (decision D3)
+
+- id: PO:fd_hives
+  type: Finding
+  label: {en: hives (raised itchy welts), vi: nổi mề đay}
+  alt:
+    en: [hives, welts, urticaria, itchy welts]
+    vi: [mề đay, mày đay, nổi mẩn ngứa, nổi mề đay khắp người]
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; v2_020 (skin-only reaction); rule in T1.7"}
+
+- id: PO:fd_lip_tongue_swelling
+  type: Finding
+  label: {en: swelling of the lips or tongue, vi: sưng môi hoặc sưng lưỡi}
+  alt:
+    en: [swollen lips, lip swelling, swollen tongue, tongue swelling, lips are swelling]
+    vi: [sưng môi, môi sưng, sưng lưỡi, lưỡi sưng, môi sưng phù]
+  definition:
+    en: After a food, sting or medicine this can block the airway; with any breathing trouble it is an emergency.
+    vi: Sau khi ăn, bị côn trùng đốt hay uống thuốc, sưng môi lưỡi có thể làm tắc đường thở; kèm khó thở là cấp cứu.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; the airway part of v2_020; rule in T1.7"}
+
+- id: PO:fd_chickenpox
+  type: Finding
+  label: {en: chickenpox, vi: thủy đậu}
+  alt:
+    en: [chicken pox, varicella, itchy blisters]
+    vi: [bệnh thủy đậu, trái rạ, nổi mụn nước, mụn nước ngứa]
+  # "trái rạ" is the southern name.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; v2_029; rule in T1.7"}

@@ -92,7 +92,7 @@
 
 - id: PO:fd_severe_abdominal_pain
   type: Finding
-  subClassOf: [PO:fd_abdominal_pain]
+  subClassOf: [PO:fd_abdominal_pain, PO:fd_severe_pain]
   label: {en: severe abdominal pain, vi: đau bụng dữ dội}
   alt:
     en: [severe stomach pain, bad belly pain, terrible tummy pain, doubled over in pain]

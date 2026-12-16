@@ -69,6 +69,12 @@ MEASURES = {
     "fever_duration": "day",
     "cough_duration": "day",
     "diarrhoea_duration": "day",
+    "ear_discharge_duration": "day",
+    "jaundice_duration": "day",
+    "weight": "kg",
+    "feeds_per_day": "/day",           # breastfeeds in 24 hours
+    "muac": "mm",                      # mid-upper arm circumference
+    "burn_area": "%",                  # body surface; the child's palm is about 1 %
 }
 
 
@@ -265,8 +271,21 @@ class Classification(Concept):
 
 
 class Medication(Concept):
+    """A medicine a parent may mention or ask about. PedOnto only records when NOT to give
+    it at home; Pedix never computes doses.
+
+    contraindicatedFor  AgeGroup ids in which the medicine should not be given at home
+    minAgeDays          do not give below this age in days (months count as 30 days and
+                        years as 365, as in common/age_utils.py; "under 2 years" = 720)
+    avoidWith           Finding ids: do not give when any of them is present
+                        (e.g. ibuprofen with suspected dengue or bleeding)
+    openfdaName         generic name for the OpenFDA lookup of the Medication agent
+    """
+
     type: Literal["Medication"] = "Medication"
-    contraindicatedFor: list[str] = Field(default_factory=list)   # AgeGroup ids
+    contraindicatedFor: list[str] = Field(default_factory=list)
+    minAgeDays: Optional[int] = Field(default=None, ge=1)
+    avoidWith: list[str] = Field(default_factory=list)
     openfdaName: Optional[str] = None
     supportedBy: list[Citation] = Field(default_factory=list)
 

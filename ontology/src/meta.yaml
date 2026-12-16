@@ -2,5 +2,5 @@
 # every Pedix answer records this version and the content fingerprint.
 name: PedOnto
 description: Pediatric Triage Ontology for Pedix (EN/VI), clinical backbone WHO IMCI
-version: 0.3.0
+version: 0.4.0
 schema_version: "1.0"

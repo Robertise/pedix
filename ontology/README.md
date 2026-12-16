@@ -8,6 +8,7 @@ onto = load_ontology()                 # validates schema + cross references, ra
 onto.urgency_for("pink", general_danger_sign=True).value   # "emergency"
 onto.age_groups_for(45)                # Pedix group and IMCI band containing day 45
 onto.threshold_for("PO:fd_fast_breathing", 240).met(54)   # True: 54/min at 8 months (cut-off 50)
+onto.medication_cautions("PO:med_ibuprofen", 1200, ["PO:fd_black_stool"])  # ["avoid with: PO:fd_bleeding"]
 onto.version, onto.fingerprint()       # recorded with every answer
 ```
 
@@ -23,6 +24,12 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `src/findings_fever.yaml` | Fever cut-off companions: hypothermia, fever duration, measles signs, dengue warning signs and bleeding |
 | `src/findings_respiratory.yaml` | Cough, cough duration, barking cough, fast breathing (cut-off by age), severe chest indrawing, wheeze, nose, SpO2 |
 | `src/findings_gi.yaml` | Diarrhoea and its duration, blood in stool, vomiting, abdominal pain, the dehydration signs IMCI counts |
+| `src/findings_ent.yaml` | Ear pain and discharge (duration), swelling behind the ear, sore throat, swallowing, voice, neck swelling, choking |
+| `src/findings_skin.yaml` | Skin pustules, pallor (palms), and outside IMCI: hives, lip or tongue swelling, chickenpox |
+| `src/findings_feeding.yaml` | Young infant feeding problems, spit-up (not vomiting), wasting, oedema of both feet, MUAC |
+| `src/findings_newborn.yaml` | Jaundice (first day, palms and soles, prolonged), umbilical infection, weight under 2 kg, preterm |
+| `src/findings_injury.yaml` | Injuries, head injury, fractures, burns (major, special areas), poisoning, snake bite, severe pain |
+| `src/medications.yaml` | Medicines parents ask about, with when NOT to give them at home (age, findings); never doses |
 | `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
 | `reports/stage0_coverage.md` | Generated coverage report (a test fails when it is out of date) |
 
@@ -43,9 +50,20 @@ for cut-offs have `scheme: imci_sub` and must sit inside one IMCI band.
 ## Synonyms and the matcher
 Every synonym (folded: no tone marks, lower case) belongs to exactly one concept (a test checks
 it). Everyday words that would fire on healthy children are left out on purpose: "cold", "fussy",
-"quấy", "trớ". Short Vietnamese words become other words once tone marks are removed ("nôn" and
+"quấy". "trớ" names normal spit-up (`PO:fd_spitting_up`), never vomiting. Short Vietnamese words become other words once tone marks are removed ("nôn" and
 "non" as in "sinh non", "ói" and "ơi", "ho" and "họ"), so the matcher (T2.1) must compare with tone
 marks when the message has them and fall back to folded text only for messages typed without them.
+More pairs found in T1.5b: "đau họng" (sore throat) and "đau hông" (flank pain), "uống kẽm" (zinc)
+and "uống kém" (drinks poorly), "hóc" (choking) and "học", "đẹn" (thrush) and "đen". Such short
+words are listed only inside a longer phrase ("bị hóc", "siro kẽm"); a test checks synonyms of
+findings and medicines together.
+
+## Medicines
+A `Medication` records only reasons not to give it at home: `contraindicatedFor` (AgeGroups),
+`minAgeDays` (months = 30 days, years = 365, as the age parser) and `avoidWith` (Findings; a
+subclass counts, so black stool triggers "avoid with bleeding"). `onto.medication_cautions()`
+returns the reasons; an empty list means no recorded caution, not a recommendation or a dose.
+Every medicine cites the WHO Pocket Book or a U.S. FDA safety communication (public domain).
 
 ## YAML pitfall
 In a one-line `{en: ..., vi: ...}` mapping a comma ends the value. Quote any label that contains one:

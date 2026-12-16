@@ -1,0 +1,102 @@
+# PedOnto findings, part 2d: newborn and young infant (task T1.5b).
+#
+# Jaundice follows T1.2 rows A6-A8 (WHO 2019 p2) and Pocket Book s3.12.1; the umbilical
+# infection is half of row A4 (WHO 2019 p1); very low weight is row A12 (WHO 2019 p5-6).
+# Danger signs of the young infant (convulsions, not feeding, no movement, fast breathing,
+# hypothermia, severe chest indrawing) are already in danger_signs.yaml and the
+# fever/respiratory files.
+
+# ------------------------------------------------------------ jaundice
+
+- id: PO:fd_jaundice
+  type: Finding
+  label: {en: jaundice (yellow skin or eyes), vi: vàng da}
+  alt:
+    en: [jaundiced, yellow skin, yellow eyes, looks yellow, yellowish skin]
+    vi: [da vàng, vàng mắt, mắt vàng, lòng trắng mắt vàng, người vàng]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2"}
+    - {source: PO:src_who_pocket_book_2013, page: s3.12.1}
+
+- id: PO:fd_jaundice_first_day
+  type: Finding
+  subClassOf: [PO:fd_jaundice]
+  label: {en: jaundice that started in the first 24 hours of life, vi: vàng da xuất hiện trong 24 giờ đầu sau sinh}
+  alt:
+    en: [yellow on the first day, jaundice on day one, jaundice within 24 hours of birth]
+    vi: [vàng da ngày đầu, vàng da trong ngày đầu, vàng da ngay sau sinh, vàng da trước 24 giờ]
+  # The matcher also sets this when the baby's age is under 24 hours and jaundice is present.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2", note: severe jaundice (pink)}
+    - {source: PO:src_who_pocket_book_2013, page: s3.12.1, note: "abnormal: jaundice started on the first day of life"}
+
+- id: PO:fd_yellow_palms_soles
+  type: Finding
+  subClassOf: [PO:fd_jaundice]
+  label: {en: yellow palms and soles, vi: lòng bàn tay và lòng bàn chân vàng}
+  alt:
+    en: [yellow palms, yellow soles, palms are yellow, soles of the feet are yellow]
+    vi: [lòng bàn tay vàng, lòng bàn chân vàng, vàng lòng bàn tay, vàng lòng bàn chân, vàng tới lòng bàn tay]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2", note: severe jaundice (pink)}
+    - {source: PO:src_who_pocket_book_2013, page: s3.12.1, note: "deep jaundice: palms and soles deep yellow"}
+
+- id: PO:fd_prolonged_jaundice
+  type: Finding
+  subClassOf: [PO:fd_jaundice]
+  label: {en: jaundice lasting more than 14 days, vi: vàng da kéo dài hơn 14 ngày}
+  alt:
+    en: [jaundice for weeks, jaundice not going away, still yellow after two weeks]
+    vi: [vàng da kéo dài, vàng da mãi không hết, vàng da lâu ngày]
+  # Cut-off 14 days = Pocket Book for term babies (21 for preterm). The WHO 2019 chart refers
+  # at 3 weeks; Pedix takes the earlier date. Flagged for review at gate G1.
+  observability: reported
+  thresholds:
+    - {measure: jaundice_duration, unit: day, gt: 14}
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s3.12.1, note: "abnormal: lasting longer than 14 days in term, 21 days in preterm infants"}
+    - {source: PO:src_who_young_infant_2019, page: "2", note: jaundice more than 3 weeks -> refer}
+
+# ------------------------------------------------------------ umbilicus, birth weight, prematurity
+
+- id: PO:fd_umbilical_infection
+  type: Finding
+  label: {en: red umbilicus or pus from the umbilicus, vi: rốn đỏ hoặc rốn chảy mủ}
+  alt:
+    en: [red belly button, pus from the belly button, smelly belly button, umbilical redness, infected umbilical cord]
+    vi: [rốn đỏ, rốn chảy mủ, rốn có mủ, rốn hôi, rốn sưng đỏ, nhiễm trùng rốn]
+  observability: guided
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection (yellow)}
+
+- id: PO:fd_low_birth_weight
+  type: Finding
+  label: {en: weight under 2 kg, vi: cân nặng dưới 2 kg}
+  alt:
+    en: [low birth weight, very small baby]
+    vi: [sinh nhẹ cân, cân nặng lúc sinh thấp, bé sinh ra nhẹ cân]
+  definition:
+    en: Weight below 2 kg. The very-low-weight rule (T1.6) applies it in the first 7 days of life.
+    vi: Cân nặng dưới 2 kg. Luật cân nặng rất thấp (T1.6) áp dụng trong 7 ngày đầu sau sinh.
+  observability: reported
+  thresholds:
+    - {measure: weight, unit: kg, lt: 2.0}
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: very low weight (less than 2 kg) in infants less than 7 days}
+    - {source: PO:src_who_pocket_book_2013, page: s3.10}
+
+- id: PO:fd_preterm
+  type: Finding
+  label: {en: born early (preterm), vi: sinh non}
+  alt:
+    en: [premature, preterm, born early, preemie, born prematurely]
+    vi: [đẻ non, sinh thiếu tháng, đẻ thiếu tháng, bé sinh non]
+  # Folded, "sinh non" contains "non" (nôn, vomit): the matcher compares with tone marks
+  # when the message has them, so "bé sinh non" never reads as vomiting.
+  observability: reported
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: s3.12.1, note: 80% of preterm infants have some jaundice; abnormal after 21 days}
+    - {source: PO:src_who_pocket_book_2013, page: s3.10}

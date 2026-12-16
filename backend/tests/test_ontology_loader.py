@@ -213,3 +213,38 @@ def test_threshold_age_must_be_an_age_group(tmp_path):
     assert "expected AgeGroup" in problems(tmp_path, text)
     text = MINI.replace("gte: 37.5}]", "gte: 37.5, appliesToAge: [PO:nowhere]}]")
     assert "unknown reference PO:nowhere" in problems(tmp_path, text)
+
+
+MED = textwrap.dedent("""\
+
+    - id: PO:med_test
+      type: Medication
+      label: {en: testamol, vi: testamol}
+      contraindicatedFor: [PO:age_0_2m]
+      minAgeDays: 720
+      avoidWith: [PO:high_fever]
+      supportedBy: [{source: PO:src_test}]
+""")
+
+
+def test_medication_references_are_checked(tmp_path):
+    onto = load(tmp_path, MINI + MED)
+    assert onto.get("PO:med_test").minAgeDays == 720
+    assert "PO:cls_vsd is a Classification, expected Finding/DangerSign" in problems(
+        tmp_path, MINI + MED.replace("avoidWith: [PO:high_fever]", "avoidWith: [PO:cls_vsd]"))
+    assert "expected AgeGroup" in problems(
+        tmp_path, MINI + MED.replace("contraindicatedFor: [PO:age_0_2m]", "contraindicatedFor: [PO:fever]"))
+
+
+def test_medication_needs_a_source_and_a_positive_age(tmp_path):
+    assert "needs a source" in problems(
+        tmp_path, MINI + MED.replace("supportedBy: [{source: PO:src_test}]", "supportedBy: []"))
+    assert "minAgeDays" in problems(tmp_path, MINI + MED.replace("minAgeDays: 720", "minAgeDays: 0"))
+
+
+def test_medication_cautions_follow_age_and_subclasses(tmp_path):
+    onto = load(tmp_path, MINI + MED)
+    assert onto.medication_cautions("PO:med_test", 30) == ["age group: PO:age_0_2m", "age: under 720 days"]
+    assert onto.medication_cautions("PO:med_test", 800) == []
+    assert onto.medication_cautions("PO:med_test", 800, ["PO:high_fever"]) == ["avoid with: PO:high_fever"]
+    assert onto.medication_cautions("PO:med_test", 800, ["PO:fever"]) == []      # parent does not count
