@@ -372,6 +372,33 @@ def test_matcher_plus_rules_on_the_labelled_cases():
                 emergency_total += 1
                 emergency_hit += got == "emergency"
     assert total >= 170
-    assert exact >= 110, f"{exact}/{total} exact"
+    assert exact >= 119, f"{exact}/{total} exact"
     assert over <= 6, f"{over} cases more urgent than the rules"
-    assert emergency_hit >= 25, f"{emergency_hit}/{emergency_total} emergencies reached"
+    assert emergency_hit >= 33, f"{emergency_hit}/{emergency_total} emergencies reached"
+
+
+# ---- emergency synonyms approved by the owner on 2026-12-16 (T2.1 review, section 5) ----------------------
+
+@pytest.mark.parametrize("text, concept", [
+    ("he is lethargic", "PO:ds_lethargic"),
+    ("he is very sleepy", "PO:ds_lethargic"),
+    ("bé lờ đờ", "PO:ds_lethargic"),
+    ("bé li bì", "PO:ds_lethargic"),
+    ("be li bi", "PO:ds_lethargic"),
+    ("baby is lying limp", "PO:ds_lethargic"),
+    ("she refuses to feed", "PO:ds_unable_to_feed"),
+    ("he has not fed at all since last night", "PO:ds_unable_to_feed"),
+    ("he is shaking all over", "PO:ds_convulsions"),
+    ("his lips turned blue", "PO:ds_central_cyanosis"),
+    ("bé nôn hết mọi thứ", "PO:ds_vomits_everything"),
+    ("bé nôn ra hết mọi thứ", "PO:ds_vomits_everything"),
+    ("bé thở khó và rên khi thở", "PO:ds_severe_respiratory_distress"),
+    ("thóp đang phồng", "PO:ds_bulging_fontanelle"),
+    ("bé cổ bị cứng", "PO:ds_stiff_neck"),
+    ("bé cứng gáy", "PO:ds_stiff_neck"),
+    ("his neck is stiff", "PO:ds_stiff_neck"),
+    ("bé thở vào nghe rít", "PO:ds_stridor"),
+])
+def test_approved_emergency_synonyms(text, concept):
+    statuses = Matcher.default().match(text).statuses()
+    assert statuses.get(concept) == PRESENT, statuses

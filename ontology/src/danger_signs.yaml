@@ -19,7 +19,7 @@
   type: DangerSign
   label: {en: convulsions, vi: co giật}
   alt:
-    en: [seizure, convulsion, convulsing, seizing, fitting, shaking uncontrollably, jerking, body shaking, twitching all over]
+    en: [seizure, convulsion, convulsing, seizing, fitting, shaking uncontrollably, jerking, body shaking, twitching all over, shaking all over]
     vi: [lên cơn giật, giật toàn thân, động kinh, lên cơn co giật, trợn mắt, mắt trợn ngược, sùi bọt mép, co cứng, run giật, rung giật, tay chân giật, co quắp, kinh phong]
   observability: reported
   exactMatch: [HP:0001250]
@@ -51,8 +51,8 @@
   type: DangerSign
   label: {en: lethargic or floppy, vi: "lả đi, mềm nhũn"}
   alt:
-    en: [went limp, floppy]
-    vi: [lịm đi, lả đi, mềm nhũn, mềm oặt, người mềm]
+    en: [went limp, floppy, lying limp, lethargic, very sleepy]
+    vi: [lịm đi, lả đi, mềm nhũn, mềm oặt, người mềm, lờ đờ, li bì, lừ đừ]
   definition:
     en: Drowsy and hard to keep awake, or limp. In a young infant this is "moves only when stimulated".
     vi: Lừ đừ, khó giữ tỉnh, hoặc người mềm. Ở trẻ dưới 2 tháng tương ứng với "chỉ cử động khi kích thích".
@@ -71,6 +71,8 @@
 - id: PO:ds_vomits_everything
   type: DangerSign
   label: {en: vomits everything, vi: nôn tất cả mọi thứ}
+  alt:
+    vi: [nôn hết mọi thứ, nôn ra hết mọi thứ, ói hết mọi thứ, ói ra hết mọi thứ]
   observability: reported
   closeMatch: [HP:0002013]
   generalDangerSign: true
@@ -82,7 +84,7 @@
   type: DangerSign
   label: {en: not able to drink or breastfeed, vi: không bú hoặc không uống được}
   alt:
-    en: [not feeding, "won't feed", refusing to feed, not breastfeeding, not drinking, refuses breast, not taking bottle]
+    en: [not feeding, "won't feed", refusing to feed, refuses to feed, not fed at all, not breastfeeding, not drinking, refuses breast, not taking bottle]
     vi: [bỏ bú, không bú, không chịu bú, từ chối bú, không uống]
   observability: reported
   closeMatch: [HP:0011968]
@@ -97,7 +99,7 @@
   type: DangerSign
   label: {en: blue lips or face (central cyanosis), vi: môi hoặc mặt tím tái}
   alt:
-    en: [blue lips, blue face, bluish, cyanosis, purple lips, turning blue, gone blue]
+    en: [blue lips, blue face, bluish, cyanosis, purple lips, turning blue, gone blue, turned blue]
     vi: [môi tím, môi xanh, tím môi, mặt tím, người tím, tím tái, da xanh tím, tái tím, đổi màu tím, tím người]
   observability: guided
   exactMatch: [HP:0034032]
@@ -124,7 +126,7 @@
   label: {en: severe breathing difficulty, vi: khó thở nặng}
   alt:
     en: [struggling to breathe, working hard to breathe, grunting while breathing, grunting with each breath, nasal flaring]
-    vi: [thở rất khó, thở gắng sức, thở rên, thở khụt khịt rên rỉ, phập phồng cánh mũi, cánh mũi phập phồng]
+    vi: [thở rất khó, thở gắng sức, thở rên, thở khụt khịt rên rỉ, phập phồng cánh mũi, cánh mũi phập phồng, rên khi thở, rên mỗi nhịp thở]
   observability: guided
   closeMatch: [HP:0002098]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -135,6 +137,8 @@
 - id: PO:ds_stridor
   type: DangerSign
   label: {en: stridor (harsh noise when breathing in while calm), vi: thở rít}
+  alt:
+    vi: [thở vào rít, thở vào nghe rít]
   observability: guided
   exactMatch: [HP:0010307]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -174,7 +178,7 @@
   label: {en: bulging fontanelle, vi: thóp phồng}
   alt:
     en: [bulging soft spot, fontanel bulging, swollen fontanelle, tense fontanelle, soft spot is bulging, fontanelle is bulging, head is bulging]
-    vi: [thóp căng, thóp lồi, thóp sưng, thóp nhô cao, thóp bị phồng, thóp trước phồng, thóp đầu phồng]
+    vi: [thóp căng, thóp lồi, thóp sưng, thóp nhô cao, thóp bị phồng, thóp trước phồng, thóp đầu phồng, thóp đang phồng, thóp đang căng]
   observability: guided
   exactMatch: [HP:6000647]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -185,6 +189,9 @@
 - id: PO:ds_stiff_neck
   type: DangerSign
   label: {en: stiff neck, vi: cứng cổ}
+  alt:
+    en: [neck is stiff, neck stiffness]
+    vi: [cổ bị cứng, cứng gáy]
   observability: guided
   exactMatch: [HP:0025258]
   # Not an emergency on its own (torticollis exists). With fever it is the pink "very severe
