@@ -44,6 +44,7 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `shapes.ttl`, `shacl.py` | SHACL shapes and `python -m ontology.shacl`, which validates the RDF graph against them |
 | `competency_questions.yaml`, `competency.py` | 32 questions in English with a SPARQL query and the expected answer; `python -m ontology.competency` runs them |
 | `checks.py` | Rule conflicts (same conditions, overlapping ages, different conclusions) and gaps in the age groups |
+| `review.py`, `reports/rule_review.md` | `python -m ontology.review --write`: every rule in words, grouped like IMCI, with Pedix-only rules marked, for a clinician (a test fails when out of date) |
 | `dist/` | Generated forms of the ontology: `pedonto.ttl`, `pedonto.jsonld`, `pedonto.graph.json` (a test fails when they are out of date) |
 
 Every record needs `id` (`PO:snake_case`) and `type`. Findings carry `observability`:
