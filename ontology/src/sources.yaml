@@ -66,3 +66,12 @@
   url: https://www.fda.gov/drugs/postmarket-drug-safety-information-patients-and-providers/safety-information-benzocaine-containing-products
   license: Public domain (U.S. Government work)
   usage: reference
+
+# NIH page on Reye's syndrome (G1 follow-up B5). U.S. Government work; Pedix paraphrases and links it.
+- id: PO:src_ninds_reye
+  type: EvidenceSource
+  title: "Reye's syndrome (NINDS health information)"
+  publisher: National Institute of Neurological Disorders and Stroke (NIH)
+  url: https://www.ninds.nih.gov/health-information/disorders/reyes-syndrome
+  license: U.S. Government work (NIH); public domain unless a page says otherwise
+  usage: reference

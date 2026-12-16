@@ -12,6 +12,7 @@ PedOnto data files is an open decision (see the last section).
 | WHO, *Pocket Book of Hospital Care for Children*, 2nd ed. (2013) | CC BY-NC-SA 3.0 IGO | ETAT emergency and priority signs, dengue, measles, ear; paraphrased with section citations |
 | U.S. FDA drug safety communications (codeine 2017, cough and cold medicines, benzocaine 2018) | U.S. Government work, public domain | Only to record when a medicine should not be given at home (`medications.yaml`) |
 | Human Phenotype Ontology (HPO), release recorded in `reports/hpo_mappings.md` | HPO licence: free to use with attribution (https://hpo.jax.org) | Findings point to HPO terms by id (`exactMatch`, `closeMatch`); labels are quoted unchanged in the report; the HPO file itself is not in the repository |
+| NIH, NINDS page on Reye's syndrome (https://www.ninds.nih.gov/health-information/disorders/reyes-syndrome) | U.S. Government work; public domain unless a page says otherwise (the NINDS policy page could not be fetched to confirm) | Only to record why aspirin is not given to children at home (`medications.yaml`) |
 | Pedix decisions D1-D3 and Q1-Q6 | Project documents | Rules marked "Pedix" in the YAML; approved by the project owner |
 
 ## Attribution
@@ -33,9 +34,10 @@ python -m ontology.hpo_report --obo /path/to/hp.obo --write   # verifies every H
 python -m ontology.hpo_report --check                         # report agrees with the YAML (no HPO file needed)
 ```
 
-## Open decision: licence of the PedOnto data
+## Licence of the PedOnto data (decided 2026-12-16)
 
 Because the 2019 young-infant rows and the Pocket Book content are CC BY-NC-SA 3.0 IGO, the data
-files that adapt them (`ontology/src/*.yaml`, `ontology/reports/*`) should carry the same licence
-(share-alike, non-commercial), while the code of Pedix can keep its own licence. Confirm this before
-the repository is published.
+files that adapt them (`ontology/src/*.yaml`, `ontology/dist/*`, `ontology/reports/*`) are released
+under **CC BY-NC-SA 3.0 IGO** (https://creativecommons.org/licenses/by-nc-sa/3.0/igo/): attribution,
+non-commercial, share-alike. The code of Pedix keeps its own licence. This was agreed at gate G1;
+it is a working note, not legal advice, so have the wording checked before the repository goes public.

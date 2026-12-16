@@ -55,13 +55,17 @@
   alt:
     en: [acetylsalicylic acid]
     vi: [axit acetylsalicylic, aspegic]
-  # Reye syndrome age limits are not in the sources read so far; add with a source at gate G1.
-  contraindicatedFor: [PO:band_young_infant, PO:age_young_infant]
+  # NINDS: aspirin during a viral illness is linked to Reye's syndrome, which is most common in
+  # children and teens, and professionals recommend paracetamol or ibuprofen instead for children.
+  # No age limit is given, so every age group Pedix serves (0-5 years) is listed. Dengue,
+  # bleeding and non-blanching rash come from the Pocket Book.
+  contraindicatedFor: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
   avoidWith: [PO:fd_suspected_dengue, PO:fd_fever_over_2_days, PO:fd_bleeding, PO:ds_non_blanching_rash]
   openfdaName: aspirin
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: do not give aspirin or ibuprofen in dengue}
     - {source: PO:src_who_pocket_book_2013, page: s1.5, note: aspirin ingestion always needs admission}
+    - {source: PO:src_ninds_reye, note: aspirin during a viral illness is linked to Reye's syndrome; paracetamol or ibuprofen are recommended for children}
 
 # ------------------------------------------------------------ cough and cold
 
