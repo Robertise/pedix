@@ -19,3 +19,6 @@ pytest-asyncio
 pyyaml
 email-validator
 langgraph>=1.3
+rdflib>=7
+pyshacl>=0.26
+networkx>=3

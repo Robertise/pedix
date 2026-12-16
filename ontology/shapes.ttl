@@ -1,0 +1,263 @@
+# SHACL shapes for PedOnto: the structural rules every build of the graph must satisfy.
+# Run with: python -m ontology.shacl   (or the test suite). The pydantic schema already validates the YAML;
+# these shapes validate the RDF itself, so a bug in the exporter or a hand-edited .ttl cannot slip through,
+# and the rules are stated in a standard language reviewers and other tools can read.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix po:      <https://example.org/pedonto/> .
+@prefix shape:   <https://example.org/pedonto/shape/> .
+
+<https://example.org/pedonto/shape> a owl:Ontology ;
+    sh:declare [ sh:prefix "po" ; sh:namespace "https://example.org/pedonto/"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
+
+# ---- every labelled concept: exactly one English and one Vietnamese preferred label -------------------------
+shape:Labelled a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 2 ; sh:maxCount 2 ;
+        sh:uniqueLang true ;
+        sh:languageIn ( "en" "vi" ) ;
+        sh:message "A concept needs exactly one English and one Vietnamese preferred label."
+    ] ;
+    sh:property [
+        sh:path skos:inScheme ; sh:minCount 1 ; sh:hasValue po:PedOnto ;
+        sh:message "A concept must belong to the PedOnto scheme."
+    ] .
+
+# ---- findings and danger signs -------------------------------------------------------------------------
+shape:Finding a sh:NodeShape ;
+    sh:targetClass po:Finding ;
+    sh:property [
+        sh:path po:observability ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( "reported" "guided" "clinician" ) ;
+        sh:message "A finding has exactly one observability: reported, guided or clinician."
+    ] ;
+    sh:property [
+        sh:path po:supportedBy ; sh:minCount 1 ;
+        sh:message "A finding must cite at least one evidence source."
+    ] ;
+    sh:property [
+        sh:path skos:exactMatch ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://purl\\.obolibrary\\.org/obo/HP_[0-9]{7}$" ;
+        sh:message "An exact match must be an HPO term IRI (HP_ followed by 7 digits)."
+    ] ;
+    sh:property [
+        sh:path skos:closeMatch ; sh:nodeKind sh:IRI ;
+        sh:pattern "^http://purl\\.obolibrary\\.org/obo/HP_[0-9]{7}$" ;
+        sh:message "A close match must be an HPO term IRI (HP_ followed by 7 digits)."
+    ] ;
+    sh:property [
+        sh:path skos:broader ; sh:class po:Finding ;
+        sh:message "The parent of a finding must be a finding."
+    ] ;
+    sh:property [
+        sh:path po:threshold ; sh:class po:Threshold ;
+        sh:message "A threshold must be a Threshold node."
+    ] .
+
+shape:DangerSign a sh:NodeShape ;
+    sh:targetClass po:DangerSign ;
+    sh:property [
+        sh:path po:generalDangerSign ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "A danger sign says whether it is an IMCI general danger sign (true or false)."
+    ] ;
+    sh:property [
+        sh:path po:emergencyFor ; sh:class po:AgeGroup ;
+        sh:message "emergencyFor must point to age groups."
+    ] ;
+    sh:sparql [
+        sh:message "An IMCI general danger sign must be an emergency by itself from 2 months of age." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this po:generalDangerSign true .
+              FILTER NOT EXISTS { $this po:emergencyFor po:band_child } }
+        """
+    ] .
+
+shape:Threshold a sh:NodeShape ;
+    sh:targetClass po:Threshold ;
+    sh:property [ sh:path po:measure ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path po:unit ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path po:appliesToAge ; sh:class po:AgeGroup ;
+                  sh:message "A threshold's age groups must be age groups (none listed = all ages)." ] ;
+    sh:sparql [
+        sh:message "A threshold needs at least one bound (gte, gt, lte or lt)." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this po:gte ?a } FILTER NOT EXISTS { $this po:gt ?b }
+              FILTER NOT EXISTS { $this po:lte ?c } FILTER NOT EXISTS { $this po:lt ?d } }
+        """
+    ] .
+
+# ---- age groups, urgency, sources ---------------------------------------------------------------------
+shape:AgeGroup a sh:NodeShape ;
+    sh:targetClass po:AgeGroup ;
+    sh:property [ sh:path po:scheme ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "pedix" "imci" "imci_sub" ) ] ;
+    sh:property [ sh:path po:minDays ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path po:maxDays ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:sparql [
+        sh:message "An age group must start on or before the day it ends." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE { $this po:minDays ?lo ; po:maxDays ?hi . FILTER(?lo > ?hi) }
+        """
+    ] .
+
+shape:UrgencyLevel a sh:NodeShape ;
+    sh:targetClass po:UrgencyLevel ;
+    sh:property [ sh:path po:rank ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path po:value ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Two urgency levels must not share a rank." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE { $this po:rank ?r . ?other po:rank ?r . FILTER(?other != $this) }
+        """
+    ] .
+
+shape:EvidenceSource a sh:NodeShape ;
+    sh:targetClass po:EvidenceSource ;
+    sh:property [ sh:path po:usage ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "logic_only" "ingested" "reference" ) ] ;
+    sh:property [ sh:path <http://purl.org/dc/terms/license> ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "An evidence source must state its licence." ] ;
+    sh:property [ sh:path <http://purl.org/dc/terms/title> ; sh:minCount 1 ] .
+
+shape:Citation a sh:NodeShape ;
+    sh:targetClass po:Citation ;
+    sh:property [ sh:path po:source ; sh:minCount 1 ; sh:maxCount 1 ; sh:class po:EvidenceSource ;
+                  sh:message "A citation points to exactly one evidence source." ] .
+
+# ---- classifications and groups -----------------------------------------------------------------------
+shape:Classification a sh:NodeShape ;
+    sh:targetClass po:Classification ;
+    sh:property [ sh:path po:color ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "pink" "yellow" "green" ) ;
+                  sh:message "A classification is pink, yellow or green." ] ;
+    sh:property [ sh:path po:appliesToAge ; sh:minCount 1 ; sh:class po:AgeGroup ] ;
+    sh:property [ sh:path po:supportedBy ; sh:minCount 1 ;
+                  sh:message "A classification must cite at least one evidence source." ] ;
+    sh:property [ sh:path po:isDefault ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path po:urgencyWithoutDangerSign ; sh:minCount 1 ; sh:maxCount 1 ; sh:class po:UrgencyLevel ] ;
+    sh:property [ sh:path po:urgencyWithDangerSign ; sh:minCount 1 ; sh:maxCount 1 ; sh:class po:UrgencyLevel ] ;
+    sh:property [
+        sh:path po:recommends ;
+        sh:qualifiedValueShape [ sh:class po:CareSetting ] ;
+        sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+        sh:message "A classification recommends exactly one care setting."
+    ] ;
+    sh:sparql [
+        sh:message "A default (all clear) classification must be green and belong to a group." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE { $this po:isDefault true .
+              { $this po:color ?c . FILTER(?c != "green") }
+              UNION { FILTER NOT EXISTS { $this po:group ?g } } }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "A classification for babies under 2 months must state its urgency explicitly (IMCI has no general danger sign colour rule there)." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this po:appliesToAge ?age .
+              FILTER(?age IN (po:band_young_infant, po:band_yi_0_6d, po:band_yi_7_59d))
+              FILTER NOT EXISTS { $this po:hasUrgency ?u } }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "A danger sign must never make a classification less urgent." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this po:urgencyWithoutDangerSign ?a ; po:urgencyWithDangerSign ?b .
+              ?a po:rank ?ra . ?b po:rank ?rb . FILTER(?rb > ?ra) }
+        """
+    ] .
+
+shape:AssessmentGroup a sh:NodeShape ;
+    sh:targetClass po:AssessmentGroup ;
+    sh:property [ sh:path po:appliesToAge ; sh:minCount 1 ; sh:class po:AgeGroup ] ;
+    sh:property [ sh:path po:entryAny ; sh:class po:Finding ] ;
+    sh:sparql [
+        sh:message "An assessment group needs at least one classification." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE { FILTER NOT EXISTS { ?c po:group $this } }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "An assessment group has at most one default classification." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              ?a po:group $this ; po:isDefault true . ?b po:group $this ; po:isDefault true .
+              FILTER(?a != ?b) }
+        """
+    ] .
+
+# ---- rules --------------------------------------------------------------------------------------------
+shape:TriageRule a sh:NodeShape ;
+    sh:targetClass po:TriageRule ;
+    sh:property [ sh:path po:concludes ; sh:minCount 1 ; sh:maxCount 1 ; sh:class po:Classification ;
+                  sh:message "A rule concludes exactly one classification." ] ;
+    sh:property [ sh:path po:appliesToAge ; sh:minCount 1 ; sh:class po:AgeGroup ;
+                  sh:message "A rule must say which age groups it applies to." ] ;
+    sh:property [ sh:path po:supportedBy ; sh:minCount 1 ;
+                  sh:message "A rule must cite at least one evidence source." ] ;
+    sh:property [ sh:path po:requiresAll ; sh:class po:Finding ;
+                  sh:message "requiresAll of a rule must name findings." ] ;
+    sh:property [ sh:path po:requiresAny ; sh:class po:Finding ;
+                  sh:message "requiresAny of a rule must name findings." ] ;
+    sh:property [ sh:path po:excludes ; sh:class po:Finding ;
+                  sh:message "excludes of a rule must name findings." ] ;
+    sh:property [ sh:path po:ruleVersion ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "A rule needs at least one condition (requiresAll, requiresAny or requiresAtLeast)." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this po:requiresAll ?a } FILTER NOT EXISTS { $this po:requiresAny ?b }
+              FILTER NOT EXISTS { $this po:requiresAtLeast ?c } }
+        """
+    ] ;
+    sh:sparql [
+        sh:message "A rule must not require and exclude the same finding." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE { $this po:excludes ?f .
+              { $this po:requiresAll ?f } UNION { $this po:requiresAny ?f }
+              UNION { $this po:requiresAtLeast ?x . ?x po:of ?f } }
+        """
+    ] .
+
+shape:AtLeast a sh:NodeShape ;
+    sh:targetClass po:AtLeast ;
+    sh:property [ sh:path po:n ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path po:of ; sh:minCount 2 ; sh:class po:Finding ;
+                  sh:message "An 'at least n of' condition lists at least two findings." ] ;
+    sh:sparql [
+        sh:message "n of an 'at least n of' condition cannot exceed the number of findings listed." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this po:n ?n .
+              { SELECT $this (COUNT(?f) AS ?k) WHERE { $this po:of ?f } GROUP BY $this }
+              FILTER(?n > ?k) }
+        """
+    ] .
+
+# ---- medicines ----------------------------------------------------------------------------------------
+shape:Medication a sh:NodeShape ;
+    sh:targetClass po:Medication ;
+    sh:property [ sh:path po:supportedBy ; sh:minCount 1 ;
+                  sh:message "A medicine caution must cite at least one evidence source." ] ;
+    sh:property [ sh:path po:avoidWith ; sh:class po:Finding ] ;
+    sh:property [ sh:path po:minAgeDays ; sh:datatype xsd:integer ; sh:minInclusive 1 ]  .

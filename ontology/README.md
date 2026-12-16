@@ -38,6 +38,13 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `src/medications.yaml` | Medicines parents ask about, with when NOT to give them at home (age, findings); never doses |
 | `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
 | `reports/stage0_coverage.md` | Generated coverage report (a test fails when it is out of date) |
+| `rdf.py` | `to_graph(onto)`: the ontology as an RDF graph (OWL vocabulary, records as SKOS concepts) |
+| `graph.py` | `to_networkx(onto)`: the ontology as a NetworkX graph for the engine, the Evidence agent and the explorer |
+| `build.py` | `python -m ontology.build`: writes `dist/` (Turtle, JSON-LD, graph JSON) and `reports/competency_questions.md`; `--check` fails when they are out of date |
+| `shapes.ttl`, `shacl.py` | SHACL shapes and `python -m ontology.shacl`, which validates the RDF graph against them |
+| `competency_questions.yaml`, `competency.py` | 32 questions in English with a SPARQL query and the expected answer; `python -m ontology.competency` runs them |
+| `checks.py` | Rule conflicts (same conditions, overlapping ages, different conclusions) and gaps in the age groups |
+| `dist/` | Generated forms of the ontology: `pedonto.ttl`, `pedonto.jsonld`, `pedonto.graph.json` (a test fails when they are out of date) |
 
 Every record needs `id` (`PO:snake_case`) and `type`. Findings carry `observability`:
 `reported` (a parent can say it), `guided` (a parent can check it with instructions) or `clinician`
@@ -112,3 +119,18 @@ every danger sign). Only ids are stored; the HPO file is not in the repository. 
 ontology.hpo_report --obo hp.obo --write` checks that every id exists and is not obsolete and
 rewrites `reports/hpo_mappings.md`, which lists each mapping with the official HPO label and the
 release it was checked against. `Classification.closeMatch` (ICD-11) is empty: see `NOTICE.md`.
+
+## Build, validate, ask
+```
+python -m ontology.build          # rewrite dist/ and reports/competency_questions.md after changing src/*.yaml
+python -m ontology.build --check  # exit 1 when they are stale (also run by the test suite)
+python -m ontology.shacl          # check the RDF graph against shapes.ttl
+python -m ontology.competency     # run the competency questions
+```
+The YAML in `src/` stays the only source. Three checks stand on top of the pydantic schema: the SHACL shapes
+(structure of the RDF), the competency questions (what the ontology must be able to answer, including
+questions that must find nothing, such as a rule without a citation) and `checks.py` (rule conflicts, age
+gaps). In the RDF every record is an individual of an OWL class and a `skos:Concept`; the hierarchy of
+findings is `skos:broader`, so `skos:broader+` in SPARQL finds all kinds of fever without a reasoner. The
+namespace `https://example.org/pedonto/` is a placeholder: replace `NS` in `rdf.py` and rebuild when
+PedOnto has a stable address.

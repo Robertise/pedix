@@ -1,0 +1,364 @@
+# Competency questions for PedOnto (see competency.py). Add a question whenever a new consumer needs the
+# ontology to answer something; a failing question means the ontology changed in a way to review.
+# "consumer" = who asks this in the product: engine (rule engine), safety (Safety Gate), evidence
+# (Evidence agent), meds (Medication Safety), explorer (ontology UI), reviewer (G1 clinical review),
+# quality (consistency check that must find nothing).
+questions:
+  - id: CQ01
+    question: "Which danger signs are an emergency on their own for a baby under 2 months?"
+    consumer: safety
+    why: "The Safety Gate escalates on these without asking anything else. Decision D1 plus WHO 2019."
+    sparql: |
+      SELECT ?sign WHERE { ?sign a po:DangerSign ; po:emergencyFor po:band_young_infant }
+    expect:
+      rows:
+        - [PO:ds_bulging_fontanelle]
+        - [PO:ds_central_cyanosis]
+        - [PO:ds_convulsions]
+        - [PO:ds_non_blanching_rash]
+        - [PO:ds_not_breathing]
+        - [PO:ds_severe_respiratory_distress]
+        - [PO:ds_shock_signs]
+        - [PO:ds_stridor]
+        - [PO:ds_unable_to_feed]
+        - [PO:ds_unconscious]
+
+  - id: CQ02
+    question: "Which danger signs are an emergency only from 2 months of age?"
+    consumer: safety
+    why: "IMCI defines lethargy and \"vomits everything\" as general danger signs only for children 2 months to 5 years; for younger babies they are handled by the young infant rules."
+    sparql: |
+      SELECT ?sign WHERE {
+        ?sign po:emergencyFor po:band_child .
+        FILTER NOT EXISTS { ?sign po:emergencyFor po:band_young_infant } }
+    expect:
+      rows:
+        - [PO:ds_lethargic]
+        - [PO:ds_vomits_everything]
+
+  - id: CQ03
+    question: "Which findings are IMCI general danger signs?"
+    consumer: engine
+    why: "A general danger sign upgrades a pink classification from urgent to emergency."
+    sparql: |
+      SELECT ?sign WHERE { ?sign po:generalDangerSign true }
+    expect:
+      rows:
+        - [PO:ds_convulsions]
+        - [PO:ds_lethargic]
+        - [PO:ds_unable_to_feed]
+        - [PO:ds_unconscious]
+        - [PO:ds_vomits_everything]
+
+  - id: CQ04
+    question: "Which pink (severe) classifications apply to the whole 0 to 59 day band?"
+    consumer: reviewer
+    sparql: |
+      SELECT ?cls WHERE { ?cls a po:Classification ; po:color "pink" ; po:appliesToAge po:band_young_infant }
+    expect:
+      rows:
+        - [PO:cls_yi_a1_critical_illness]
+        - [PO:cls_yi_a2_possible_sbi]
+        - [PO:cls_yi_a6_severe_jaundice]
+        - [PO:cls_yi_a9_severe_dehydration]
+
+  - id: CQ05
+    question: "Which rules lead to \"very severe febrile disease\" (B10)?"
+    consumer: explorer
+    why: "Shows the path from findings to a classification: fever with a general danger sign, or fever with stiff neck (decision Q2)."
+    sparql: |
+      SELECT ?rule WHERE { ?rule po:concludes po:cls_c_b10_very_severe_febrile_disease }
+    expect:
+      rows:
+        - [PO:rule_c_b10_fever_with_danger_sign]
+        - [PO:rule_c_b10_fever_with_stiff_neck]
+
+  - id: CQ06
+    question: "What temperature counts as fever at each age group?"
+    consumer: engine
+    why: "Decision Q4. The cut-off is in the data, not in code, so the Intake agent and the engine read the same number."
+    sparql: |
+      SELECT ?age ?celsius WHERE { po:fd_fever po:threshold ?t . ?t po:gte ?celsius ; po:appliesToAge ?age }
+    expect:
+      rows:
+        - [PO:age_newborn, "38.0"]
+        - [PO:age_young_infant, "38.0"]
+        - [PO:age_infant, "37.5"]
+        - [PO:age_toddler, "37.5"]
+        - [PO:age_preschool, "37.5"]
+
+  - id: CQ07
+    question: "What breathing rate counts as fast at each IMCI age band?"
+    consumer: engine
+    sparql: |
+      SELECT ?band ?perMinute WHERE { po:fd_fast_breathing po:threshold ?t . ?t po:gte ?perMinute ; po:appliesToAge ?band }
+    expect:
+      rows:
+        - [PO:band_young_infant, "60.0"]
+        - [PO:band_child_2_11m, "50.0"]
+        - [PO:band_child_12_59m, "40.0"]
+
+  - id: CQ08
+    question: "Which findings can only be confirmed by a clinician, not by a parent?"
+    consumer: reviewer
+    why: "The Intake agent must not ask a parent about these; rules that need them stay silent until a clinician enters them."
+    sparql: |
+      SELECT ?finding WHERE { ?finding po:observability "clinician" }
+    expect:
+      rows:
+        - [PO:ds_shock_signs]
+        - [PO:fd_clouding_cornea]
+        - [PO:fd_deep_mouth_ulcers]
+        - [PO:fd_low_muac]
+        - [PO:fd_low_oxygen_saturation]
+        - [PO:fd_low_weight_for_age]
+        - [PO:fd_moderately_low_muac]
+        - [PO:fd_skin_pinch_slow]
+        - [PO:fd_skin_pinch_very_slow]
+
+  - id: CQ09
+    question: "Which medicines should not be given at home to a child under 2 years?"
+    consumer: meds
+    why: "The FDA warnings on codeine, cough and cold products and benzocaine. The ontology records when NOT to give, never doses."
+    sparql: |
+      SELECT ?med WHERE { ?med a po:Medication ; po:minAgeDays ?days . FILTER(?days >= 720) }
+    expect:
+      rows:
+        - [PO:med_benzocaine_teething]
+        - [PO:med_codeine]
+        - [PO:med_cough_cold_combination]
+
+  - id: CQ10
+    question: "Which evidence sources may only be used for their logic, not copied?"
+    consumer: reviewer
+    why: "The IMCI 2014 chart booklet is all rights reserved, so only the decision logic is encoded."
+    sparql: |
+      SELECT ?source WHERE { ?source a po:EvidenceSource ; po:usage "logic_only" }
+    expect:
+      rows:
+        - [PO:src_who_imci_2014]
+
+  - id: CQ11
+    question: "Which evidence sources are never cited by any record?"
+    consumer: quality
+    sparql: |
+      SELECT ?source WHERE { ?source a po:EvidenceSource . FILTER NOT EXISTS { ?cite po:source ?source } }
+    expect:
+      empty: true
+
+  - id: CQ12
+    question: "Which findings are kinds of fever?"
+    consumer: evidence
+    why: "A transitive query (skos:broader+) so a rule on \"fever\" also fires for \"fever for more than 2 days\" without listing every child."
+    sparql: |
+      SELECT ?finding WHERE { ?finding skos:broader+ po:fd_fever }
+    expect:
+      rows:
+        - [PO:fd_fever_over_2_days]
+        - [PO:fd_fever_over_7_days]
+        - [PO:fd_high_fever]
+
+  - id: CQ13
+    question: "How many classifications does each assessment group have?"
+    consumer: explorer
+    sparql: |
+      SELECT ?group (COUNT(?cls) AS ?classifications) WHERE { ?cls po:group ?group } GROUP BY ?group
+    expect:
+      count: 14
+
+  - id: CQ14
+    question: "Which assessment groups have no \"all clear\" default classification?"
+    consumer: engine
+    why: "When no row of such a group fires, the engine adds nothing (the child may simply not have that problem), instead of reporting a green result."
+    sparql: |
+      SELECT ?group WHERE { ?group a po:AssessmentGroup . FILTER NOT EXISTS { ?cls po:group ?group ; po:isDefault true } }
+    expect:
+      rows:
+        - [PO:grp_c_anaemia]
+        - [PO:grp_c_dengue]
+        - [PO:grp_c_dysentery]
+        - [PO:grp_c_nutrition]
+        - [PO:grp_c_persistent_diarrhoea]
+
+  - id: CQ15
+    question: "Which yellow classifications are raised to urgent (decisions Q1 and Q5)?"
+    consumer: reviewer
+    why: "IMCI maps yellow to \"soon\". These are the places where Pedix deliberately goes one step higher; every one is a review point for G1."
+    sparql: |
+      SELECT ?cls WHERE { ?cls po:color "yellow" ; po:urgencyWithoutDangerSign po:urg_urgent }
+    expect:
+      rows:
+        - [PO:cls_c_b2_pneumonia_indrawing]
+        - [PO:cls_c_b5_some_dehydration]
+        - [PO:cls_pedix_priority_sign]
+        - [PO:cls_yi_a10_some_dehydration]
+        - [PO:cls_yi_a3_pneumonia]
+
+  - id: CQ16
+    question: "Which classifications become more urgent when a general danger sign is present?"
+    consumer: engine
+    sparql: |
+      SELECT ?cls WHERE { ?cls po:urgencyWithoutDangerSign ?plain ; po:urgencyWithDangerSign ?withSign . FILTER(?plain != ?withSign) }
+    expect:
+      rows:
+        - [PO:cls_c_b12_severe_complicated_measles]
+        - [PO:cls_c_b15_mastoiditis]
+        - [PO:cls_c_b19_complicated_sam]
+        - [PO:cls_c_b23_severe_anaemia]
+        - [PO:cls_c_b7_severe_persistent_diarrhoea]
+
+  - id: CQ17
+    question: "Which non-default classifications can no rule ever conclude?"
+    consumer: quality
+    sparql: |
+      SELECT ?cls WHERE { ?cls a po:Classification ; po:isDefault false . FILTER NOT EXISTS { ?rule po:concludes ?cls } }
+    expect:
+      empty: true
+
+  - id: CQ18
+    question: "Which rules have no citation?"
+    consumer: quality
+    why: "Every clinical rule must say where it comes from (WHO row, Pocket Book section or a Pedix decision)."
+    sparql: |
+      SELECT ?rule WHERE { ?rule a po:TriageRule . FILTER NOT EXISTS { ?rule po:supportedBy ?cite } }
+    expect:
+      empty: true
+
+  - id: CQ19
+    question: "Which rules are Pedix decisions with no WHO row behind them?"
+    consumer: reviewer
+    why: "These are the rules a clinician should look at first at G1; they cite only the file of user decisions."
+    sparql: |
+      SELECT ?rule WHERE {
+        ?rule a po:TriageRule ; po:supportedBy ?cite . ?cite po:source po:src_pedix_decisions .
+        FILTER NOT EXISTS { ?rule po:supportedBy ?other . ?other po:source ?src . FILTER(?src != po:src_pedix_decisions) } }
+    expect:
+      count: 7
+
+  - id: CQ20
+    question: "Which rules can send a case to the emergency department on their own?"
+    consumer: safety
+    why: "The \"dangerous miss must stay zero\" metric depends on these. A rule on this list needs the strongest test."
+    sparql: |
+      SELECT ?rule WHERE { ?rule po:concludes ?cls . ?cls po:urgencyWithoutDangerSign po:urg_emergency }
+    expect:
+      count: 13
+
+  - id: CQ21
+    question: "Which care setting is recommended for every emergency classification?"
+    consumer: engine
+    sparql: |
+      SELECT DISTINCT ?setting WHERE {
+        ?cls po:urgencyWithoutDangerSign po:urg_emergency ; po:recommends ?setting . ?setting a po:CareSetting }
+    expect:
+      rows:
+        - [PO:care_emergency_department]
+
+  - id: CQ22
+    question: "How many findings have an exact match in the Human Phenotype Ontology?"
+    consumer: reviewer
+    sparql: |
+      SELECT ?finding ?hpo WHERE { ?finding skos:exactMatch ?hpo }
+    expect:
+      count: 41
+
+  - id: CQ23
+    question: "Do two findings claim the same exact HPO term?"
+    consumer: quality
+    why: "An exact match is one-to-one; two findings sharing a term means one of them should be a close match."
+    sparql: |
+      SELECT ?hpo (COUNT(?finding) AS ?n) WHERE { ?finding skos:exactMatch ?hpo } GROUP BY ?hpo HAVING (COUNT(?finding) > 1)
+    expect:
+      empty: true
+
+  - id: CQ24
+    question: "Does any rule both require and exclude the same finding?"
+    consumer: quality
+    sparql: |
+      SELECT ?rule ?finding WHERE { ?rule po:excludes ?finding . { ?rule po:requiresAll ?finding } UNION { ?rule po:requiresAny ?finding } }
+    expect:
+      empty: true
+
+  - id: CQ25
+    question: "Inside one group, is a more severe colour ever less urgent than a milder colour?"
+    consumer: quality
+    why: "Pink, yellow and green must not invert urgency, or \"the worst colour in the group wins\" would give the wrong answer."
+    sparql: |
+      SELECT ?severe ?mild WHERE {
+        ?severe po:group ?group ; po:color ?c1 ; po:urgencyWithoutDangerSign ?u1 .
+        ?mild po:group ?group ; po:color ?c2 ; po:urgencyWithoutDangerSign ?u2 .
+        ?u1 po:rank ?r1 . ?u2 po:rank ?r2 .
+        VALUES (?c1 ?c2) { ("pink" "yellow") ("pink" "green") ("yellow" "green") }
+        FILTER(?r1 > ?r2) }
+    expect:
+      empty: true
+
+  - id: CQ26
+    question: "Which findings open the dengue assessment group?"
+    consumer: engine
+    sparql: |
+      SELECT ?finding WHERE { po:grp_c_dengue po:entryAny ?finding }
+    expect:
+      rows:
+        - [PO:fd_fever_over_2_days]
+        - [PO:fd_suspected_dengue]
+
+  - id: CQ27
+    question: "Which rules lead to a dengue classification?"
+    consumer: explorer
+    sparql: |
+      SELECT ?rule WHERE { ?rule po:concludes ?cls . ?cls po:group po:grp_c_dengue }
+    expect:
+      count: 5
+
+  - id: CQ28
+    question: "Which classification do fever and stiff neck lead to?"
+    consumer: evidence
+    why: "A path query from two findings to a classification, the shape the Evidence agent uses to explain an answer."
+    sparql: |
+      SELECT ?rule ?cls WHERE {
+        ?rule po:requiresAll po:fd_fever , po:ds_stiff_neck ; po:concludes ?cls }
+    expect:
+      rows:
+        - [PO:rule_c_b10_fever_with_stiff_neck, PO:cls_c_b10_very_severe_febrile_disease]
+
+  - id: CQ29
+    question: "Which medicines carry a caution for a child with blood in the stool?"
+    consumer: meds
+    sparql: |
+      SELECT ?med WHERE { ?med po:avoidWith po:fd_blood_in_stool }
+    expect:
+      rows:
+        - [PO:med_antidiarrhoeal]
+        - [PO:med_antiemetic]
+
+  - id: CQ30
+    question: "Which findings does no rule, group or medicine use yet?"
+    consumer: reviewer
+    why: "Vocabulary for the matcher and for the Intake agent that no rule consumes yet. Listed so a reviewer decides on purpose whether each one needs a rule. The list may only shrink."
+    sparql: |
+      SELECT ?finding WHERE {
+        ?finding a po:Finding . FILTER NOT EXISTS { ?finding a po:DangerSign }
+        FILTER NOT EXISTS { ?r po:requiresAll|po:requiresAny|po:excludes ?finding }
+        FILTER NOT EXISTS { ?x po:of ?finding } FILTER NOT EXISTS { ?g po:entryAny ?finding }
+        FILTER NOT EXISTS { ?m po:avoidWith ?finding } FILTER NOT EXISTS { ?child skos:broader ?finding } }
+    expect:
+      max_count: 17
+
+  - id: CQ31
+    question: "Which findings have no Vietnamese synonym yet?"
+    consumer: reviewer
+    why: "The Stage 0 matcher and the Intake agent need Vietnamese phrasings. The list may only shrink."
+    sparql: |
+      SELECT ?finding WHERE {
+        ?finding a po:Finding . FILTER NOT EXISTS { ?finding skos:altLabel ?alt . FILTER(lang(?alt) = "vi") } }
+    expect:
+      max_count: 12
+
+  - id: CQ32
+    question: "Which classifications rely on the WHO Pocket Book rather than the IMCI charts?"
+    consumer: reviewer
+    sparql: |
+      SELECT DISTINCT ?cls WHERE { ?cls a po:Classification ; po:supportedBy ?cite . ?cite po:source po:src_who_pocket_book_2013 }
+    expect:
+      count: 11
