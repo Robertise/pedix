@@ -53,6 +53,11 @@ UNCERTAIN = {
     ],
 }
 
+# Hedges a parent uses while describing what they see ("seems lethargic", "có vẻ lờ đờ"). They stay in
+# UNCERTAIN, but for a danger sign (PO:ds_*) they do not lower the status: unknown would make the engine
+# ask instead of act, and a danger sign must lean toward "present" (owner decision 2026-12-16).
+HEDGES = ["seems", "seems to", "seem to", "có vẻ", "dường như"]
+
 # Words after which a cue no longer reaches the mention.
 BREAKERS = {
     "en": ["but", "however", "although", "though", "except", "and", "with", "while", "whereas", "yet",

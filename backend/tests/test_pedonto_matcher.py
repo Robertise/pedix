@@ -372,9 +372,9 @@ def test_matcher_plus_rules_on_the_labelled_cases():
                 emergency_total += 1
                 emergency_hit += got == "emergency"
     assert total >= 170
-    assert exact >= 119, f"{exact}/{total} exact"
+    assert exact >= 120, f"{exact}/{total} exact"
     assert over <= 6, f"{over} cases more urgent than the rules"
-    assert emergency_hit >= 33, f"{emergency_hit}/{emergency_total} emergencies reached"
+    assert emergency_hit >= 34, f"{emergency_hit}/{emergency_total} emergencies reached"
 
 
 # ---- emergency synonyms approved by the owner on 2026-12-16 (T2.1 review, section 5) ----------------------
@@ -402,3 +402,19 @@ def test_matcher_plus_rules_on_the_labelled_cases():
 def test_approved_emergency_synonyms(text, concept):
     statuses = Matcher.default().match(text).statuses()
     assert statuses.get(concept) == PRESENT, statuses
+
+
+# ---- hedges on danger signs (owner decision 2026-12-16) ---------------------------------------------------
+
+@pytest.mark.parametrize("text, concept, status", [
+    ("baby seems extremely lethargic", "PO:ds_lethargic", PRESENT),
+    ("bé có vẻ lờ đờ", "PO:ds_lethargic", PRESENT),
+    ("be co ve lo do", "PO:ds_lethargic", PRESENT),
+    ("he seems to be convulsing", "PO:ds_convulsions", PRESENT),
+    ("baby seems to have a fever", "PO:fd_fever", UNKNOWN),
+    ("bé dường như bị sốt", "PO:fd_fever", UNKNOWN),
+    ("maybe lethargic", "PO:ds_lethargic", UNKNOWN),
+    ("hình như bé lờ đờ", "PO:ds_lethargic", UNKNOWN),
+])
+def test_hedges_keep_danger_signs_present_only(text, concept, status):
+    assert Matcher.default().match(text).statuses().get(concept) == status

@@ -232,6 +232,7 @@ class Matcher:
             {p for ps in lexicon.RESOLUTION.values() for p in ps}
         self.measure_words = {f"PO:{k}": (key, {fold(w) for w in ws}) for k, (key, ws) in lexicon.MEASURE_WORDS.items()}
         self.unc = _Cues(lexicon.UNCERTAIN)
+        self.hedges = {fold(h) for h in lexicon.HEDGES} | {nfc_lower(h) for h in lexicon.HEDGES}
         self.brk = _Cues(lexicon.BREAKERS)
         self.join = _Cues(lexicon.JOINERS)
         self.persist = _Cues(lexicon.PERSISTENCE)
@@ -334,6 +335,9 @@ class Matcher:
                 seen.add(concept)
                 # "the seizure has stopped" is still a seizure: resolution never clears a danger sign
                 st, cu = (PRESENT, None) if resolution and concept.startswith("PO:ds_") else (status, cue_text)
+                # "seems lethargic": a hedge on a danger sign keeps it present
+                if st == UNKNOWN and cu in self.hedges and concept.startswith("PO:ds_"):
+                    st, cu = PRESENT, None
                 mentions.append(Mention(concept, st, seg[toks[a].start():toks[b - 1].end()], start, end, lang, via, cu))
         return mentions
 
