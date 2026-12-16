@@ -19,6 +19,7 @@
     en: Loose or watery stools, more often than usual for the child. Frequent soft stools of a breastfed baby are normal.
     vi: Phân lỏng hoặc toàn nước, đi nhiều lần hơn bình thường. Trẻ bú mẹ đi phân mềm nhiều lần là bình thường.
   observability: reported
+  exactMatch: [HP:0002014]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3"}
     - {source: PO:src_who_young_infant_2019, page: "3"}
@@ -32,6 +33,7 @@
     en: [persistent diarrhea, persistent diarrhoea, diarrhea for weeks, diarrhoea for weeks]
     vi: [tiêu chảy kéo dài, tiêu chảy mấy tuần, tiêu chảy dai dẳng]
   observability: reported
+  closeMatch: [HP:0002028]
   thresholds:
     - {measure: diarrhoea_duration, unit: day, gte: 14}
   supportedBy:
@@ -48,6 +50,7 @@
     en: Visible red blood in the stool (dysentery). Black, tarry stool is a different sign, PO:fd_black_stool.
     vi: Phân có máu đỏ nhìn thấy được (lỵ). Phân đen như hắc ín là dấu hiệu khác, PO:fd_black_stool.
   observability: reported
+  closeMatch: [HP:0002573]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3", note: dysentery (yellow)}
     - {source: PO:src_who_pocket_book_2013, page: s5.4, note: frequent loose stools with visible red blood}
@@ -63,6 +66,7 @@
   # Effortless spit-up after feeds ("trớ") is NOT listed: it is normal in babies (v2_006).
   # Vomiting EVERYTHING is the general danger sign PO:ds_vomits_everything.
   observability: reported
+  exactMatch: [HP:0002013]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: vomiting in suspected dengue}
 
@@ -87,6 +91,7 @@
     en: [stomach ache, tummy ache, belly pain, stomach pain, tummy pain]
     vi: [kêu đau bụng, đau quanh rốn]
   observability: reported
+  exactMatch: [HP:0002027]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: may occur in dengue}
 
@@ -123,6 +128,7 @@
     vi: [vật vã, bứt rứt, quấy khóc liên tục, kích thích quấy khóc]
   # Plain "fussy" / "quấy" is NOT a synonym: most sick babies are fussy (vx_05).
   observability: reported
+  closeMatch: [HP:0000737, HP:0000711]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3", note: some dehydration sign}
     - {source: PO:src_who_young_infant_2019, page: "3", note: some dehydration sign}
@@ -136,6 +142,7 @@
     en: [very thirsty, drinking eagerly, gulping water, grabs the cup]
     vi: [khát nước, uống háo hức, uống ừng ực, đòi uống liên tục, vồ lấy cốc]
   observability: reported
+  closeMatch: [HP:0001959]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3", note: some dehydration sign}
 

@@ -22,6 +22,7 @@
     en: [seizure, convulsion, convulsing, seizing, fitting, shaking uncontrollably, jerking, body shaking, twitching all over]
     vi: [lên cơn giật, giật toàn thân, động kinh, lên cơn co giật, trợn mắt, mắt trợn ngược, sùi bọt mép, co cứng, run giật, rung giật, tay chân giật, co quắp, kinh phong]
   observability: reported
+  exactMatch: [HP:0001250]
   generalDangerSign: true
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [febrile_seizure]
@@ -37,6 +38,7 @@
     en: [unresponsive, "won't wake", "won't wake up", unconscious, not responding, cannot wake, "can't wake", passed out, lost consciousness]
     vi: [không phản ứng, không đáp ứng, gọi không dậy, không đánh thức được, không tỉnh, bất tỉnh, hôn mê, ngất]
   observability: reported
+  closeMatch: [HP:0007185, HP:0001259]
   generalDangerSign: true
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [unresponsive]
@@ -55,6 +57,8 @@
     en: Drowsy and hard to keep awake, or limp. In a young infant this is "moves only when stimulated".
     vi: Lừ đừ, khó giữ tỉnh, hoặc người mềm. Ở trẻ dưới 2 tháng tương ứng với "chỉ cử động khi kích thích".
   observability: reported
+  exactMatch: [HP:0001254]
+  closeMatch: [HP:0008947]
   generalDangerSign: true
   # Child band: general danger sign -> emergency. Young infant: a PSBI sign -> urgent,
   # emergency with fever (decision D2c); that is a rule in T1.6, so the band is not listed.
@@ -68,6 +72,7 @@
   type: DangerSign
   label: {en: vomits everything, vi: nôn tất cả mọi thứ}
   observability: reported
+  closeMatch: [HP:0002013]
   generalDangerSign: true
   emergencyFor: [PO:band_child]
   supportedBy:
@@ -80,6 +85,7 @@
     en: [not feeding, "won't feed", refusing to feed, not breastfeeding, not drinking, refuses breast, not taking bottle]
     vi: [bỏ bú, không bú, không chịu bú, từ chối bú, không uống]
   observability: reported
+  closeMatch: [HP:0011968]
   generalDangerSign: true
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [not_feeding_newborn]
@@ -94,6 +100,7 @@
     en: [blue lips, blue face, bluish, cyanosis, purple lips, turning blue, gone blue]
     vi: [môi tím, môi xanh, tím môi, mặt tím, người tím, tím tái, da xanh tím, tái tím, đổi màu tím, tím người]
   observability: guided
+  exactMatch: [HP:0034032]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [cyanosis]
   supportedBy:
@@ -106,6 +113,7 @@
     en: ["can't breathe", cannot breathe, gasping, not breathing, stopped breathing, apnea, apnoea]
     vi: [không thở được, thở hổn hển, ngưng thở, ngừng thở, không thở]
   observability: reported
+  closeMatch: [HP:0002104]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [breathing_difficulty]
   supportedBy:
@@ -118,6 +126,7 @@
     en: [struggling to breathe, working hard to breathe, grunting while breathing, grunting with each breath, nasal flaring]
     vi: [thở rất khó, thở gắng sức, thở rên, thở khụt khịt rên rỉ, phập phồng cánh mũi, cánh mũi phập phồng]
   observability: guided
+  closeMatch: [HP:0002098]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [breathing_difficulty]
   supportedBy:
@@ -127,6 +136,7 @@
   type: DangerSign
   label: {en: stridor (harsh noise when breathing in while calm), vi: thở rít}
   observability: guided
+  exactMatch: [HP:0010307]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [breathing_difficulty]
   supportedBy:
@@ -139,6 +149,7 @@
     en: "signs of shock: cold hands, slow capillary refill, weak fast pulse"
     vi: "dấu hiệu sốc: tay lạnh, làm đầy mao mạch chậm, mạch nhanh yếu"
   observability: clinician
+  closeMatch: [HP:0031273]
   thresholds:
     - {measure: capillary_refill_time, unit: s, gt: 3}
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -152,6 +163,7 @@
     en: [petechiae, purpura, non-blanching rash, purple spots, blood spots under skin]
     vi: [chấm xuất huyết, xuất huyết dưới da, ban xuất huyết, đốm tím, nốt tím, chấm tím, không mờ đi, ban không mất khi ấn, ban không biến mất khi ấn, chấm đỏ không mờ khi ấn]
   observability: guided
+  closeMatch: [HP:0000967, HP:0000979]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [petechiae_purpura]
   supportedBy:
@@ -164,6 +176,7 @@
     en: [bulging soft spot, fontanel bulging, swollen fontanelle, tense fontanelle, soft spot is bulging, fontanelle is bulging, head is bulging]
     vi: [thóp căng, thóp lồi, thóp sưng, thóp nhô cao, thóp bị phồng, thóp trước phồng, thóp đầu phồng]
   observability: guided
+  exactMatch: [HP:6000647]
   emergencyFor: [PO:band_young_infant, PO:band_child]
   legacyFlags: [bulging_fontanelle]
   supportedBy:
@@ -173,6 +186,7 @@
   type: DangerSign
   label: {en: stiff neck, vi: cứng cổ}
   observability: guided
+  exactMatch: [HP:0025258]
   # Not an emergency on its own (torticollis exists). With fever it is the pink "very severe
   # febrile disease", which decision Q2 raises to emergency: that is a rule in T1.7.
   supportedBy:
@@ -187,6 +201,7 @@
     en: [chest retractions]
     vi: [lõm ngực, co kéo lõm ngực]
   observability: guided
+  exactMatch: [HP:0030864]
   legacyFlags: [breathing_difficulty]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "2", note: pneumonia (yellow) in the sick child}
@@ -199,6 +214,7 @@
     en: The parent says the child has trouble breathing, without describing how. The agent asks about rate, indrawing, stridor and distress.
     vi: Phụ huynh nói trẻ khó thở nhưng chưa tả cụ thể. Agent hỏi thêm nhịp thở, rút lõm ngực, thở rít, mức gắng sức.
   observability: reported
+  exactMatch: [HP:0002094]
   legacyFlags: [breathing_difficulty]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "2", note: main symptom "cough or difficult breathing"}
@@ -209,6 +225,7 @@
   type: Finding
   label: {en: sunken eyes, vi: mắt trũng}
   observability: guided
+  closeMatch: [HP:0000490]
   legacyFlags: [severe_dehydration]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3"}
@@ -221,6 +238,7 @@
     en: [skin tenting]
     vi: [da nhăn nheo, da mất đàn hồi]
   observability: clinician
+  closeMatch: [HP:6000303]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "3", note: "slow; very slow = more than 2 seconds"}
     - {source: PO:src_who_young_infant_2019, page: "3"}
@@ -233,6 +251,7 @@
     en: [no wet diaper, "hasn't urinated", no urine]
     vi: [không tè, không đi tiểu, không có nước tiểu, tã không ướt, tã khô]
   observability: reported
+  closeMatch: [HP:0100520]
   legacyFlags: [severe_dehydration]
   supportedBy:
     - {source: PO:src_pedix_decisions, note: supporting sign; not one of the IMCI classification signs}
@@ -243,6 +262,7 @@
   alt:
     vi: [môi khô nứt]
   observability: reported
+  exactMatch: [HP:0000217]
   legacyFlags: [severe_dehydration]
   supportedBy:
     - {source: PO:src_pedix_decisions, note: supporting sign; not one of the IMCI classification signs}
@@ -254,6 +274,7 @@
     en: [no tears, dry eyes]
     vi: [không có nước mắt]
   observability: reported
+  closeMatch: [HP:0000522]
   legacyFlags: [severe_dehydration]
   supportedBy:
     - {source: PO:src_pedix_decisions, note: supporting sign; not one of the IMCI classification signs}
@@ -262,6 +283,7 @@
   type: Finding
   label: {en: sunken fontanelle, vi: thóp trũng}
   observability: guided
+  exactMatch: [HP:6000084]
   legacyFlags: [severe_dehydration]
   supportedBy:
     - {source: PO:src_pedix_decisions, note: supporting sign; not one of the IMCI classification signs}
@@ -275,6 +297,7 @@
     en: [high-pitched cry, high pitched cry, inconsolable, "won't stop crying", screaming in pain, shrieking, piercing cry, constant crying for hours]
     vi: [khóc thét, khóc ré, khóc rít, dỗ không nín, khóc mãi không nín, khóc suốt nhiều giờ, khóc thét vì đau]
   observability: reported
+  closeMatch: [HP:0025430, HP:0000737]
   legacyFlags: [inconsolable_cry]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: restless or continuously irritable"}
@@ -303,6 +326,7 @@
   # matched them; the matcher (T2.1) reads the number next to them instead of treating the
   # word as fever (tc_010: 37.8 C at 2 months is not a fever).
   observability: reported
+  exactMatch: [HP:0001945]
   thresholds:
     - {measure: temperature, unit: C, gte: 38.0, appliesToAge: [PO:age_newborn, PO:age_young_infant], note: "WHO 2019 young infant chart; Pedix keeps it up to 90 days (Q4, D2c)"}
     - {measure: temperature, unit: C, gte: 37.5, appliesToAge: [PO:age_infant, PO:age_toddler, PO:age_preschool], note: "IMCI 2014 sick child (Q4)"}
@@ -320,6 +344,7 @@
   alt:
     vi: [bú ít, lười bú]
   observability: reported
+  closeMatch: [HP:0008872]
   legacyFlags: [not_feeding_newborn]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: not feeding well = possible serious bacterial infection}
@@ -332,6 +357,7 @@
   # For a baby under 2 months "not eating" means not feeding: rule T1.6 lists this finding
   # next to PO:ds_unable_to_feed so the old newborn behaviour is kept.
   observability: reported
+  closeMatch: [HP:0004396]
   legacyFlags: [not_feeding_newborn]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "13", note: read as "not able to feed" under 2 months}

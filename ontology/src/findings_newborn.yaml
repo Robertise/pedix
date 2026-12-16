@@ -15,6 +15,7 @@
     en: [jaundiced, yellow skin, yellow eyes, looks yellow, yellowish skin]
     vi: [da vàng, vàng mắt, mắt vàng, lòng trắng mắt vàng, người vàng]
   observability: guided
+  exactMatch: [HP:0000952]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "2"}
     - {source: PO:src_who_pocket_book_2013, page: s3.12.1}
@@ -54,6 +55,7 @@
   # Cut-off 14 days = Pocket Book for term babies (21 for preterm). The WHO 2019 chart refers
   # at 3 weeks; Pedix takes the earlier date. Flagged for review at gate G1.
   observability: reported
+  exactMatch: [HP:0006579]
   thresholds:
     - {measure: jaundice_duration, unit: day, gt: 14}
   supportedBy:
@@ -69,6 +71,7 @@
     en: [red belly button, pus from the belly button, smelly belly button, umbilical redness, infected umbilical cord]
     vi: [rốn đỏ, rốn chảy mủ, rốn có mủ, rốn hôi, rốn sưng đỏ, nhiễm trùng rốn]
   observability: guided
+  closeMatch: [HP:0032435]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection (yellow)}
 
@@ -110,6 +113,7 @@
   # Folded, "sinh non" contains "non" (nôn, vomit): the matcher compares with tone marks
   # when the message has them, so "bé sinh non" never reads as vomiting.
   observability: reported
+  exactMatch: [HP:0001622]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s3.12.1, note: 80% of preterm infants have some jaundice; abnormal after 21 days}
     - {source: PO:src_who_pocket_book_2013, page: s3.10}

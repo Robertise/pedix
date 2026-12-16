@@ -32,6 +32,8 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `src/rules_young_infant.yaml` | WHO 2019 sick young infant rows A1-A14 as groups, classifications and rules, plus the Pedix rules for fever up to 90 days (D2c) and the newborn floor (Q3) |
 | `src/rules_child.yaml` | WHO IMCI 2014 sick child rows B1-B24 (logic only), dengue rows C9-C11 from the Pocket Book, and the Pedix floor for ETAT priority signs (Q5), as groups, classifications and rules; Q1, Q2 and Q6 are encoded here |
 | `src/rules_outside_imci.yaml` | Four Pedix rules (decision D3) for situations IMCI does not cover: airway threat, corrosive or snake bite, hives, chickenpox |
+| `hpo_report.py` | Verifies the HPO ids of `exactMatch` / `closeMatch` against hp.obo and writes `reports/hpo_mappings.md` |
+| `NOTICE.md` | Sources, licences and attribution (WHO, HPO, FDA); open decision on the licence of the data |
 | `reference.py` | Plain two-valued evaluator that applies the rules; used by tests, superseded in the product by the rule engine (T2.2) |
 | `src/medications.yaml` | Medicines parents ask about, with when NOT to give them at home (age, findings); never doses |
 | `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
@@ -103,3 +105,10 @@ In a one-line `{en: ..., vi: ...}` mapping a comma ends the value. Quote any lab
 ## Licensing of clinical sources
 WHO IMCI charts are "All rights reserved": we encode the clinical logic and cite pages, we never copy text.
 See `NOTICE.md` (added with the HPO/ICD-11 mappings) for attributions.
+
+## Standard vocabularies
+`Finding.exactMatch` and `closeMatch` hold Human Phenotype Ontology ids (74 of 110 findings and
+every danger sign). Only ids are stored; the HPO file is not in the repository. `python -m
+ontology.hpo_report --obo hp.obo --write` checks that every id exists and is not obsolete and
+rewrites `reports/hpo_mappings.md`, which lists each mapping with the official HPO label and the
+release it was checked against. `Classification.closeMatch` (ICD-11) is empty: see `NOTICE.md`.

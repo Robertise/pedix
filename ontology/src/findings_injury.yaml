@@ -50,6 +50,7 @@
     en: [broken bone, broken arm, broken leg, arm looks bent, cannot move the arm, cannot move the leg]
     vi: [gãy xương, gãy tay, gãy chân, tay bị biến dạng, chân bị biến dạng, không cử động được tay, không cử động được chân]
   observability: reported
+  closeMatch: [HP:0020110]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s9.3.3, note: "pain, swelling, deformity, unnatural movement, loss of function"}
 
@@ -63,6 +64,7 @@
     vi: [bị bỏng, bị phỏng, bỏng nước sôi, bỏng lửa, bỏng dầu]
   # "phỏng" is the southern word.
   observability: reported
+  closeMatch: [HP:6001253]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s9.3.1}
 

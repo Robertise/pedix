@@ -23,6 +23,7 @@
     vi: Nhiệt độ dưới 35,5°C ở trẻ dưới 2 tháng. Ở tuổi này đó là dấu hiệu nhiễm khuẩn nặng.
   # "cold" alone is NOT a synonym: "has a cold" means a runny nose.
   observability: guided
+  exactMatch: [HP:0002045]
   thresholds:
     - {measure: temperature, unit: C, lt: 35.5, appliesToAge: [PO:band_young_infant]}
   supportedBy:
@@ -60,6 +61,7 @@
   # Day counts ("sốt 3 ngày") are read by the matcher and compared with the threshold;
   # only wording without a number is listed as a synonym.
   observability: reported
+  closeMatch: [HP:0033399]
   thresholds:
     - {measure: fever_duration, unit: day, gt: 2}
   supportedBy:
@@ -73,6 +75,7 @@
     en: [fever for over a week, fever for more than a week]
     vi: [sốt hơn một tuần, sốt kéo dài hơn một tuần]
   observability: reported
+  closeMatch: [HP:0033399]
   thresholds:
     - {measure: fever_duration, unit: day, gt: 7}
   supportedBy:
@@ -107,6 +110,7 @@
     en: A red rash spread over the body that fades when pressed. A rash that does NOT fade under a glass is the danger sign PO:ds_non_blanching_rash.
     vi: Ban đỏ lan khắp người và mờ đi khi ấn. Ban KHÔNG mờ khi ấn ly thủy tinh là dấu hiệu nguy hiểm PO:ds_non_blanching_rash.
   observability: reported
+  closeMatch: [HP:0000988]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4"}
     - {source: PO:src_who_pocket_book_2013, page: s6.4}
@@ -118,6 +122,7 @@
     en: [bloodshot eyes, red eye]
     vi: [mắt đỏ, mắt đỏ ngầu, đỏ hai mắt]
   observability: reported
+  exactMatch: [HP:0025337]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4"}
     - {source: PO:src_who_pocket_book_2013, page: s6.4}
@@ -130,6 +135,7 @@
     vi: [mắt có mủ, ghèn mủ, ghèn mắt, dử mắt, mắt nhiều ghèn]
   # "ghèn" (southern) and "dử" (northern) both mean eye discharge.
   observability: reported
+  exactMatch: [HP:0034427]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4", note: measles with eye complication (yellow)}
 
@@ -140,6 +146,7 @@
     en: [mouth sores, sores in the mouth, ulcers in the mouth]
     vi: [lở miệng, lở loét miệng, nhiệt miệng, vết loét trong miệng]
   observability: reported
+  exactMatch: [HP:0000155]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4", note: measles with mouth complication (yellow)}
 
@@ -155,6 +162,7 @@
   type: Finding
   label: {en: clouding of the cornea, vi: giác mạc mờ đục}
   observability: clinician
+  exactMatch: [HP:0007957]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "4", note: severe complicated measles (pink)}
 
@@ -174,6 +182,7 @@
     en: What a parent can see of poor circulation. Measured shock (capillary refill over 3 s, weak fast pulse) is PO:ds_shock_signs.
     vi: Dấu hiệu tuần hoàn kém mà phụ huynh thấy được. Sốc đo được (làm đầy mao mạch trên 3 giây, mạch nhanh yếu) là PO:ds_shock_signs.
   observability: reported
+  closeMatch: [HP:6000500]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
 
@@ -187,6 +196,7 @@
     en: Any visible bleeding. Use the narrower findings below when the parent says where.
     vi: Chảy máu thấy được. Dùng các dấu hiệu cụ thể bên dưới khi phụ huynh nói rõ chỗ chảy.
   observability: reported
+  exactMatch: [HP:0001892]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: dengue warning sign}
 
@@ -198,6 +208,7 @@
     en: [nosebleed, nose bleed, bleeding gums, gums bleed, gum bleeding]
     vi: [chảy máu cam, chảy máu mũi, chảy máu chân răng, chảy máu lợi, chảy máu nướu]
   observability: reported
+  closeMatch: [HP:0000421, HP:0000225]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: bleeding in suspected dengue}
 
@@ -209,6 +220,7 @@
     en: [black stool, black poop, tarry stool, melena, melaena]
     vi: [phân đen, đi cầu phân đen, đi phân đen, phân đen như hắc ín]
   observability: reported
+  exactMatch: [HP:0002249]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: "bleeding: black stools"}
 
@@ -220,5 +232,6 @@
     en: [vomiting blood, blood in vomit, coffee ground vomit, vomit looks like coffee grounds]
     vi: [nôn ra máu, ói ra máu, nôn ra chất đen, nôn như bã cà phê, nôn ra bã cà phê]
   observability: reported
+  exactMatch: [HP:0002248]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s6.10, note: "bleeding: coffee-ground vomit"}

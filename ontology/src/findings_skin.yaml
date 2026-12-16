@@ -14,6 +14,7 @@
     en: [pus spots on the skin, pustules, pimples with pus]
     vi: [mụn mủ, nốt mủ trên da, mụn có mủ, da nổi mụn mủ]
   observability: guided
+  exactMatch: [HP:0200039]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection (yellow)}
 
@@ -29,6 +30,7 @@
     en: Pale skin noticed by the parent. Checking the palms tells how pale (see the two kinds below).
     vi: Phụ huynh thấy trẻ xanh, tái. Nhìn lòng bàn tay để biết mức độ (hai loại bên dưới).
   observability: reported
+  exactMatch: [HP:0000980]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "7"}
     - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: pallor (severe)"}
@@ -68,6 +70,7 @@
     en: [hives, welts, urticaria, itchy welts]
     vi: [mề đay, mày đay, nổi mẩn ngứa, nổi mề đay khắp người]
   observability: reported
+  exactMatch: [HP:0001025]
   supportedBy:
     - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; v2_020 (skin-only reaction); rule in T1.7"}
 
@@ -81,6 +84,7 @@
     en: After a food, sting or medicine this can block the airway; with any breathing trouble it is an emergency.
     vi: Sau khi ăn, bị côn trùng đốt hay uống thuốc, sưng môi lưỡi có thể làm tắc đường thở; kèm khó thở là cấp cứu.
   observability: reported
+  closeMatch: [HP:0031244]
   supportedBy:
     - {source: PO:src_pedix_decisions, page: D3, note: "outside IMCI; the airway part of v2_020; rule in T1.7"}
 

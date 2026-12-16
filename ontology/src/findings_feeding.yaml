@@ -18,6 +18,7 @@
     en: The baby sucks without slow, deep sucks and pauses, so little milk goes in.
     vi: Bé mút nhưng không có những nhịp mút chậm, sâu và nghỉ, nên sữa vào rất ít.
   observability: guided
+  exactMatch: [HP:0002033]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "5-6", note: feeding problem (yellow)}
 
@@ -67,6 +68,7 @@
     en: Weight-for-age below -2 z-scores on a growth chart. Parents can repeat it from a clinic visit.
     vi: Cân nặng theo tuổi dưới -2 độ lệch chuẩn trên biểu đồ tăng trưởng. Phụ huynh có thể kể lại từ lần khám.
   observability: clinician
+  closeMatch: [HP:0004325]
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "5-6", note: weight for age less than -2 z}
 
@@ -96,6 +98,7 @@
     en: Very thin with no fat; wasted shoulders, arms, buttocks and thighs, ribs visible.
     vi: Rất gầy, không còn mỡ; vai, tay, mông, đùi teo, nhìn rõ xương sườn.
   observability: guided
+  closeMatch: [HP:0004326]
   supportedBy:
     - {source: PO:src_who_pocket_book_2013, page: s7.1}
     - {source: PO:src_who_pocket_book_2013, page: s1.1, note: "ETAT priority sign: visible severe wasting"}
@@ -110,6 +113,7 @@
     en: Pressing a thumb on the top of both feet for 3 seconds leaves a dent.
     vi: Ấn ngón cái lên mu hai bàn chân 3 giây, bỏ ra vẫn còn vết lõm.
   observability: guided
+  closeMatch: [HP:0010741]
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "6", note: severe acute malnutrition}
     - {source: PO:src_who_pocket_book_2013, page: s7.1}
