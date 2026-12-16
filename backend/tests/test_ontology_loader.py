@@ -42,11 +42,24 @@ MINI = textwrap.dedent("""\
       license: All rights reserved
       usage: logic_only
 
+    - id: PO:urg_emergency
+      type: UrgencyLevel
+      value: emergency
+      rank: 0
+      label: {en: emergency, vi: cấp cứu}
+
+    - id: PO:grp_infection
+      type: AssessmentGroup
+      label: {en: infection, vi: nhiễm khuẩn}
+      appliesToAge: [PO:age_0_2m]
+
     - id: PO:cls_vsd
       type: Classification
       color: pink
       label: {en: very severe disease, vi: bệnh rất nặng}
       appliesToAge: [PO:age_0_2m]
+      group: PO:grp_infection
+      hasUrgency: PO:urg_emergency
       closeMatch: [MG50]
       supportedBy: [{source: PO:src_test, page: "4"}]
 
@@ -76,7 +89,7 @@ def problems(tmp_path, text) -> str:
 
 def test_valid_mini_ontology_loads(tmp_path):
     o = load(tmp_path, MINI)
-    assert len(o) == 7
+    assert len(o) == 9
     assert o.stats()["Finding"] == 2 and o.stats()["DangerSign"] == 1
     assert o.get("PO:fever").exactMatch == ["HP:0001945"]
     assert o.label("PO:fever", "vi") == "sốt"
@@ -151,7 +164,8 @@ def test_rule_without_source_is_invalid(tmp_path):
 
 
 def test_rule_without_condition_is_invalid(tmp_path):
-    assert "requiresAll or requiresAny" in problems(tmp_path, MINI.replace("  requiresAll: [PO:fever]\n", ""))
+    assert "requiresAll, requiresAny or requiresAtLeast" in problems(
+        tmp_path, MINI.replace("  requiresAll: [PO:fever]\n", ""))
 
 
 def test_required_and_excluded_conflict(tmp_path):
@@ -248,3 +262,76 @@ def test_medication_cautions_follow_age_and_subclasses(tmp_path):
     assert onto.medication_cautions("PO:med_test", 800) == []
     assert onto.medication_cautions("PO:med_test", 800, ["PO:high_fever"]) == ["avoid with: PO:high_fever"]
     assert onto.medication_cautions("PO:med_test", 800, ["PO:fever"]) == []      # parent does not count
+
+
+def test_rule_conditions_may_use_at_least(tmp_path):
+    text = MINI.replace("requiresAll: [PO:fever]", "requiresAtLeast: {n: 2, of: [PO:fever, PO:high_fever, PO:convulsions]}")
+    assert load(tmp_path, text).get("PO:rule_fever_young_infant").requiresAtLeast.n == 2
+    bad = MINI.replace("requiresAll: [PO:fever]", "requiresAtLeast: {n: 3, of: [PO:fever, PO:high_fever]}")
+    assert "only 2 findings listed" in problems(tmp_path, bad)
+    bad = MINI.replace("requiresAll: [PO:fever]", "requiresAtLeast: {n: 2, of: [PO:fever, PO:nowhere]}")
+    assert "unknown reference PO:nowhere" in problems(tmp_path, bad)
+    both = MINI.replace("requiresAll: [PO:fever]",
+                        "requiresAtLeast: {n: 2, of: [PO:fever, PO:convulsions]}\n  excludes: [PO:fever]")
+    assert "both required and excluded" in problems(tmp_path, both)
+
+
+DEFAULT_CLS = textwrap.dedent("""\
+
+    - id: PO:cls_ok
+      type: Classification
+      color: green
+      label: {en: ok, vi: ổn}
+      appliesToAge: [PO:age_0_2m]
+      group: PO:grp_infection
+      isDefault: true
+      hasUrgency: PO:urg_emergency
+""")
+
+
+def test_default_classification_rules(tmp_path):
+    assert load(tmp_path, MINI + DEFAULT_CLS).get("PO:cls_ok").isDefault
+    assert "default classification must be green" in problems(
+        tmp_path, MINI + DEFAULT_CLS.replace("color: green", "color: yellow"))
+    assert "must be green and belong to a group" in problems(
+        tmp_path, MINI + DEFAULT_CLS.replace("  group: PO:grp_infection\n", ""))
+    assert "more than one default" in problems(
+        tmp_path, MINI + DEFAULT_CLS + DEFAULT_CLS.replace("PO:cls_ok", "PO:cls_ok2"))
+    twice = MINI + DEFAULT_CLS + textwrap.dedent("""\
+
+        - id: PO:rule_bad
+          type: TriageRule
+          appliesToAge: [PO:age_0_2m]
+          requiresAll: [PO:fever]
+          concludes: PO:cls_ok
+          supportedBy: [{source: PO:src_test}]
+    """)
+    assert "must not be concluded by a rule" in problems(tmp_path, twice)
+
+
+def test_classification_needs_a_rule_a_group_and_an_urgency_under_two_months(tmp_path):
+    assert "no rule concludes" in problems(tmp_path, MINI + DEFAULT_CLS.replace("isDefault: true", "isDefault: false"))
+    assert "unknown reference PO:grp_nowhere" in problems(
+        tmp_path, MINI.replace("group: PO:grp_infection", "group: PO:grp_nowhere"))
+    assert "needs an explicit hasUrgency" in problems(tmp_path, MINI.replace("  hasUrgency: PO:urg_emergency\n", ""))
+
+
+def test_rule_ages_must_meet_the_classification_ages(tmp_path):
+    text = MINI.replace("""- id: PO:rule_fever_young_infant
+type: TriageRule
+appliesToAge: [PO:age_0_2m]""".replace("\ntype", "\n  type").replace("\nappliesToAge", "\n  appliesToAge"), """- id: PO:age_old
+  type: AgeGroup
+  scheme: imci
+  min_days: 60
+  max_days: 1825
+  label: {en: older, vi: lớn}
+
+- id: PO:rule_fever_young_infant
+  type: TriageRule
+  appliesToAge: [PO:age_old]""")
+    assert "never meet the ages" in problems(tmp_path, text)
+
+
+def test_urgency_of_prefers_explicit_urgency(tmp_path):
+    onto = load(tmp_path, MINI)
+    assert onto.urgency_of("PO:cls_vsd").value == "emergency"

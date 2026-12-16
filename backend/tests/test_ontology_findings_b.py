@@ -34,7 +34,7 @@ def met(onto, finding, value, age_days=400):
 
 def test_t15b_adds_plain_findings_only(onto):
     new = [onto.get(i) for i in ids_in(T15B_FILES)]
-    assert len(new) == 46
+    assert len(new) == 47
     # emergencies stay the reviewed D1 set; these never short-circuit on their own
     assert all(r.type == "Finding" and not r.legacyFlags for r in new)
     assert all(r.supportedBy for r in new)
@@ -43,7 +43,8 @@ def test_t15b_adds_plain_findings_only(onto):
 def test_outside_imci_findings_say_so(onto):
     # Pedix scope notes (decision D3) are cited to the Pedix decisions source, never to WHO.
     d3 = {"PO:fd_sore_throat", "PO:fd_drooling", "PO:fd_muffled_voice", "PO:fd_hives",
-          "PO:fd_lip_tongue_swelling", "PO:fd_chickenpox", "PO:fd_spitting_up"}
+          "PO:fd_lip_tongue_swelling", "PO:fd_chickenpox", "PO:fd_spitting_up",
+          "PO:fd_umbilical_stump_concern"}
     for i in d3:
         assert [c.source for c in onto.get(i).supportedBy] == ["PO:src_pedix_decisions"], i
 

@@ -14,6 +14,7 @@ Record kinds (see the spec, "PedOnto: detailed design"):
   Action          what the parent should do
   ColorMapping    IMCI colour -> Pedix urgency (a reviewed design decision)
   Finding         symptom, sign or measurement   (+ DangerSign subtype)
+  AssessmentGroup one IMCI box: the classifications that answer one question (jaundice, ...)
   Classification  IMCI classification (pink / yellow / green)
   Medication      drug, with age contraindications
   EvidenceSource  a document that supports rules or classifications
@@ -252,10 +253,37 @@ class DangerSign(Finding):
     emergencyFor: list[str] = Field(default_factory=list)
 
 
+class AssessmentGroup(Concept):
+    """One box of an IMCI chart: classifications that answer the same question.
+
+    Inside a group the most severe classification whose rule fires wins (pink over yellow
+    over green); the `isDefault` classification applies when none fires. Different groups
+    never compete: the child's urgency is the most urgent result over all groups.
+
+    entryAny   Findings that start the assessment (diarrhoea starts the dehydration box);
+               empty = every child of the age is assessed.
+    """
+
+    type: Literal["AssessmentGroup"] = "AssessmentGroup"
+    appliesToAge: list[str] = Field(min_length=1)          # AgeGroup ids
+    entryAny: list[str] = Field(default_factory=list)      # Finding ids
+
+
 class Classification(Concept):
+    """An IMCI classification, or a Pedix rule outcome that has no IMCI row (decision D2c, Q3).
+
+    hasUrgency   explicit UrgencyLevel id. Required for every classification of the sick
+                 young infant (under 2 months): the colour mapping asks about a GENERAL danger
+                 sign, which IMCI defines only from 2 months, so it must not be applied there.
+    group        the AssessmentGroup this classification belongs to (None for Pedix rules)
+    isDefault    the green "nothing found" classification of its group; concluded by no rule
+    """
+
     type: Literal["Classification"] = "Classification"
     color: Literal["pink", "yellow", "green"]
     appliesToAge: list[str] = Field(default_factory=list)          # AgeGroup ids
+    group: Optional[str] = None
+    isDefault: bool = False
     hasUrgency: Optional[str] = None       # explicit UrgencyLevel id; else derived from ColorMapping
     recommends: list[str] = Field(default_factory=list)           # Action / CareSetting ids
     closeMatch: list[str] = Field(default_factory=list)           # ICD-11 codes
@@ -268,6 +296,12 @@ class Classification(Concept):
             if not ICD11_RE.match(code):
                 raise ValueError(f"{code!r} does not look like an ICD-11 code")
         return v
+
+    @model_validator(mode="after")
+    def _default_shape(self) -> "Classification":
+        if self.isDefault and (self.group is None or self.color != "green"):
+            raise ValueError("a default classification must be green and belong to a group")
+        return self
 
 
 class Medication(Concept):
@@ -309,13 +343,31 @@ class EvidenceSource(_Strict):
         return v
 
 
+class AtLeast(_Strict):
+    """"At least `n` of these findings" (IMCI dehydration: two of three signs)."""
+
+    n: int = Field(ge=2)
+    of: list[str] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def _n_fits(self) -> "AtLeast":
+        if self.n > len(self.of):
+            raise ValueError(f"n={self.n} but only {len(self.of)} findings listed")
+        return self
+
+
 class TriageRule(_Strict):
+    """All conditions given must hold: every `requiresAll`, one of `requiresAny` (when listed),
+    `requiresAtLeast.n` of its list, and none of `excludes`. A Finding counts as present when
+    one of its subclasses is present."""
+
     id: str
     type: Literal["TriageRule"] = "TriageRule"
     description: Optional[LocalizedText] = None
     appliesToAge: list[str] = Field(min_length=1)
     requiresAll: list[str] = Field(default_factory=list)
     requiresAny: list[str] = Field(default_factory=list)
+    requiresAtLeast: Optional[AtLeast] = None
     excludes: list[str] = Field(default_factory=list)
     concludes: str                           # Classification id
     supportedBy: list[Citation] = Field(min_length=1)   # a rule without a source is invalid
@@ -330,13 +382,13 @@ class TriageRule(_Strict):
 
     @model_validator(mode="after")
     def _has_condition(self) -> "TriageRule":
-        if not (self.requiresAll or self.requiresAny):
-            raise ValueError("a rule needs requiresAll or requiresAny")
+        if not (self.requiresAll or self.requiresAny or self.requiresAtLeast):
+            raise ValueError("a rule needs requiresAll, requiresAny or requiresAtLeast")
         return self
 
 
 Record = Annotated[
     Union[AgeGroup, UrgencyLevel, CareSetting, Action, ColorMapping,
-          Finding, DangerSign, Classification, Medication, EvidenceSource, TriageRule],
+          Finding, DangerSign, AssessmentGroup, Classification, Medication, EvidenceSource, TriageRule],
     Field(discriminator="type"),
 ]

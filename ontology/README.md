@@ -15,7 +15,7 @@ onto.version, onto.fingerprint()       # recorded with every answer
 ## Files
 | File | Content |
 |---|---|
-| `schema.py` | Pydantic models: one class per record type (AgeGroup, UrgencyLevel, Finding, DangerSign, Classification, TriageRule, ...) |
+| `schema.py` | Pydantic models: one class per record type (AgeGroup, UrgencyLevel, Finding, DangerSign, AssessmentGroup, Classification, TriageRule, ...) |
 | `loader.py` | Reads `src/*.yaml`, checks references, subClassOf cycles and the core vocabulary |
 | `src/meta.yaml` | Name, semver `version`, `schema_version` |
 | `src/core.yaml` | Age windows, urgency levels, care settings, actions, IMCI colour to urgency mapping |
@@ -29,6 +29,8 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `src/findings_feeding.yaml` | Young infant feeding problems, spit-up (not vomiting), wasting, oedema of both feet, MUAC |
 | `src/findings_newborn.yaml` | Jaundice (first day, palms and soles, prolonged), umbilical infection, weight under 2 kg, preterm |
 | `src/findings_injury.yaml` | Injuries, head injury, fractures, burns (major, special areas), poisoning, snake bite, severe pain |
+| `src/rules_young_infant.yaml` | WHO 2019 sick young infant rows A1-A14 as groups, classifications and rules, plus the Pedix rules for fever up to 90 days (D2c) and the newborn floor (Q3) |
+| `reference.py` | Plain two-valued evaluator that applies the rules; used by tests, superseded in the product by the rule engine (T2.2) |
 | `src/medications.yaml` | Medicines parents ask about, with when NOT to give them at home (age, findings); never doses |
 | `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
 | `reports/stage0_coverage.md` | Generated coverage report (a test fails when it is out of date) |
@@ -57,6 +59,26 @@ More pairs found in T1.5b: "đau họng" (sore throat) and "đau hông" (flank p
 and "uống kém" (drinks poorly), "hóc" (choking) and "học", "đẹn" (thrush) and "đen". Such short
 words are listed only inside a longer phrase ("bị hóc", "siro kẽm"); a test checks synonyms of
 findings and medicines together.
+
+## Rules and classifications
+A `TriageRule` says "in this age window, when these findings are present, this `Classification`
+holds": every `requiresAll`, one of `requiresAny`, `requiresAtLeast: {n, of}` (two of three
+dehydration signs) and none of `excludes`. A finding counts as present when one of its
+subclasses is. Classifications belong to an `AssessmentGroup` (one IMCI box: infection,
+jaundice, dehydration, feeding). Inside a group the most severe colour that fires wins, and the
+green `isDefault` classification applies when none fires and the group was assessed (the
+dehydration box only when the baby has diarrhoea). Groups never compete: the child's urgency is
+the most urgent result over all groups, the Pedix rules and every danger sign whose
+`emergencyFor` covers the age, so a rule can only escalate.
+
+Classifications of the sick young infant (under 2 months) carry an explicit `hasUrgency`: the
+colour mapping asks about a general danger sign, which IMCI defines only from 2 months. The loader
+checks that every classification is concluded by a rule (or is a group default), that a rule's age
+meets its classification's age, and that no group has two defaults.
+```python
+from ontology.reference import evaluate
+evaluate(onto, age_days=20, present=["PO:ds_lethargic"], measurements={"temperature": 38.5}).urgency  # "emergency"
+```
 
 ## Medicines
 A `Medication` records only reasons not to give it at home: `contraindicatedFor` (AgeGroups),

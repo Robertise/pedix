@@ -91,6 +91,23 @@
   max_days: 1825
   label: {en: IMCI child 12 months up to 5 years, vi: IMCI trẻ từ 12 tháng đến 5 tuổi}
 
+# Sub-bands of the IMCI sick young infant: the WHO 2019 chart reads a breathing rate of 60 or
+# more as a possible serious bacterial infection in the first week (0-6 days) but as pneumonia
+# from day 7 (rows A2 and A3).
+- id: PO:band_yi_0_6d
+  type: AgeGroup
+  scheme: imci_sub
+  min_days: 0
+  max_days: 6
+  label: {en: "IMCI young infant, first week (0-6 days)", vi: "IMCI trẻ nhỏ, tuần đầu (0-6 ngày)"}
+
+- id: PO:band_yi_7_59d
+  type: AgeGroup
+  scheme: imci_sub
+  min_days: 7
+  max_days: 59
+  label: {en: IMCI young infant 7 days up to 2 months, vi: IMCI trẻ nhỏ từ 7 ngày đến dưới 2 tháng}
+
 # ---------------------------------------------------------------- urgency levels
 # `value` is exactly the string the backend uses (agent/models.py UrgencyLevel).
 # rank 0 is the most urgent: the engine compares ranks, never strings.

@@ -25,8 +25,8 @@ from typing import Any, Iterable, Optional
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
-from .schema import (SCHEMA_VERSION, URGENCY_VALUES, AgeGroup, Classification, ColorMapping,
-                     Finding, Medication, Record, Threshold, TriageRule, UrgencyLevel)
+from .schema import (SCHEMA_VERSION, URGENCY_VALUES, AgeGroup, AssessmentGroup, Classification,
+                     ColorMapping, Finding, Medication, Record, Threshold, TriageRule, UrgencyLevel)
 
 DEFAULT_SRC_DIR = Path(__file__).resolve().parent / "src"
 META_FILE = "meta.yaml"
@@ -114,6 +114,13 @@ class Ontology:
             if f in expanded:
                 reasons.append(f"avoid with: {f}")
         return reasons
+
+    def urgency_of(self, classification_id: str, general_danger_sign: bool = False) -> UrgencyLevel:
+        """Urgency of a Classification: its explicit `hasUrgency`, else the colour mapping."""
+        cls = self.records[classification_id]
+        if cls.hasUrgency:
+            return self.records[cls.hasUrgency]
+        return self.urgency_for(cls.color, general_danger_sign)
 
     def urgency_for(self, color: str, general_danger_sign: bool = False) -> UrgencyLevel:
         """The Pedix urgency for an IMCI colour (the reviewed mapping table in core.yaml)."""
@@ -224,9 +231,16 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
                 band = onto.records.get(t)
                 if band is not None and getattr(band, "scheme", None) == "pedix":
                     problems.append(f"{origin[r.id]}: {r.id}.emergencyFor: {t} is a Pedix group; use an IMCI band")
+        elif isinstance(r, AssessmentGroup):
+            for t in r.appliesToAge:
+                ref(r, "appliesToAge", t, ("AgeGroup",))
+            for t in r.entryAny:
+                ref(r, "entryAny", t, FINDING_TYPES)
         elif isinstance(r, Classification):
             for t in r.appliesToAge:
                 ref(r, "appliesToAge", t, ("AgeGroup",))
+            if r.group:
+                ref(r, "group", r.group, ("AssessmentGroup",))
             if r.hasUrgency:
                 ref(r, "hasUrgency", r.hasUrgency, ("UrgencyLevel",))
             for t in r.recommends:
@@ -250,13 +264,57 @@ def _check_references(onto: Ontology, origin: dict[str, str]) -> list[str]:
             for fld in ("requiresAll", "requiresAny", "excludes"):
                 for t in getattr(r, fld):
                     ref(r, fld, t, FINDING_TYPES)
+            if r.requiresAtLeast:
+                for t in r.requiresAtLeast.of:
+                    ref(r, "requiresAtLeast.of", t, FINDING_TYPES)
             ref(r, "concludes", r.concludes, ("Classification",))
             for c in r.supportedBy:
                 ref(r, "supportedBy.source", c.source, ("EvidenceSource",))
-            both = set(r.requiresAll + r.requiresAny) & set(r.excludes)
+            both = set(r.requiresAll + r.requiresAny + (r.requiresAtLeast.of if r.requiresAtLeast else [])) & set(r.excludes)
             if both:
                 problems.append(f"{origin[r.id]}: {r.id}: {sorted(both)} are both required and excluded")
+    problems += _check_classifications(onto, origin)
     return problems
+
+
+def _check_classifications(onto: Ontology, origin: dict[str, str]) -> list[str]:
+    """Structure of the rule set: who concludes what, defaults, and explicit urgency under 2 months."""
+    problems: list[str] = []
+    concluded: dict[str, list[TriageRule]] = defaultdict(list)
+    for r in onto.by_type("TriageRule"):
+        concluded[r.concludes].append(r)
+    defaults: dict[str, list[str]] = defaultdict(list)
+    for c in onto.by_type("Classification"):
+        where = f"{origin[c.id]}: {c.id}"
+        if c.isDefault:
+            defaults[c.group].append(c.id)
+            if c.id in concluded:
+                problems.append(f"{where}: a default classification must not be concluded by a rule")
+        elif c.id not in concluded:
+            problems.append(f"{where}: no rule concludes this classification")
+        under_two_months = [a for a in c.appliesToAge
+                            if a in onto.records and onto.records[a].type == "AgeGroup" and onto.records[a].max_days < 60]
+        if under_two_months and not c.hasUrgency:
+            problems.append(f"{where}: needs an explicit hasUrgency (the general-danger-sign colour "
+                            f"mapping is not defined under 2 months)")
+        if c.appliesToAge:                 # a rule must reach some age the classification is defined for
+            for rule in concluded.get(c.id, []):
+                if not _ages_overlap(onto, rule.appliesToAge, c.appliesToAge):
+                    problems.append(f"{origin[rule.id]}: {rule.id}: ages {rule.appliesToAge} never meet "
+                                    f"the ages of {c.id} {c.appliesToAge}")
+    for group, ids in defaults.items():
+        if len(ids) > 1:
+            problems.append(f"group {group}: more than one default classification {sorted(ids)}")
+    return problems
+
+
+def _ages_overlap(onto: Ontology, first: list[str], second: list[str]) -> bool:
+    spans = [(onto.records[a].min_days, onto.records[a].max_days) for a in first + second
+             if a in onto.records and onto.records[a].type == "AgeGroup"]
+    if len(spans) != len(first) + len(second):
+        return True                       # unknown references are reported elsewhere
+    k = len(first)
+    return any(lo1 <= hi2 and lo2 <= hi1 for lo1, hi1 in spans[:k] for lo2, hi2 in spans[k:])
 
 
 def _check_thresholds(onto: Ontology, r: Finding, origin: dict[str, str]) -> list[str]:

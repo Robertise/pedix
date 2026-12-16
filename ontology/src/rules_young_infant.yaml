@@ -1,0 +1,469 @@
+# PedOnto triage rules for the sick young infant, birth up to 2 months (task T1.6).
+#
+# Source: WHO IMCI "management of the sick young infant aged up to 2 months" chart booklet
+# (2019, CC BY-NC-SA 3.0 IGO), rows A1-A14 of the reviewed T1.2 table. Wording is Pedix's own;
+# page numbers are those of the booklet. Two Pedix rules that have no IMCI row are marked
+# "Pedix" (decision D2c fever up to 90 days, decision Q3 newborn floor).
+#
+# How a result is formed (the rule engine, T2.2, must do exactly this; ontology/reference.py
+# is a plain two-valued version used by the tests):
+#   1. A TriageRule fires when its age and conditions hold; its Classification is the result.
+#   2. Inside one AssessmentGroup the most severe fired classification wins (pink > yellow >
+#      green). When none fires the group's default (green) applies, if the group was assessed.
+#   3. Groups never compete: the child's urgency is the most urgent over all groups, the
+#      Pedix rules, and every DangerSign whose `emergencyFor` covers the age (only-escalate).
+#
+# Urgency is always explicit (`hasUrgency`) in this file. The colour mapping in core.yaml asks
+# "general danger sign present?", and IMCI defines general danger signs only from 2 months,
+# so a pink young-infant row must not turn into emergency because the baby is also "lethargic".
+# Which pink rows are emergencies is decided here, from the T1.2 table and decisions D1 and D2c:
+#   A1 critical illness .......... emergency
+#   A9 severe dehydration ........ emergency   (WHO ETAT, decision D1)
+#   other pink rows .............. urgent
+#   yellow rows .................. soon, except A3 and A10 urgent (Q1) and A13 routine (Q1)
+#
+# Findings that appear in several rules are single concepts; a rule never repeats a synonym.
+
+# ============================================================ assessment groups
+
+- id: PO:grp_yi_infection
+  type: AssessmentGroup
+  label: {en: "Young infant: infection signs", vi: "Trẻ nhỏ: dấu hiệu nhiễm khuẩn"}
+  definition:
+    en: Critical illness, possible serious bacterial infection, pneumonia and local infection. Assessed for every young infant.
+    vi: Bệnh nguy kịch, nhiễm khuẩn nặng có thể, viêm phổi và nhiễm khuẩn tại chỗ. Xét cho mọi trẻ nhỏ.
+  appliesToAge: [PO:band_young_infant]
+
+- id: PO:grp_yi_jaundice
+  type: AssessmentGroup
+  label: {en: "Young infant: jaundice", vi: "Trẻ nhỏ: vàng da"}
+  appliesToAge: [PO:band_young_infant]
+
+- id: PO:grp_yi_dehydration
+  type: AssessmentGroup
+  label: {en: "Young infant: dehydration", vi: "Trẻ nhỏ: mất nước"}
+  definition:
+    en: Assessed only when the baby has diarrhoea.
+    vi: Chỉ xét khi trẻ bị tiêu chảy.
+  appliesToAge: [PO:band_young_infant]
+  entryAny: [PO:fd_diarrhoea]
+
+- id: PO:grp_yi_feeding
+  type: AssessmentGroup
+  label: {en: "Young infant: feeding and weight", vi: "Trẻ nhỏ: bú và cân nặng"}
+  appliesToAge: [PO:band_young_infant]
+
+# ============================================================ classifications: infection
+
+- id: PO:cls_yi_a1_critical_illness
+  type: Classification
+  color: pink
+  label: {en: critical illness, vi: bệnh nguy kịch}
+  definition:
+    en: A baby under 2 months who has had a fit, cannot feed at all, or does not move even when touched or picked up.
+    vi: Trẻ dưới 2 tháng đã lên cơn giật, không bú được chút nào, hoặc không cử động dù được chạm hay bế lên.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_infection
+  hasUrgency: PO:urg_emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now, PO:act_keep_warm]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1, 13", note: critical illness}
+
+- id: PO:cls_yi_a2_possible_sbi
+  type: Classification
+  color: pink
+  label: {en: possible serious bacterial infection, vi: nhiễm khuẩn nặng có thể}
+  definition:
+    en: Poor feeding, fever or low temperature, severe chest indrawing, moving only when stimulated, or fast breathing in the first week.
+    vi: Bú kém, sốt hoặc hạ thân nhiệt, rút lõm lồng ngực nặng, chỉ cử động khi được kích thích, hoặc thở nhanh trong tuần đầu.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_infection
+  hasUrgency: PO:urg_urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_keep_warm]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: possible serious bacterial infection or very severe disease}
+
+- id: PO:cls_yi_a3_pneumonia
+  type: Classification
+  color: yellow
+  label: {en: pneumonia, vi: viêm phổi}
+  definition:
+    en: Fast breathing (60 a minute or more) from day 7, with none of the signs of the row above.
+    vi: Thở nhanh (từ 60 lần/phút) từ ngày thứ 7, không có dấu hiệu của hàng trên.
+  appliesToAge: [PO:band_yi_7_59d]
+  group: PO:grp_yi_infection
+  hasUrgency: PO:urg_urgent          # Q1: yellow raised to urgent (needs an antibiotic soon)
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: pneumonia}
+    - {source: PO:src_pedix_decisions, page: Q1, note: yellow raised to urgent}
+
+- id: PO:cls_yi_a4_local_infection
+  type: Classification
+  color: yellow
+  label: {en: local bacterial infection, vi: nhiễm khuẩn tại chỗ}
+  definition:
+    en: A red or pus-draining umbilicus, or skin pustules.
+    vi: Rốn đỏ hoặc chảy mủ, hoặc mụn mủ ngoài da.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_infection
+  hasUrgency: PO:urg_soon
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection}
+
+- id: PO:cls_yi_a5_infection_unlikely
+  type: Classification
+  color: green
+  label: {en: infection unlikely, vi: ít khả năng nhiễm khuẩn}
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_infection
+  isDefault: true
+  hasUrgency: PO:urg_self_care
+  recommends: [PO:care_home, PO:act_continue_breastfeeding, PO:act_monitor_at_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: no signs of the rows above}
+
+# ============================================================ classifications: jaundice
+
+- id: PO:cls_yi_a6_severe_jaundice
+  type: Classification
+  color: pink
+  label: {en: severe jaundice, vi: vàng da nặng}
+  definition:
+    en: Yellow skin in the first 24 hours of life, or yellow palms and soles at any age.
+    vi: Vàng da trong 24 giờ đầu sau sinh, hoặc lòng bàn tay và bàn chân vàng ở mọi lứa tuổi.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_jaundice
+  hasUrgency: PO:urg_urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2", note: severe jaundice}
+
+- id: PO:cls_yi_a7_jaundice
+  type: Classification
+  color: yellow
+  label: {en: jaundice, vi: vàng da}
+  definition:
+    en: Yellow skin or eyes that started after 24 hours, with palms and soles not yellow. Jaundice lasting longer than 14 days is also seen here and should be referred.
+    vi: Da hoặc mắt vàng xuất hiện sau 24 giờ, lòng bàn tay và bàn chân không vàng. Vàng da kéo dài hơn 14 ngày cũng xếp ở đây và cần được chuyển khám.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_jaundice
+  hasUrgency: PO:urg_soon
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_continue_breastfeeding]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2", note: jaundice; prolonged jaundice is referred}
+
+- id: PO:cls_yi_a8_no_jaundice
+  type: Classification
+  color: green
+  label: {en: no jaundice, vi: không vàng da}
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_jaundice
+  isDefault: true
+  hasUrgency: PO:urg_self_care
+  recommends: [PO:care_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2"}
+
+# ============================================================ classifications: dehydration (with diarrhoea)
+
+- id: PO:cls_yi_a9_severe_dehydration
+  type: Classification
+  color: pink
+  label: {en: severe dehydration, vi: mất nước nặng}
+  definition:
+    en: Diarrhoea with at least two of moving only when stimulated, sunken eyes, and a skin pinch that goes back very slowly.
+    vi: "Tiêu chảy kèm ít nhất hai dấu hiệu: chỉ cử động khi được kích thích, mắt trũng, nếp véo da mất rất chậm."
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_dehydration
+  hasUrgency: PO:urg_emergency       # WHO ETAT emergency sign, decision D1
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "3", note: severe dehydration}
+    - {source: PO:src_who_pocket_book_2013, page: s1.1, note: ETAT emergency sign in a child with diarrhoea}
+
+- id: PO:cls_yi_a10_some_dehydration
+  type: Classification
+  color: yellow
+  label: {en: some dehydration, vi: có mất nước}
+  definition:
+    en: Diarrhoea with at least two of restless or irritable, sunken eyes, and a skin pinch that goes back slowly.
+    vi: "Tiêu chảy kèm ít nhất hai dấu hiệu: vật vã hoặc kích thích, mắt trũng, nếp véo da mất chậm."
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_dehydration
+  hasUrgency: PO:urg_urgent          # Q1: yellow raised to urgent (needs supervised rehydration)
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_continue_breastfeeding, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "3", note: some dehydration}
+    - {source: PO:src_pedix_decisions, page: Q1, note: yellow raised to urgent}
+
+- id: PO:cls_yi_a11_no_dehydration
+  type: Classification
+  color: green
+  label: {en: no dehydration, vi: không mất nước}
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_dehydration
+  isDefault: true
+  hasUrgency: PO:urg_self_care
+  recommends: [PO:care_home, PO:act_continue_breastfeeding, PO:act_give_fluids, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "3"}
+
+# ============================================================ classifications: feeding and weight
+
+- id: PO:cls_yi_a12_very_low_weight
+  type: Classification
+  color: pink
+  label: {en: very low weight, vi: cân nặng rất thấp}
+  definition:
+    en: Weight under 2 kg in the first week of life.
+    vi: Cân nặng dưới 2 kg trong tuần đầu sau sinh.
+  appliesToAge: [PO:band_yi_0_6d]
+  group: PO:grp_yi_feeding
+  hasUrgency: PO:urg_urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_keep_warm]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: very low weight}
+
+- id: PO:cls_yi_a13_feeding_problem
+  type: Classification
+  color: yellow
+  label: {en: feeding problem or low weight, vi: vấn đề bú hoặc nhẹ cân}
+  definition:
+    en: Poor attachment, ineffective suckling, fewer than 8 feeds a day, other foods or drinks, low weight for age, or thrush.
+    vi: Ngậm bắt vú kém, mút không hiệu quả, bú dưới 8 cữ mỗi ngày, được cho ăn uống thứ khác, nhẹ cân so với tuổi, hoặc tưa miệng.
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_feeding
+  hasUrgency: PO:urg_routine         # Q1: yellow lowered to routine (a feeding review, not an infection)
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_continue_breastfeeding]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6", note: feeding problem or low weight}
+    - {source: PO:src_pedix_decisions, page: Q1, note: yellow lowered to routine}
+
+- id: PO:cls_yi_a14_no_feeding_problem
+  type: Classification
+  color: green
+  label: {en: no feeding problem, vi: không có vấn đề bú}
+  appliesToAge: [PO:band_young_infant]
+  group: PO:grp_yi_feeding
+  isDefault: true
+  hasUrgency: PO:urg_self_care
+  recommends: [PO:care_home, PO:act_continue_breastfeeding, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6"}
+
+# ============================================================ classifications: Pedix rules (no IMCI row)
+
+- id: PO:cls_pedix_fever_under_3_months
+  type: Classification
+  color: pink
+  label: {en: fever in a baby under 3 months, vi: sốt ở trẻ dưới 3 tháng}
+  definition:
+    en: Fever (38.0 C or more) in a baby up to 90 days old needs a clinician within hours, even when feeding well. Pedix extends the WHO under-2-months rule to 90 days.
+    vi: Sốt (từ 38,0°C) ở trẻ đến 90 ngày tuổi cần được bác sĩ khám trong vài giờ, kể cả khi bé vẫn bú tốt. Pedix kéo dài luật của WHO cho trẻ dưới 2 tháng đến 90 ngày.
+  appliesToAge: [PO:age_newborn, PO:age_young_infant]
+  hasUrgency: PO:urg_urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D2c, note: fever alone up to 90 days = urgent}
+    - {source: PO:src_who_young_infant_2019, page: "1", note: fever is a sign of possible serious bacterial infection under 2 months}
+
+- id: PO:cls_pedix_fever_under_3_months_with_danger
+  type: Classification
+  color: pink
+  label: {en: fever in a baby under 3 months who feeds poorly or is floppy, vi: sốt ở trẻ dưới 3 tháng kèm bú kém hoặc mềm nhũn}
+  appliesToAge: [PO:age_newborn, PO:age_young_infant]
+  hasUrgency: PO:urg_emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D2c, note: fever plus poor feeding or lethargy up to 90 days = emergency}
+
+- id: PO:cls_pedix_newborn_complaint
+  type: Classification
+  color: yellow
+  label: {en: newborn with a complaint and no sign of serious illness, vi: sơ sinh có triệu chứng nhưng chưa có dấu hiệu bệnh nặng}
+  definition:
+    en: A baby up to 28 days old with a symptom such as a stuffy nose, cough or loose stools is seen within 24 hours even when the WHO chart finds nothing, because newborns can worsen fast.
+    vi: Sơ sinh đến 28 ngày tuổi có triệu chứng như nghẹt mũi, ho hoặc đi phân lỏng được khám trong 24 giờ dù biểu đồ WHO chưa tìm thấy dấu hiệu nào, vì sơ sinh có thể nặng lên rất nhanh.
+  appliesToAge: [PO:age_newborn]
+  hasUrgency: PO:urg_soon
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: Q3, note: newborn up to 28 days with a complaint but green on the chart = at least soon}
+
+# ============================================================ rules: infection
+
+- id: PO:rule_yi_a1_critical_illness
+  type: TriageRule
+  description:
+    en: A baby under 2 months who had convulsions, cannot feed at all, or does not move even when stimulated has critical illness.
+    vi: Trẻ dưới 2 tháng đã co giật, không bú được chút nào, hoặc không cử động dù được kích thích là bệnh nguy kịch.
+  appliesToAge: [PO:band_young_infant]
+  requiresAny: [PO:ds_convulsions, PO:ds_unable_to_feed, PO:fd_not_eating, PO:ds_unconscious]
+  concludes: PO:cls_yi_a1_critical_illness
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1, 13"}
+
+- id: PO:rule_yi_a2_possible_sbi
+  type: TriageRule
+  description:
+    en: Poor feeding, fever, low temperature, severe chest indrawing, or moving only when stimulated means possible serious bacterial infection.
+    vi: Bú kém, sốt, hạ thân nhiệt, rút lõm lồng ngực nặng, hoặc chỉ cử động khi được kích thích là nhiễm khuẩn nặng có thể.
+  # WHO also lists convulsions here; they already make the row above (A1), which outranks this one.
+  appliesToAge: [PO:band_young_infant]
+  requiresAny: [PO:fd_poor_feeding, PO:fd_fever, PO:fd_hypothermia, PO:fd_severe_chest_indrawing, PO:ds_lethargic]
+  concludes: PO:cls_yi_a2_possible_sbi
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1"}
+
+- id: PO:rule_yi_a2_fast_breathing_first_week
+  type: TriageRule
+  description:
+    en: In the first week of life, 60 breaths a minute or more is a sign of possible serious bacterial infection.
+    vi: Trong tuần đầu sau sinh, thở từ 60 lần/phút trở lên là dấu hiệu nhiễm khuẩn nặng có thể.
+  appliesToAge: [PO:band_yi_0_6d]
+  requiresAll: [PO:fd_fast_breathing]
+  concludes: PO:cls_yi_a2_possible_sbi
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1", note: breathing 60 or more in a baby 0-6 days old}
+
+- id: PO:rule_yi_a3_pneumonia
+  type: TriageRule
+  description:
+    en: From day 7, 60 breaths a minute or more with no sign of the possible-serious-infection row is pneumonia.
+    vi: Từ ngày thứ 7, thở từ 60 lần/phút trở lên mà không có dấu hiệu của hàng nhiễm khuẩn nặng là viêm phổi.
+  appliesToAge: [PO:band_yi_7_59d]
+  requiresAll: [PO:fd_fast_breathing]
+  concludes: PO:cls_yi_a3_pneumonia
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1"}
+
+- id: PO:rule_yi_a4_local_infection
+  type: TriageRule
+  description:
+    en: A red or pus-draining umbilicus, or skin pustules, is a local bacterial infection.
+    vi: Rốn đỏ hoặc chảy mủ, hoặc mụn mủ ngoài da là nhiễm khuẩn tại chỗ.
+  appliesToAge: [PO:band_young_infant]
+  requiresAny: [PO:fd_umbilical_infection, PO:fd_skin_pustules]
+  concludes: PO:cls_yi_a4_local_infection
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "1"}
+
+# ============================================================ rules: jaundice
+
+- id: PO:rule_yi_a6_severe_jaundice
+  type: TriageRule
+  description:
+    en: Jaundice in the first 24 hours of life, or yellow palms and soles at any age, is severe jaundice.
+    vi: Vàng da trong 24 giờ đầu sau sinh, hoặc lòng bàn tay và bàn chân vàng ở mọi lứa tuổi, là vàng da nặng.
+  appliesToAge: [PO:band_young_infant]
+  requiresAny: [PO:fd_jaundice_first_day, PO:fd_yellow_palms_soles]
+  concludes: PO:cls_yi_a6_severe_jaundice
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2"}
+
+- id: PO:rule_yi_a7_jaundice
+  type: TriageRule
+  description:
+    en: Any other jaundice is classified as jaundice (the severe row above outranks it).
+    vi: Mọi trường hợp vàng da khác xếp là vàng da (hàng vàng da nặng ở trên được ưu tiên hơn).
+  appliesToAge: [PO:band_young_infant]
+  requiresAll: [PO:fd_jaundice]
+  concludes: PO:cls_yi_a7_jaundice
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "2"}
+
+# ============================================================ rules: dehydration
+
+- id: PO:rule_yi_a9_severe_dehydration
+  type: TriageRule
+  description:
+    en: Diarrhoea plus two of moving only when stimulated, sunken eyes, very slow skin pinch is severe dehydration.
+    vi: Tiêu chảy kèm hai trong ba dấu hiệu chỉ cử động khi kích thích, mắt trũng, nếp véo da mất rất chậm là mất nước nặng.
+  appliesToAge: [PO:band_young_infant]
+  requiresAll: [PO:fd_diarrhoea]
+  requiresAtLeast: {n: 2, of: [PO:ds_lethargic, PO:fd_sunken_eyes, PO:fd_skin_pinch_very_slow]}
+  concludes: PO:cls_yi_a9_severe_dehydration
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "3"}
+
+- id: PO:rule_yi_a10_some_dehydration
+  type: TriageRule
+  description:
+    en: Diarrhoea plus two of restless or irritable, sunken eyes, slow skin pinch is some dehydration.
+    vi: Tiêu chảy kèm hai trong ba dấu hiệu vật vã hoặc kích thích, mắt trũng, nếp véo da mất chậm là có mất nước.
+  appliesToAge: [PO:band_young_infant]
+  requiresAll: [PO:fd_diarrhoea]
+  requiresAtLeast: {n: 2, of: [PO:fd_restless_irritable, PO:fd_sunken_eyes, PO:fd_skin_pinch_slow]}
+  concludes: PO:cls_yi_a10_some_dehydration
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "3"}
+
+# ============================================================ rules: feeding and weight
+
+- id: PO:rule_yi_a12_very_low_weight
+  type: TriageRule
+  description:
+    en: A baby under 7 days old who weighs under 2 kg has very low weight.
+    vi: Trẻ dưới 7 ngày tuổi nặng dưới 2 kg có cân nặng rất thấp.
+  appliesToAge: [PO:band_yi_0_6d]
+  requiresAll: [PO:fd_low_birth_weight]
+  concludes: PO:cls_yi_a12_very_low_weight
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6"}
+
+- id: PO:rule_yi_a13_feeding_problem
+  type: TriageRule
+  description:
+    en: Any one of poor attachment, ineffective suckling, fewer than 8 feeds a day, other foods or drinks, low weight for age, or thrush is a feeding problem.
+    vi: Chỉ cần một trong các dấu hiệu ngậm bắt vú kém, mút không hiệu quả, bú dưới 8 cữ mỗi ngày, cho ăn uống thứ khác, nhẹ cân so với tuổi, hoặc tưa miệng là có vấn đề bú.
+  appliesToAge: [PO:band_young_infant]
+  requiresAny: [PO:fd_poor_attachment, PO:fd_ineffective_suckling, PO:fd_few_breastfeeds,
+                PO:fd_other_foods_drinks, PO:fd_low_weight_for_age, PO:fd_oral_thrush]
+  concludes: PO:cls_yi_a13_feeding_problem
+  supportedBy:
+    - {source: PO:src_who_young_infant_2019, page: "5-6"}
+
+# ============================================================ rules: Pedix (no IMCI row)
+
+- id: PO:rule_pedix_d2c_fever_under_3_months
+  type: TriageRule
+  description:
+    en: Fever in a baby up to 90 days old needs a clinician within hours.
+    vi: Sốt ở trẻ đến 90 ngày tuổi cần được bác sĩ khám trong vài giờ.
+  # Newborn (0-28 days) and young infant (29-90 days) are the Pedix groups; the WHO under-2-months
+  # chart ends at day 59, so this is what covers days 60-90.
+  appliesToAge: [PO:age_newborn, PO:age_young_infant]
+  requiresAll: [PO:fd_fever]
+  concludes: PO:cls_pedix_fever_under_3_months
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D2c}
+
+- id: PO:rule_pedix_d2c_fever_with_danger
+  type: TriageRule
+  description:
+    en: Fever in a baby up to 90 days old together with poor feeding or floppiness is an emergency.
+    vi: Sốt ở trẻ đến 90 ngày tuổi kèm bú kém hoặc mềm nhũn là cấp cứu.
+  appliesToAge: [PO:age_newborn, PO:age_young_infant]
+  requiresAll: [PO:fd_fever]
+  requiresAny: [PO:fd_poor_feeding, PO:fd_not_eating, PO:ds_lethargic]
+  concludes: PO:cls_pedix_fever_under_3_months_with_danger
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: D2c}
+
+- id: PO:rule_pedix_q3_newborn_complaint
+  type: TriageRule
+  description:
+    en: A newborn with a cough, stuffy or runny nose, wheeze, vomiting, loose stools, belly pain, rash, eye or ear discharge, inconsolable crying, or a bloody or oozing umbilical stump is seen within 24 hours.
+    vi: Sơ sinh bị ho, nghẹt hoặc sổ mũi, khò khè, nôn, phân lỏng, đau bụng, nổi ban, chảy dịch mắt hoặc tai, khóc dỗ không nín, hoặc rốn rỉ máu hay dịch được khám trong 24 giờ.
+  # Spit-up (PO:fd_spitting_up) and harmless skin spots are left out on purpose: eval cases
+  # v2_006 and v2_003 are self-care. Reviewed at gate G1 together with Q3.
+  appliesToAge: [PO:age_newborn]
+  requiresAny: [PO:fd_cough, PO:fd_runny_nose, PO:fd_blocked_nose, PO:fd_wheeze, PO:fd_vomiting,
+                PO:fd_diarrhoea, PO:fd_blood_in_stool, PO:fd_abdominal_pain, PO:fd_generalized_rash,
+                PO:fd_pus_from_eye, PO:fd_red_eyes, PO:fd_ear_discharge, PO:fd_inconsolable_cry,
+                PO:fd_umbilical_stump_concern]
+  concludes: PO:cls_pedix_newborn_complaint
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: Q3}

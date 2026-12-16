@@ -72,6 +72,19 @@
   supportedBy:
     - {source: PO:src_who_young_infant_2019, page: "1", note: local bacterial infection (yellow)}
 
+- id: PO:fd_umbilical_stump_concern
+  type: Finding
+  label: {en: dried blood or a little discharge at the umbilical stump, vi: rốn rỉ ít máu khô hoặc dịch}
+  alt:
+    en: [dried blood on the cord stump, blood around the umbilical stump, discharge around the cord stump, oozing cord stump]
+    vi: [rốn rỉ máu, rốn ra máu, rốn rỉ dịch, cuống rốn rỉ máu, dây rốn rỉ máu, chân rốn có máu khô]
+  definition:
+    en: Small dried blood or clear fluid at the stump with no redness, pus or smell. Not an infection sign in IMCI, but a newborn with it should be checked (decision Q3).
+    vi: Ít máu khô hoặc dịch trong ở chân rốn, không đỏ, không mủ, không hôi. IMCI không coi là dấu hiệu nhiễm khuẩn, nhưng sơ sinh có dấu hiệu này nên được khám (quyết định Q3).
+  observability: reported
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: Q3, note: "outside IMCI; tc_005 (25-day-old, dried blood at the stump) stays at least soon"}
+
 - id: PO:fd_low_birth_weight
   type: Finding
   label: {en: weight under 2 kg, vi: cân nặng dưới 2 kg}
