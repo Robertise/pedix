@@ -61,21 +61,30 @@ def test_every_classification_matches_table_a(onto):
         assert onto.urgency_of(cls_id).value == expected, cls_id
 
 
+def young_infant_classifications(onto):
+    """The classifications of rules_young_infant.yaml (the child file has its own tests)."""
+    return [c for c in onto.by_type("Classification") if c.id.startswith("PO:cls_yi_") or c.id in PEDIX]
+
+
+def young_infant_rules(onto):
+    return [r for r in onto.by_type("TriageRule")
+            if r.id.startswith(("PO:rule_yi_", "PO:rule_pedix_d2c_", "PO:rule_pedix_q3_"))]
+
+
 def test_nothing_else_was_added(onto):
-    ids = {c.id for c in onto.by_type("Classification")}
-    assert ids == set(TABLE_A) | set(PEDIX)
-    assert len(onto.by_type("TriageRule")) == 14
+    assert {c.id for c in young_infant_classifications(onto)} == set(TABLE_A) | set(PEDIX)
+    assert len(young_infant_rules(onto)) == 14
 
 
 def test_each_group_has_exactly_one_default_and_the_greens_are_the_defaults(onto):
-    for group in onto.by_type("AssessmentGroup"):
+    for group in (g for g in onto.by_type("AssessmentGroup") if g.id.startswith("PO:grp_yi_")):
         members = [c for c in onto.by_type("Classification") if c.group == group.id]
         assert [c.id for c in members if c.isDefault] and sum(c.isDefault for c in members) == 1, group.id
         assert {c.id for c in members if c.color == "green"} == {c.id for c in members if c.isDefault}
 
 
 def test_urgency_is_explicit_and_care_setting_follows_it(onto):
-    for cls in onto.by_type("Classification"):
+    for cls in young_infant_classifications(onto):
         assert cls.hasUrgency, cls.id                        # the colour mapping is never used under 2 months
         assert CARE_FOR[onto.urgency_of(cls.id).value] in cls.recommends, cls.id
         assert sum(r.startswith("PO:care_") for r in cls.recommends) == 1, cls.id
@@ -85,14 +94,15 @@ def test_more_severe_colour_is_never_less_urgent_inside_a_group(onto):
     # this is what makes "most severe colour wins" safe: it can only escalate
     order = {"pink": 0, "yellow": 1, "green": 2}
     for group in onto.by_type("AssessmentGroup"):
-        ranked = sorted((c for c in onto.by_type("Classification") if c.group == group.id),
-                        key=lambda c: order[c.color])
-        ranks = [onto.urgency_of(c.id).rank for c in ranked]
-        assert ranks == sorted(ranks), group.id
+        members = [c for c in onto.by_type("Classification") if c.group == group.id]
+        for a in members:
+            for b in members:
+                if order[a.color] < order[b.color]:
+                    assert onto.urgency_of(a.id).rank <= onto.urgency_of(b.id).rank, (a.id, b.id)
 
 
 def test_rules_are_cited_to_who_or_to_a_pedix_decision(onto):
-    for rule in onto.by_type("TriageRule"):
+    for rule in young_infant_rules(onto):
         sources = {c.source for c in rule.supportedBy}
         expected = "PO:src_pedix_decisions" if rule.id.startswith("PO:rule_pedix_") else IMCI
         assert sources == {expected}, rule.id
@@ -110,7 +120,7 @@ def test_a1_signs_are_emergencies_on_their_own_for_the_young_infant(onto):
 def test_every_rule_can_fire_from_what_a_parent_can_report(onto):
     # no rule may depend on findings only a clinician can measure
     parent_findings = {f.id for f in onto.by_type("Finding", "DangerSign") if f.observability != "clinician"}
-    for rule in onto.by_type("TriageRule"):
+    for rule in young_infant_rules(onto):
         assert _rule_fires(rule, parent_findings - set(rule.excludes)), rule.id
 
 
@@ -143,7 +153,7 @@ def test_fever_under_three_months_follows_d2c(onto):
     assert urgency(onto, 59, [], temperature=38.0) == "urgent"
     assert urgency(onto, 60, [], temperature=38.0) == "urgent"             # beyond the WHO chart: Pedix rule
     assert urgency(onto, 90, [], temperature=38.0) == "urgent"
-    assert urgency(onto, 91, [], temperature=38.0) is None                  # child rules (T1.7) take over
+    assert urgency(onto, 91, [], temperature=38.0) == "self_care"      # child rules (T1.7): B11, Q6
     assert urgency(onto, 60, [], temperature=37.9) is None
     assert urgency(onto, 59, [], temperature=37.9) == "self_care"
     # fever plus poor feeding or floppiness is an emergency at every age up to 90 days
@@ -189,7 +199,8 @@ def test_critical_illness_signs_win_over_everything_else(onto):
 
 def test_young_infant_rules_do_not_reach_two_months(onto):
     assert evaluate(onto, 60, ["PO:fd_poor_feeding", "PO:fd_jaundice", "PO:fd_umbilical_infection"]).classifications == []
-    assert evaluate(onto, 85, ["PO:fd_cough"]).urgency is None
+    # from 2 months the child rules take over: a plain cough is "cough or cold"
+    assert evaluate(onto, 85, ["PO:fd_cough"]).classifications == ["PO:cls_c_b3_cough_or_cold"]
 
 
 # ----------------------------------------------------------------------------- only-escalate invariant

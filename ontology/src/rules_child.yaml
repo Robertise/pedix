@@ -1,0 +1,979 @@
+# PedOnto triage rules for the sick child, 2 months up to 5 years (task T1.7).
+#
+# Sources: WHO IMCI chart booklet 2014 (logic only: signs, cut-offs and classifications are
+# encoded, wording is Pedix's own; page numbers are those of the contents page and still to be
+# checked against the PDF), the WHO Pocket Book of Hospital Care for Children 2013 (ETAT emergency
+# and priority signs, dengue) and Pedix decisions D1-D3 and Q1, Q2, Q5, Q6. Rows B0-B25 and C1-C11
+# are those of the reviewed T1.2 table.
+#
+# Result semantics are the same as in rules_young_infant.yaml: the most severe colour that fires
+# wins inside an AssessmentGroup, the group default (green) applies when the group was assessed
+# and nothing fired, groups never compete, and the final urgency is the most urgent over all
+# groups, the ungrouped Pedix rules and every DangerSign whose `emergencyFor` covers the age.
+#
+# Urgency: a classification states `hasUrgency` only where it differs from the colour mapping in
+# core.yaml (pink = urgent, or emergency with a general danger sign; yellow = soon; green =
+# self_care). The general danger signs and the other ETAT emergency signs are emergencies on their
+# own through `emergencyFor` (danger_signs.yaml), so no rule below needs to repeat that.
+#
+# Not encoded (a parent cannot answer, no test or measurement at home): malaria, HIV, anaemia
+# by haemoglobin, weight-for-height z-scores. Severe acute malnutrition is read from visible
+# wasting, oedema of both feet or MUAC. Nutrition and anaemia have no "none found" default:
+# they are assessed only when a sign is reported.
+
+# ============ assessment groups
+
+- id: PO:grp_c_respiratory
+  type: AssessmentGroup
+  label: {en: "Child: cough and breathing", vi: "Trẻ: ho và hô hấp"}
+  definition:
+    en: "Assessed when the child has a cough, a cold or any breathing complaint."
+    vi: "Xét khi trẻ ho, cảm lạnh hoặc có bất kỳ vấn đề nào về hô hấp."
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_cough, PO:fd_difficulty_breathing, PO:fd_fast_breathing, PO:fd_chest_indrawing, PO:fd_wheeze, PO:fd_runny_nose, PO:fd_blocked_nose]
+
+- id: PO:grp_c_dehydration
+  type: AssessmentGroup
+  label: {en: "Child: diarrhoea and dehydration", vi: "Trẻ: tiêu chảy và mất nước"}
+  definition:
+    en: "Assessed only when the child has diarrhoea."
+    vi: "Chỉ xét khi trẻ bị tiêu chảy."
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_diarrhoea]
+
+- id: PO:grp_c_persistent_diarrhoea
+  type: AssessmentGroup
+  label: {en: "Child: persistent diarrhoea", vi: "Trẻ: tiêu chảy kéo dài"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_diarrhoea_14_days]
+
+- id: PO:grp_c_dysentery
+  type: AssessmentGroup
+  label: {en: "Child: blood in the stool", vi: "Trẻ: phân có máu"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_blood_in_stool]
+
+- id: PO:grp_c_fever
+  type: AssessmentGroup
+  label: {en: "Child: fever", vi: "Trẻ: sốt"}
+  definition:
+    en: "Assessed when the child has a fever (37.5 C or more)."
+    vi: "Xét khi trẻ sốt (từ 37,5°C)."
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_fever]
+
+- id: PO:grp_c_dengue
+  type: AssessmentGroup
+  label: {en: "Child: dengue", vi: "Trẻ: sốt xuất huyết"}
+  definition:
+    en: "Vietnam is a dengue area, so fever for more than 2 days is reviewed for dengue."
+    vi: "Việt Nam là vùng có sốt xuất huyết nên sốt quá 2 ngày được xét theo hướng sốt xuất huyết."
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_fever_over_2_days, PO:fd_suspected_dengue]
+
+- id: PO:grp_c_measles
+  type: AssessmentGroup
+  label: {en: "Child: measles", vi: "Trẻ: sởi"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_measles]
+
+- id: PO:grp_c_ear
+  type: AssessmentGroup
+  label: {en: "Child: ear problem", vi: "Trẻ: vấn đề về tai"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_ear_pain, PO:fd_ear_discharge, PO:fd_swelling_behind_ear]
+
+- id: PO:grp_c_nutrition
+  type: AssessmentGroup
+  label: {en: "Child: acute malnutrition", vi: "Trẻ: suy dinh dưỡng cấp"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_visible_severe_wasting, PO:fd_oedema_both_feet, PO:fd_low_muac, PO:fd_moderately_low_muac]
+
+- id: PO:grp_c_anaemia
+  type: AssessmentGroup
+  label: {en: "Child: anaemia", vi: "Trẻ: thiếu máu"}
+  appliesToAge: [PO:band_child]
+  entryAny: [PO:fd_pallor]
+
+
+# ============ classifications: cough and breathing (B1-B3)
+
+- id: PO:cls_c_b1_severe_pneumonia
+  type: Classification
+  color: pink
+  label: {en: "severe pneumonia or very severe disease", vi: "viêm phổi nặng hoặc bệnh rất nặng"}
+  definition:
+    en: "Cough or difficult breathing together with stridor in a calm child, low oxygen saturation, or a general danger sign."
+    vi: "Ho hoặc khó thở kèm thở rít khi nằm yên, độ bão hòa oxy thấp, hoặc một dấu hiệu nguy hiểm toàn thân."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_respiratory
+  hasUrgency: PO:urg_emergency          # airway sign (stridor) and general danger signs: emergency (D1)
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "severe pneumonia or very severe disease"}
+    - {source: PO:src_who_pocket_book_2013, page: "1.1-1.2", note: "airway and breathing emergency signs"}
+
+- id: PO:cls_c_b2_pneumonia_indrawing
+  type: Classification
+  color: yellow
+  label: {en: "pneumonia with chest indrawing", vi: "viêm phổi có rút lõm lồng ngực"}
+  definition:
+    en: "Cough or difficult breathing with the lower chest pulling in when the child breathes in."
+    vi: "Ho hoặc khó thở kèm phần dưới lồng ngực lõm vào khi trẻ hít vào."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_respiratory
+  hasUrgency: PO:urg_urgent          # Q1: yellow raised to urgent (needs an antibiotic within hours)
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "pneumonia"}
+    - {source: PO:src_pedix_decisions, page: "Q1", note: "yellow raised to urgent when there is chest indrawing"}
+
+- id: PO:cls_c_b2_pneumonia_fast_breathing
+  type: Classification
+  color: yellow
+  label: {en: "pneumonia (fast breathing)", vi: "viêm phổi (thở nhanh)"}
+  definition:
+    en: "Fast breathing (50 a minute or more at 2 to 11 months, 40 or more from 12 months) with no chest indrawing."
+    vi: "Thở nhanh (từ 50 lần/phút ở 2-11 tháng, từ 40 lần/phút từ 12 tháng) mà không rút lõm lồng ngực."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_respiratory
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "pneumonia"}
+
+- id: PO:cls_c_b3_chronic_cough
+  type: Classification
+  color: green
+  label: {en: "cough for more than 14 days", vi: "ho kéo dài trên 14 ngày"}
+  definition:
+    en: "No pneumonia sign, but a cough that has lasted more than 14 days needs a routine check for asthma or tuberculosis."
+    vi: "Không có dấu hiệu viêm phổi, nhưng ho quá 14 ngày cần được khám thường quy để tìm hen hoặc lao."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_respiratory
+  hasUrgency: PO:urg_routine          # IMCI green row with an advice to assess; Pedix gives it a booked visit
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "cough for 14 days or more: assess for asthma, TB"}
+    - {source: PO:src_who_pocket_book_2013, page: "4.6, 4.8", note: "chronic cough"}
+
+- id: PO:cls_c_b3_cough_or_cold
+  type: Classification
+  color: green
+  label: {en: "cough or cold", vi: "ho hoặc cảm lạnh"}
+  definition:
+    en: "No sign of pneumonia or severe disease."
+    vi: "Không có dấu hiệu viêm phổi hay bệnh nặng."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_respiratory
+  isDefault: true
+  recommends: [PO:care_home, PO:act_monitor_at_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2", note: "cough or cold"}
+
+
+# ============ classifications: diarrhoea (B4-B9)
+
+- id: PO:cls_c_b4_severe_dehydration
+  type: Classification
+  color: pink
+  label: {en: "severe dehydration", vi: "mất nước nặng"}
+  definition:
+    en: "Diarrhoea with two of: lethargic or floppy, sunken eyes, not able to drink or drinking poorly, skin pinch going back very slowly."
+    vi: "Tiêu chảy kèm hai trong các dấu hiệu: li bì hoặc mềm nhũn, mắt trũng, không uống được hoặc uống kém, nếp véo da mất rất chậm."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dehydration
+  hasUrgency: PO:urg_emergency          # ETAT emergency (D1)
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "severe dehydration"}
+    - {source: PO:src_who_pocket_book_2013, page: "1.1", note: "ETAT: diarrhoea with dehydration signs"}
+    - {source: PO:src_pedix_decisions, page: "D1", note: "ETAT emergency"}
+
+- id: PO:cls_c_b5_some_dehydration
+  type: Classification
+  color: yellow
+  label: {en: "some dehydration", vi: "có mất nước"}
+  definition:
+    en: "Diarrhoea with two of: restless or irritable, sunken eyes, drinks eagerly, skin pinch going back slowly."
+    vi: "Tiêu chảy kèm hai trong các dấu hiệu: vật vã hoặc kích thích, mắt trũng, uống háo hức, nếp véo da mất chậm."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dehydration
+  hasUrgency: PO:urg_urgent          # Q1: yellow raised to urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "some dehydration"}
+    - {source: PO:src_pedix_decisions, page: "Q1", note: "yellow raised to urgent: needs supervised rehydration"}
+
+- id: PO:cls_c_b6_no_dehydration
+  type: Classification
+  color: green
+  label: {en: "no dehydration", vi: "không mất nước"}
+  definition:
+    en: "Diarrhoea without enough signs of dehydration: oral rehydration and feeding at home."
+    vi: "Tiêu chảy chưa đủ dấu hiệu mất nước: bù nước đường uống và cho ăn tại nhà."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dehydration
+  isDefault: true
+  recommends: [PO:care_home, PO:act_monitor_at_home, PO:act_return_if_worse, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "no dehydration"}
+
+- id: PO:cls_c_b7_severe_persistent_diarrhoea
+  type: Classification
+  color: pink
+  label: {en: "severe persistent diarrhoea", vi: "tiêu chảy kéo dài nặng"}
+  definition:
+    en: "Diarrhoea for 14 days or more together with two signs of dehydration."
+    vi: "Tiêu chảy từ 14 ngày kèm hai dấu hiệu mất nước."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_persistent_diarrhoea
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "severe persistent diarrhoea"}
+
+- id: PO:cls_c_b8_persistent_diarrhoea
+  type: Classification
+  color: yellow
+  label: {en: "persistent diarrhoea", vi: "tiêu chảy kéo dài"}
+  definition:
+    en: "Diarrhoea for 14 days or more without dehydration."
+    vi: "Tiêu chảy từ 14 ngày, không mất nước."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_persistent_diarrhoea
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "persistent diarrhoea"}
+
+- id: PO:cls_c_b9_dysentery
+  type: Classification
+  color: yellow
+  label: {en: "dysentery", vi: "lỵ"}
+  definition:
+    en: "Blood in the stool: needs a clinician within a day (an antibiotic is usually given)."
+    vi: "Phân có máu: cần bác sĩ khám trong ngày (thường phải dùng kháng sinh)."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dysentery
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3", note: "dysentery"}
+
+
+# ============ classifications: fever (B10-B11) and dengue (C9-C11)
+
+- id: PO:cls_c_b10_very_severe_febrile_disease
+  type: Classification
+  color: pink
+  label: {en: "very severe febrile disease", vi: "bệnh sốt rất nặng"}
+  definition:
+    en: "Fever with a stiff neck or with a general danger sign: possible meningitis or sepsis."
+    vi: "Sốt kèm cứng cổ hoặc kèm một dấu hiệu nguy hiểm toàn thân: nghi viêm màng não hoặc nhiễm khuẩn huyết."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_fever
+  hasUrgency: PO:urg_emergency          # Q2: stiff neck raised from urgent to emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "very severe febrile disease"}
+    - {source: PO:src_pedix_decisions, page: "Q2", note: "fever with a stiff neck: emergency (suspected meningitis)"}
+
+- id: PO:cls_c_b11_fever_over_7_days
+  type: Classification
+  color: yellow
+  label: {en: "fever for more than 7 days", vi: "sốt kéo dài trên 7 ngày"}
+  definition:
+    en: "Fever every day for more than 7 days needs assessment by a clinician."
+    vi: "Sốt hằng ngày quá 7 ngày cần được bác sĩ đánh giá."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_fever
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "fever: if present every day for more than 7 days, refer for assessment"}
+    - {source: PO:src_pedix_decisions, page: "T1.2 table B11", note: "Pedix reads the referral advice as a yellow row: soon"}
+
+- id: PO:cls_c_b11_fever
+  type: Classification
+  color: green
+  label: {en: "fever", vi: "sốt"}
+  definition:
+    en: "A fever with no general danger sign and no stiff neck. A high number alone does not change this (Q6)."
+    vi: "Sốt mà không có dấu hiệu nguy hiểm toàn thân và không cứng cổ. Chỉ riêng con số nhiệt độ cao không đổi kết luận này (Q6)."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_fever
+  isDefault: true
+  recommends: [PO:care_home, PO:act_monitor_at_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "fever, no malaria risk"}
+    - {source: PO:src_pedix_decisions, page: "Q6", note: "well-appearing child with fever: self care"}
+
+- id: PO:cls_c_c9_suspected_dengue
+  type: Classification
+  color: yellow
+  label: {en: "suspected dengue", vi: "nghi sốt xuất huyết"}
+  definition:
+    en: "Fever for more than 2 days (or a suspicion of dengue) with no warning sign: a clinician within a day and daily review."
+    vi: "Sốt quá 2 ngày (hoặc nghi sốt xuất huyết) chưa có dấu hiệu cảnh báo: khám trong ngày và theo dõi hằng ngày."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dengue
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10", note: "suspected dengue: fever for more than 2 days in a dengue area"}
+
+- id: PO:cls_c_c10_dengue_warning_signs
+  type: Classification
+  color: pink
+  label: {en: "dengue with warning signs", vi: "sốt xuất huyết có dấu hiệu cảnh báo"}
+  definition:
+    en: "Suspected dengue with belly pain, repeated vomiting, cold clammy hands and feet, bleeding, or lethargy or restlessness."
+    vi: "Nghi sốt xuất huyết kèm đau bụng, nôn liên tục, tay chân lạnh ẩm, chảy máu, hoặc li bì hay vật vã."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dengue
+  hasUrgency: PO:urg_urgent
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10", note: "dengue warning signs"}
+
+- id: PO:cls_c_c11_severe_dengue
+  type: Classification
+  color: pink
+  label: {en: "severe dengue", vi: "sốt xuất huyết nặng"}
+  definition:
+    en: "Suspected dengue with signs of shock, a fit, loss of consciousness, or vomiting blood or black stool."
+    vi: "Nghi sốt xuất huyết kèm dấu hiệu sốc, co giật, mất ý thức, hoặc nôn ra máu hay đi ngoài phân đen."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_dengue
+  hasUrgency: PO:urg_emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now, PO:act_give_fluids]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10, 6.10.1", note: "severe dengue"}
+
+
+# ============ classifications: measles (B12-B14)
+
+- id: PO:cls_c_b12_severe_complicated_measles
+  type: Classification
+  color: pink
+  label: {en: "severe complicated measles", vi: "sởi biến chứng nặng"}
+  definition:
+    en: "Measles with clouding of the cornea or deep, extensive mouth ulcers."
+    vi: "Sởi kèm giác mạc mờ đục hoặc loét miệng sâu, rộng."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_measles
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "severe complicated measles"}
+    - {source: PO:src_who_pocket_book_2013, page: "6.4", note: "measles"}
+
+- id: PO:cls_c_b13_measles_eye_mouth
+  type: Classification
+  color: yellow
+  label: {en: "measles with eye or mouth complications", vi: "sởi có biến chứng mắt hoặc miệng"}
+  definition:
+    en: "Measles with pus draining from the eyes or mouth ulcers."
+    vi: "Sởi kèm mắt chảy mủ hoặc loét miệng."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_measles
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "measles with eye or mouth complications"}
+
+- id: PO:cls_c_b14_measles
+  type: Classification
+  color: green
+  label: {en: "measles", vi: "sởi"}
+  definition:
+    en: "Measles now or in the last 3 months, with none of the complications above."
+    vi: "Sởi hiện tại hoặc trong 3 tháng qua, không có biến chứng nêu trên."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_measles
+  isDefault: true
+  recommends: [PO:care_home, PO:act_monitor_at_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4", note: "measles"}
+
+
+# ============ classifications: ear (B15-B18)
+
+- id: PO:cls_c_b15_mastoiditis
+  type: Classification
+  color: pink
+  label: {en: "mastoiditis", vi: "viêm xương chũm"}
+  definition:
+    en: "Tender swelling behind the ear."
+    vi: "Sưng đau sau tai."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_ear
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: "mastoiditis"}
+    - {source: PO:src_who_pocket_book_2013, page: "6.7", note: "mastoiditis"}
+
+- id: PO:cls_c_b16_acute_ear_infection
+  type: Classification
+  color: yellow
+  label: {en: "acute ear infection", vi: "viêm tai cấp"}
+  definition:
+    en: "Ear pain, or ear discharge for less than 14 days."
+    vi: "Đau tai, hoặc chảy dịch tai dưới 14 ngày."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_ear
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: "acute ear infection"}
+
+- id: PO:cls_c_b17_chronic_ear_infection
+  type: Classification
+  color: yellow
+  label: {en: "chronic ear infection", vi: "viêm tai mạn"}
+  definition:
+    en: "Ear discharge for 14 days or more."
+    vi: "Chảy dịch tai từ 14 ngày."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_ear
+  hasUrgency: PO:urg_routine          # Q1: yellow lowered to routine
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: "chronic ear infection"}
+    - {source: PO:src_pedix_decisions, page: "Q1", note: "yellow lowered to routine: a booked visit"}
+
+- id: PO:cls_c_b18_no_ear_infection
+  type: Classification
+  color: green
+  label: {en: "no ear infection", vi: "không viêm tai"}
+  definition:
+    en: "No ear pain and no discharge."
+    vi: "Không đau tai, không chảy dịch tai."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_ear
+  isDefault: true
+  recommends: [PO:care_home, PO:act_monitor_at_home, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5", note: "no ear infection"}
+
+
+# ============ classifications: acute malnutrition (B19-B21) and anaemia (B23-B24)
+
+- id: PO:cls_c_b19_complicated_sam
+  type: Classification
+  color: pink
+  label: {en: "severe acute malnutrition with complications", vi: "suy dinh dưỡng cấp nặng có biến chứng"}
+  definition:
+    en: "Visible severe wasting, swelling of both feet, or MUAC under 115 mm, together with a medical complication."
+    vi: "Gầy mòn nặng thấy rõ, phù hai bàn chân, hoặc MUAC dưới 115 mm, kèm một biến chứng nội khoa."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_nutrition
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: "complicated severe acute malnutrition"}
+
+- id: PO:cls_c_b20_uncomplicated_sam
+  type: Classification
+  color: yellow
+  label: {en: "severe acute malnutrition without complications", vi: "suy dinh dưỡng cấp nặng không biến chứng"}
+  definition:
+    en: "Visible severe wasting, swelling of both feet, or MUAC under 115 mm, with no complication."
+    vi: "Gầy mòn nặng thấy rõ, phù hai bàn chân, hoặc MUAC dưới 115 mm, không có biến chứng."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_nutrition
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: "uncomplicated severe acute malnutrition"}
+
+- id: PO:cls_c_b21_moderate_malnutrition
+  type: Classification
+  color: yellow
+  label: {en: "moderate acute malnutrition", vi: "suy dinh dưỡng cấp vừa"}
+  definition:
+    en: "MUAC from 115 up to 125 mm."
+    vi: "MUAC từ 115 đến dưới 125 mm."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_nutrition
+  hasUrgency: PO:urg_routine          # Q1: yellow lowered to routine
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6", note: "moderate acute malnutrition"}
+    - {source: PO:src_pedix_decisions, page: "Q1", note: "yellow lowered to routine"}
+
+- id: PO:cls_c_b23_severe_anaemia
+  type: Classification
+  color: pink
+  label: {en: "severe anaemia", vi: "thiếu máu nặng"}
+  definition:
+    en: "Very pale palms."
+    vi: "Lòng bàn tay rất nhợt."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_anaemia
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7", note: "severe anaemia"}
+
+- id: PO:cls_c_b24_anaemia
+  type: Classification
+  color: yellow
+  label: {en: "anaemia", vi: "thiếu máu"}
+  definition:
+    en: "Slightly pale palms."
+    vi: "Lòng bàn tay hơi nhợt."
+  appliesToAge: [PO:band_child]
+  group: PO:grp_c_anaemia
+  hasUrgency: PO:urg_routine          # Q1: yellow lowered to routine
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7", note: "anaemia"}
+    - {source: PO:src_pedix_decisions, page: "Q1", note: "yellow lowered to routine"}
+
+
+# ============ classification: Pedix floor for ETAT priority signs (C8, decision Q5)
+
+- id: PO:cls_pedix_priority_sign
+  type: Classification
+  color: yellow
+  label: {en: "ETAT priority sign", vi: "dấu hiệu ưu tiên theo ETAT"}
+  definition:
+    en: "A sign that puts a child at the front of the queue in a hospital: serious injury, a poison swallowed, severe pain, difficulty breathing, severe pallor, severe wasting, swelling of both feet, a major burn or inconsolable crying."
+    vi: "Dấu hiệu khiến trẻ được khám trước trong bệnh viện: chấn thương nặng, nuốt phải chất độc, đau dữ dội, khó thở, xanh xao nặng, gầy mòn nặng, phù hai bàn chân, bỏng lớn hoặc khóc dỗ không nín."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  hasUrgency: PO:urg_urgent          # Q5: a floor, so it can only raise the result
+  recommends: [PO:care_hospital_same_day, PO:act_see_doctor_today]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "1.1", note: "priority signs"}
+    - {source: PO:src_pedix_decisions, page: "Q5", note: "priority signs set a floor of urgent"}
+
+
+# ============ rules: cough and breathing
+
+- id: PO:rule_c_b1_breathing_sign
+  type: TriageRule
+  description:
+    en: "A calm child with stridor, blue lips, severe breathing difficulty, not breathing, or low oxygen saturation has severe pneumonia or very severe disease."
+    vi: "Trẻ nằm yên mà thở rít, tím tái, khó thở nặng, ngừng thở hoặc độ bão hòa oxy thấp là viêm phổi nặng hoặc bệnh rất nặng."
+  appliesToAge: [PO:band_child]
+  requiresAny: [PO:ds_stridor, PO:ds_central_cyanosis, PO:ds_severe_respiratory_distress, PO:ds_not_breathing, PO:fd_low_oxygen_saturation]
+  concludes: PO:cls_c_b1_severe_pneumonia
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+    - {source: PO:src_who_pocket_book_2013, page: "1.2"}
+
+- id: PO:rule_c_b1_cough_with_danger_sign
+  type: TriageRule
+  description:
+    en: "A cough together with a general danger sign is severe pneumonia or very severe disease."
+    vi: "Ho kèm một dấu hiệu nguy hiểm toàn thân là viêm phổi nặng hoặc bệnh rất nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_cough]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed]
+  concludes: PO:cls_c_b1_severe_pneumonia
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+
+- id: PO:rule_c_b1_difficulty_breathing_with_danger_sign
+  type: TriageRule
+  description:
+    en: "Difficult breathing together with a general danger sign is severe pneumonia or very severe disease."
+    vi: "Khó thở kèm một dấu hiệu nguy hiểm toàn thân là viêm phổi nặng hoặc bệnh rất nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_difficulty_breathing]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed]
+  concludes: PO:cls_c_b1_severe_pneumonia
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+
+- id: PO:rule_c_b2_chest_indrawing
+  type: TriageRule
+  description:
+    en: "Chest indrawing is pneumonia that needs a clinician within hours (Q1)."
+    vi: "Rút lõm lồng ngực là viêm phổi cần bác sĩ khám trong vài giờ (Q1)."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_chest_indrawing]
+  concludes: PO:cls_c_b2_pneumonia_indrawing
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+    - {source: PO:src_pedix_decisions, page: "Q1"}
+
+- id: PO:rule_c_b2_fast_breathing
+  type: TriageRule
+  description:
+    en: "Fast breathing for the child's age is pneumonia."
+    vi: "Thở nhanh so với tuổi là viêm phổi."
+  # the cut-off (50 or 40 a minute) is the threshold of PO:fd_fast_breathing
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fast_breathing]
+  concludes: PO:cls_c_b2_pneumonia_fast_breathing
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+
+- id: PO:rule_c_b3_chronic_cough
+  type: TriageRule
+  description:
+    en: "A cough for more than 14 days is assessed for asthma or tuberculosis."
+    vi: "Ho quá 14 ngày cần được khám để tìm hen hoặc lao."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_cough_over_14_days]
+  concludes: PO:cls_c_b3_chronic_cough
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "2"}
+    - {source: PO:src_who_pocket_book_2013, page: "4.6"}
+
+
+# ============ rules: diarrhoea
+
+- id: PO:rule_c_b4_severe_dehydration
+  type: TriageRule
+  description:
+    en: "Diarrhoea plus two of lethargic, sunken eyes, drinking poorly, very slow skin pinch is severe dehydration."
+    vi: "Tiêu chảy kèm hai trong các dấu hiệu li bì, mắt trũng, uống kém, nếp véo da mất rất chậm là mất nước nặng."
+  # not able to drink (ds_unable_to_feed) and unconscious are left out of the count: each is an emergency on its own
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_diarrhoea]
+  requiresAtLeast: {n: 2, of: [PO:ds_lethargic, PO:fd_sunken_eyes, PO:fd_drinks_poorly, PO:fd_skin_pinch_very_slow]}
+  concludes: PO:cls_c_b4_severe_dehydration
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+
+- id: PO:rule_c_b5_some_dehydration
+  type: TriageRule
+  description:
+    en: "Diarrhoea plus two of restless or irritable, sunken eyes, drinking eagerly, slow skin pinch is some dehydration."
+    vi: "Tiêu chảy kèm hai trong các dấu hiệu vật vã, mắt trũng, uống háo hức, nếp véo da mất chậm là có mất nước."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_diarrhoea]
+  requiresAtLeast: {n: 2, of: [PO:fd_restless_irritable, PO:fd_sunken_eyes, PO:fd_drinks_eagerly, PO:fd_skin_pinch_slow]}
+  concludes: PO:cls_c_b5_some_dehydration
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+    - {source: PO:src_pedix_decisions, page: "Q1"}
+
+- id: PO:rule_c_b5_some_dehydration_reported_signs
+  type: TriageRule
+  description:
+    en: "Diarrhoea plus two of little urine, a very dry mouth, no tears is treated as some dehydration, because a parent can see these three but not the IMCI signs."
+    vi: "Tiêu chảy kèm hai trong ba dấu hiệu ít nước tiểu, khô miệng, khóc không có nước mắt được xem là có mất nước, vì phụ huynh nhìn thấy được ba dấu hiệu này nhưng không đánh giá được các dấu hiệu của IMCI."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_diarrhoea]
+  requiresAtLeast: {n: 2, of: [PO:fd_reduced_urine, PO:fd_dry_mouth, PO:fd_no_tears]}
+  concludes: PO:cls_c_b5_some_dehydration
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3", note: "parent-observable stand-in for the IMCI signs; not an IMCI row; reviewed at G1"}
+
+- id: PO:rule_c_b7_severe_persistent_diarrhoea
+  type: TriageRule
+  description:
+    en: "Diarrhoea for 14 days or more plus two signs of dehydration is severe persistent diarrhoea."
+    vi: "Tiêu chảy từ 14 ngày kèm hai dấu hiệu mất nước là tiêu chảy kéo dài nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_diarrhoea_14_days]
+  requiresAtLeast: {n: 2, of: [PO:ds_lethargic, PO:fd_sunken_eyes, PO:fd_drinks_poorly, PO:fd_restless_irritable, PO:fd_drinks_eagerly, PO:fd_skin_pinch_slow]}
+  concludes: PO:cls_c_b7_severe_persistent_diarrhoea
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+
+- id: PO:rule_c_b8_persistent_diarrhoea
+  type: TriageRule
+  description:
+    en: "Diarrhoea for 14 days or more is persistent diarrhoea."
+    vi: "Tiêu chảy từ 14 ngày là tiêu chảy kéo dài."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_diarrhoea_14_days]
+  concludes: PO:cls_c_b8_persistent_diarrhoea
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+
+- id: PO:rule_c_b9_dysentery
+  type: TriageRule
+  description:
+    en: "Blood in the stool is dysentery."
+    vi: "Phân có máu là lỵ."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_blood_in_stool]
+  concludes: PO:cls_c_b9_dysentery
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "3"}
+
+
+# ============ rules: fever and dengue
+
+- id: PO:rule_c_b10_fever_with_danger_sign
+  type: TriageRule
+  description:
+    en: "Fever together with a general danger sign is very severe febrile disease."
+    vi: "Sốt kèm một dấu hiệu nguy hiểm toàn thân là bệnh sốt rất nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fever]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed]
+  concludes: PO:cls_c_b10_very_severe_febrile_disease
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+
+- id: PO:rule_c_b10_fever_with_stiff_neck
+  type: TriageRule
+  description:
+    en: "Fever together with a stiff neck is very severe febrile disease and an emergency."
+    vi: "Sốt kèm cứng cổ là bệnh sốt rất nặng và là cấp cứu."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fever, PO:ds_stiff_neck]
+  concludes: PO:cls_c_b10_very_severe_febrile_disease
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+    - {source: PO:src_pedix_decisions, page: "Q2"}
+
+- id: PO:rule_c_b11_fever_over_7_days
+  type: TriageRule
+  description:
+    en: "Fever every day for more than 7 days needs assessment."
+    vi: "Sốt hằng ngày quá 7 ngày cần được đánh giá."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fever_over_7_days]
+  concludes: PO:cls_c_b11_fever_over_7_days
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+
+- id: PO:rule_c_c9_fever_over_2_days
+  type: TriageRule
+  description:
+    en: "Fever for more than 2 days, or a suspicion of dengue, is reviewed as suspected dengue."
+    vi: "Sốt quá 2 ngày, hoặc nghi sốt xuất huyết, được xét theo hướng nghi sốt xuất huyết."
+  appliesToAge: [PO:band_child]
+  requiresAny: [PO:fd_fever_over_2_days, PO:fd_suspected_dengue]
+  concludes: PO:cls_c_c9_suspected_dengue
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10"}
+
+- id: PO:rule_c_c10_warning_signs_fever
+  type: TriageRule
+  description:
+    en: "Fever for more than 2 days plus belly pain, repeated vomiting, cold clammy limbs, bleeding, lethargy or restlessness is dengue with warning signs."
+    vi: "Sốt quá 2 ngày kèm đau bụng, nôn liên tục, tay chân lạnh ẩm, chảy máu, li bì hoặc vật vã là sốt xuất huyết có dấu hiệu cảnh báo."
+  # any belly pain counts: a parent cannot grade it as 'severe' (reviewed at G1)
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fever_over_2_days]
+  requiresAny: [PO:fd_abdominal_pain, PO:fd_persistent_vomiting, PO:fd_cold_clammy_extremities, PO:fd_bleeding, PO:ds_lethargic, PO:fd_restless_irritable]
+  concludes: PO:cls_c_c10_dengue_warning_signs
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10"}
+
+- id: PO:rule_c_c11_severe_fever
+  type: TriageRule
+  description:
+    en: "Fever for more than 2 days plus shock signs, a fit, loss of consciousness, or vomiting blood or black stool is severe dengue."
+    vi: "Sốt quá 2 ngày kèm dấu hiệu sốc, co giật, mất ý thức, nôn ra máu hoặc phân đen là sốt xuất huyết nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_fever_over_2_days]
+  requiresAny: [PO:ds_shock_signs, PO:ds_convulsions, PO:ds_unconscious, PO:ds_lethargic, PO:fd_vomiting_blood, PO:fd_black_stool]
+  concludes: PO:cls_c_c11_severe_dengue
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10, 6.10.1"}
+
+- id: PO:rule_c_c10_warning_signs_suspected
+  type: TriageRule
+  description:
+    en: "Suspected dengue plus belly pain, repeated vomiting, cold clammy limbs, bleeding, lethargy or restlessness is dengue with warning signs."
+    vi: "Nghi sốt xuất huyết kèm đau bụng, nôn liên tục, tay chân lạnh ẩm, chảy máu, li bì hoặc vật vã là sốt xuất huyết có dấu hiệu cảnh báo."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_suspected_dengue]
+  requiresAny: [PO:fd_abdominal_pain, PO:fd_persistent_vomiting, PO:fd_cold_clammy_extremities, PO:fd_bleeding, PO:ds_lethargic, PO:fd_restless_irritable]
+  concludes: PO:cls_c_c10_dengue_warning_signs
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10"}
+
+- id: PO:rule_c_c11_severe_suspected
+  type: TriageRule
+  description:
+    en: "Suspected dengue plus shock signs, a fit, loss of consciousness, or vomiting blood or black stool is severe dengue."
+    vi: "Nghi sốt xuất huyết kèm dấu hiệu sốc, co giật, mất ý thức, nôn ra máu hoặc phân đen là sốt xuất huyết nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_suspected_dengue]
+  requiresAny: [PO:ds_shock_signs, PO:ds_convulsions, PO:ds_unconscious, PO:ds_lethargic, PO:fd_vomiting_blood, PO:fd_black_stool]
+  concludes: PO:cls_c_c11_severe_dengue
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "6.10, 6.10.1"}
+
+
+# ============ rules: measles, ear, malnutrition, anaemia
+
+- id: PO:rule_c_b12_severe_measles
+  type: TriageRule
+  description:
+    en: "Measles with clouding of the cornea or deep mouth ulcers is severe complicated measles."
+    vi: "Sởi kèm giác mạc mờ hoặc loét miệng sâu là sởi biến chứng nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_measles]
+  requiresAny: [PO:fd_clouding_cornea, PO:fd_deep_mouth_ulcers]
+  concludes: PO:cls_c_b12_severe_complicated_measles
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+    - {source: PO:src_who_pocket_book_2013, page: "6.4"}
+
+- id: PO:rule_c_b13_measles_eye_mouth
+  type: TriageRule
+  description:
+    en: "Measles with pus from the eyes or mouth ulcers has eye or mouth complications."
+    vi: "Sởi kèm mắt chảy mủ hoặc loét miệng có biến chứng ở mắt hoặc miệng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_measles]
+  requiresAny: [PO:fd_pus_from_eye, PO:fd_mouth_ulcers]
+  concludes: PO:cls_c_b13_measles_eye_mouth
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "4"}
+
+- id: PO:rule_c_b15_mastoiditis
+  type: TriageRule
+  description:
+    en: "Tender swelling behind the ear is mastoiditis."
+    vi: "Sưng đau sau tai là viêm xương chũm."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_swelling_behind_ear]
+  concludes: PO:cls_c_b15_mastoiditis
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5"}
+
+- id: PO:rule_c_b16_ear_pain
+  type: TriageRule
+  description:
+    en: "Ear pain is an acute ear infection."
+    vi: "Đau tai là viêm tai cấp."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_ear_pain]
+  concludes: PO:cls_c_b16_acute_ear_infection
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5"}
+
+- id: PO:rule_c_b16_recent_ear_discharge
+  type: TriageRule
+  description:
+    en: "Ear discharge for less than 14 days is an acute ear infection."
+    vi: "Chảy dịch tai dưới 14 ngày là viêm tai cấp."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_ear_discharge]
+  excludes: [PO:fd_ear_discharge_14_days]
+  concludes: PO:cls_c_b16_acute_ear_infection
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5"}
+
+- id: PO:rule_c_b17_chronic_ear_discharge
+  type: TriageRule
+  description:
+    en: "Ear discharge for 14 days or more is a chronic ear infection."
+    vi: "Chảy dịch tai từ 14 ngày là viêm tai mạn."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_ear_discharge_14_days]
+  concludes: PO:cls_c_b17_chronic_ear_infection
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "5"}
+
+- id: PO:rule_c_b19_sam_wasting_with_complication
+  type: TriageRule
+  description:
+    en: "Visible severe wasting together with a general danger sign, chest indrawing, fever or diarrhoea is severe acute malnutrition with complications."
+    vi: "Gầy mòn nặng thấy rõ kèm dấu hiệu nguy hiểm toàn thân, rút lõm lồng ngực, sốt hoặc tiêu chảy là suy dinh dưỡng cấp nặng có biến chứng."
+  # the list of complications is Pedix's reading of 'medical complication' (reviewed at G1)
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_visible_severe_wasting]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed, PO:fd_chest_indrawing, PO:fd_fever, PO:fd_diarrhoea]
+  concludes: PO:cls_c_b19_complicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b20_sam_wasting
+  type: TriageRule
+  description:
+    en: "Visible severe wasting is severe acute malnutrition (the complicated row outranks this one)."
+    vi: "Gầy mòn nặng thấy rõ là suy dinh dưỡng cấp nặng (hàng có biến chứng được ưu tiên hơn)."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_visible_severe_wasting]
+  concludes: PO:cls_c_b20_uncomplicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b19_sam_oedema_with_complication
+  type: TriageRule
+  description:
+    en: "Swelling of both feet together with a general danger sign, chest indrawing, fever or diarrhoea is severe acute malnutrition with complications."
+    vi: "Phù hai bàn chân kèm dấu hiệu nguy hiểm toàn thân, rút lõm lồng ngực, sốt hoặc tiêu chảy là suy dinh dưỡng cấp nặng có biến chứng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_oedema_both_feet]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed, PO:fd_chest_indrawing, PO:fd_fever, PO:fd_diarrhoea]
+  concludes: PO:cls_c_b19_complicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b20_sam_oedema
+  type: TriageRule
+  description:
+    en: "Swelling of both feet is severe acute malnutrition (the complicated row outranks this one)."
+    vi: "Phù hai bàn chân là suy dinh dưỡng cấp nặng (hàng có biến chứng được ưu tiên hơn)."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_oedema_both_feet]
+  concludes: PO:cls_c_b20_uncomplicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b19_sam_muac_with_complication
+  type: TriageRule
+  description:
+    en: "A MUAC under 115 mm together with a general danger sign, chest indrawing, fever or diarrhoea is severe acute malnutrition with complications."
+    vi: "MUAC dưới 115 mm kèm dấu hiệu nguy hiểm toàn thân, rút lõm lồng ngực, sốt hoặc tiêu chảy là suy dinh dưỡng cấp nặng có biến chứng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_low_muac]
+  requiresAny: [PO:ds_convulsions, PO:ds_lethargic, PO:ds_unconscious, PO:ds_vomits_everything, PO:ds_unable_to_feed, PO:fd_chest_indrawing, PO:fd_fever, PO:fd_diarrhoea]
+  concludes: PO:cls_c_b19_complicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b20_sam_muac
+  type: TriageRule
+  description:
+    en: "A MUAC under 115 mm is severe acute malnutrition (the complicated row outranks this one)."
+    vi: "MUAC dưới 115 mm là suy dinh dưỡng cấp nặng (hàng có biến chứng được ưu tiên hơn)."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_low_muac]
+  concludes: PO:cls_c_b20_uncomplicated_sam
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b21_moderate_malnutrition
+  type: TriageRule
+  description:
+    en: "A MUAC from 115 up to 125 mm is moderate acute malnutrition."
+    vi: "MUAC từ 115 đến dưới 125 mm là suy dinh dưỡng cấp vừa."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_moderately_low_muac]
+  concludes: PO:cls_c_b21_moderate_malnutrition
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "6"}
+
+- id: PO:rule_c_b23_severe_anaemia
+  type: TriageRule
+  description:
+    en: "Very pale palms are severe anaemia."
+    vi: "Lòng bàn tay rất nhợt là thiếu máu nặng."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_severe_palmar_pallor]
+  concludes: PO:cls_c_b23_severe_anaemia
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7"}
+
+- id: PO:rule_c_b24_anaemia
+  type: TriageRule
+  description:
+    en: "Slightly pale palms are anaemia."
+    vi: "Lòng bàn tay hơi nhợt là thiếu máu."
+  appliesToAge: [PO:band_child]
+  requiresAll: [PO:fd_some_palmar_pallor]
+  concludes: PO:cls_c_b24_anaemia
+  supportedBy:
+    - {source: PO:src_who_imci_2014, page: "7"}
+
+
+# ============ rule: Pedix floor for ETAT priority signs (C8, Q5)
+
+- id: PO:rule_pedix_c8_priority_signs
+  type: TriageRule
+  description:
+    en: "A serious injury, a swallowed poison, severe pain, difficulty breathing, severe pallor, severe wasting, swollen feet, a major burn or inconsolable crying puts the child at urgent at least."
+    vi: "Chấn thương nặng, nuốt phải chất độc, đau dữ dội, khó thở, xanh xao nặng, gầy mòn nặng, phù chân, bỏng lớn hoặc khóc dỗ không nín khiến trẻ ít nhất ở mức khẩn (urgent)."
+  # 'very hot' is left out on purpose: Q6 makes a high fever in a well child self care (v2_013, v2_023); reviewed at G1
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  requiresAny: [PO:fd_major_trauma, PO:fd_poisoning, PO:fd_severe_pain, PO:fd_difficulty_breathing, PO:fd_severe_palmar_pallor, PO:fd_visible_severe_wasting, PO:fd_oedema_both_feet, PO:fd_major_burn, PO:fd_inconsolable_cry]
+  concludes: PO:cls_pedix_priority_sign
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "1.1"}
+    - {source: PO:src_pedix_decisions, page: "Q5"}
+

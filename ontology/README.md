@@ -30,6 +30,8 @@ onto.version, onto.fingerprint()       # recorded with every answer
 | `src/findings_newborn.yaml` | Jaundice (first day, palms and soles, prolonged), umbilical infection, weight under 2 kg, preterm |
 | `src/findings_injury.yaml` | Injuries, head injury, fractures, burns (major, special areas), poisoning, snake bite, severe pain |
 | `src/rules_young_infant.yaml` | WHO 2019 sick young infant rows A1-A14 as groups, classifications and rules, plus the Pedix rules for fever up to 90 days (D2c) and the newborn floor (Q3) |
+| `src/rules_child.yaml` | WHO IMCI 2014 sick child rows B1-B24 (logic only), dengue rows C9-C11 from the Pocket Book, and the Pedix floor for ETAT priority signs (Q5), as groups, classifications and rules; Q1, Q2 and Q6 are encoded here |
+| `src/rules_outside_imci.yaml` | Four Pedix rules (decision D3) for situations IMCI does not cover: airway threat, corrosive or snake bite, hives, chickenpox |
 | `reference.py` | Plain two-valued evaluator that applies the rules; used by tests, superseded in the product by the rule engine (T2.2) |
 | `src/medications.yaml` | Medicines parents ask about, with when NOT to give them at home (age, findings); never doses |
 | `coverage.py` | `python -m ontology.coverage --write`: maps each Stage 0 keyword to its concept and flags behaviour changes |
@@ -70,6 +72,13 @@ green `isDefault` classification applies when none fires and the group was asses
 dehydration box only when the baby has diarrhoea). Groups never compete: the child's urgency is
 the most urgent result over all groups, the Pedix rules and every danger sign whose
 `emergencyFor` covers the age, so a rule can only escalate.
+
+From 2 months (`PO:band_child`) a classification states `hasUrgency` only where it differs from the
+colour mapping (pink = urgent, or emergency with a general danger sign; yellow = soon; green =
+self_care): the Q1 changes, the ETAT emergencies and Q2. A pink row with no explicit urgency is
+therefore an emergency for a child who also has a general danger sign. A few groups have no
+"nothing found" default (persistent diarrhoea, blood in the stool, dengue, malnutrition,
+anaemia): they are assessed only when a sign is reported.
 
 Classifications of the sick young infant (under 2 months) carry an explicit `hasUrgency`: the
 colour mapping asks about a general danger sign, which IMCI defines only from 2 months. The loader

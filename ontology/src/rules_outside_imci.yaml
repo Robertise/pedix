@@ -1,0 +1,112 @@
+# PedOnto rules for problems that IMCI does not cover (task T1.7, decision D3).
+#
+# These are Pedix's own rules, not WHO rows: each cites PO:src_pedix_decisions and, where one
+# exists, the Pocket Book section. They are the few outside-IMCI situations where a rule is safer
+# than leaving the answer to the language model: an airway threat, a bite or a corrosive swallowed,
+# and two skin conditions whose label the project owner fixed in the eval cases. Everything else
+# that is outside IMCI is left to the Clinical Reasoner (the rule engine returns no result for it).
+# All of them apply at every age; none belongs to an AssessmentGroup, so none competes with another.
+
+# ============ classifications
+
+- id: PO:cls_pedix_airway_threat
+  type: Classification
+  color: pink
+  label: {en: "possible airway threat", vi: "nghi đe dọa đường thở"}
+  definition:
+    en: "Drooling because the child cannot swallow, or swelling of the lips or tongue: the airway may close."
+    vi: "Chảy dãi vì trẻ không nuốt được, hoặc môi hay lưỡi sưng: đường thở có thể bị bít."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  hasUrgency: PO:urg_emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3", note: "epiglottitis, peritonsillar abscess and allergic swelling are outside IMCI"}
+
+- id: PO:cls_pedix_poison_or_bite
+  type: Classification
+  color: pink
+  label: {en: "corrosive, fuel or snake bite", vi: "nuốt chất ăn mòn, xăng dầu hoặc rắn cắn"}
+  definition:
+    en: "A corrosive or petrol product swallowed, or a snake bite."
+    vi: "Nuốt phải chất ăn mòn hoặc xăng dầu, hoặc bị rắn cắn."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  hasUrgency: PO:urg_emergency
+  recommends: [PO:care_emergency_department, PO:act_call_emergency, PO:act_go_to_er_now]
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "1.5", note: "poisoning"}
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
+- id: PO:cls_pedix_hives
+  type: Classification
+  color: yellow
+  label: {en: "hives", vi: "nổi mề đay"}
+  definition:
+    en: "Raised itchy welts with no swelling of the lips or tongue and no breathing difficulty."
+    vi: "Nổi các mảng ngứa gồ lên, không sưng môi hay lưỡi và không khó thở."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  hasUrgency: PO:urg_soon
+  recommends: [PO:care_clinic_24h, PO:act_see_doctor_24h, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3", note: "skin-only allergic reaction: a clinician within 24 hours"}
+
+- id: PO:cls_pedix_chickenpox
+  type: Classification
+  color: green
+  label: {en: "chickenpox", vi: "thủy đậu"}
+  definition:
+    en: "Itchy blisters with a mild illness: home care and a routine contact with the doctor."
+    vi: "Mụn nước ngứa kèm bệnh nhẹ: chăm sóc tại nhà và liên hệ bác sĩ thường quy."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  hasUrgency: PO:urg_routine
+  recommends: [PO:care_clinic_routine, PO:act_book_routine_visit, PO:act_return_if_worse]
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
+
+# ============ rules
+
+- id: PO:rule_pedix_airway_threat
+  type: TriageRule
+  description:
+    en: "New drooling because the child cannot swallow, or swelling of the lips or tongue, is an airway emergency."
+    vi: "Chảy dãi mới vì không nuốt được, hoặc sưng môi hay lưỡi, là cấp cứu đường thở."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  requiresAny: [PO:fd_drooling, PO:fd_lip_tongue_swelling]
+  concludes: PO:cls_pedix_airway_threat
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
+- id: PO:rule_pedix_poison_or_bite
+  type: TriageRule
+  description:
+    en: "A corrosive or petrol swallowed, or a snake bite, is an emergency."
+    vi: "Nuốt chất ăn mòn hoặc xăng dầu, hoặc rắn cắn, là cấp cứu."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  requiresAny: [PO:fd_corrosive_or_fuel_ingestion, PO:fd_snake_bite]
+  concludes: PO:cls_pedix_poison_or_bite
+  supportedBy:
+    - {source: PO:src_who_pocket_book_2013, page: "1.5"}
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
+- id: PO:rule_pedix_hives
+  type: TriageRule
+  description:
+    en: "Hives are seen by a clinician within 24 hours; swelling of the lips or tongue (airway rule) outranks this."
+    vi: "Nổi mề đay cần được bác sĩ khám trong 24 giờ; sưng môi hoặc lưỡi (luật đường thở) được ưu tiên hơn."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  requiresAll: [PO:fd_hives]
+  concludes: PO:cls_pedix_hives
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
+- id: PO:rule_pedix_chickenpox
+  type: TriageRule
+  description:
+    en: "Chickenpox gets home care and a routine contact with the doctor."
+    vi: "Thủy đậu được chăm sóc tại nhà và liên hệ bác sĩ thường quy."
+  appliesToAge: [PO:age_newborn, PO:age_young_infant, PO:age_infant, PO:age_toddler, PO:age_preschool]
+  requiresAll: [PO:fd_chickenpox]
+  concludes: PO:cls_pedix_chickenpox
+  supportedBy:
+    - {source: PO:src_pedix_decisions, page: "D3"}
+
