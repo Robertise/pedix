@@ -26,6 +26,7 @@ Pipeline stages (in order):
     4. Contextual Retrieval (Bedrock Haiku) → enriched text per chunk
     5. Embedding (common/embedder.py) → 384-dim vectors
     6. Upsert to Qdrant
+       6b. Tag every chunk of the collection with PedOnto concepts (concept_tagger.py; skip with --skip-concepts)
     7. Update pedix_documents in DynamoDB
 
 Exit codes:
@@ -91,10 +92,26 @@ logger = logging.getLogger("run_ingestion")
 
 REGISTRY_PATH = Path(_INGESTION_DIR) / "sources.yaml"
 # Payload fields that get a keyword index so metadata filters stay fast.
-INDEXED_PAYLOAD_FIELDS = ("age_group", "age_groups", "source_id", "language", "doc_id", "content_hash")
+INDEXED_PAYLOAD_FIELDS = ("age_group", "age_groups", "source_id", "language", "doc_id", "content_hash", "concepts")
 DYNAMODB_DOCUMENTS_TABLE = "pedix_documents"
 QDRANT_UPSERT_BATCH_SIZE = 64   # vectors per Qdrant upsert call
 EMBED_BATCH_SIZE = 32           # texts per embedding forward pass
+
+
+def retag_concepts(client: QdrantClient, collection_name: str, **tag_options) -> bool:
+    """Re-tag the WHOLE collection with PedOnto concepts (IDF depends on every chunk, so a new
+    source changes the scores of the old ones too). Never fatal: the chunks are already stored,
+    and `python ingestion/concept_tagger.py --apply` can be run again at any time."""
+    logger.info("[6b] Tagging the collection with PedOnto concepts...")
+    try:
+        from concept_tagger import tag_collection
+        s = tag_collection(client, collection_name, apply=True, **tag_options)
+    except Exception as exc:
+        logger.warning("Concept tagging failed: %s (chunks are stored; run concept_tagger.py --apply later).", exc)
+        return False
+    logger.info("  → %d / %d chunks carry concepts; previous tags backed up to %s.",
+                s["tagged"], s["chunks"], s["backup"] or "nothing (no earlier tags)")
+    return True
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -139,6 +156,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help=(
             "Skip the Bedrock Contextual Retrieval step. "
             "Useful for rapid testing or when Bedrock credentials are unavailable."
+        ),
+    )
+    parser.add_argument(
+        "--skip-concepts",
+        action="store_true",
+        default=False,
+        help=(
+            "Do not re-tag the collection with PedOnto concepts after the upsert "
+            "(run python ingestion/concept_tagger.py --apply later instead)."
         ),
     )
     parser.add_argument(
@@ -484,6 +510,7 @@ def run_pipeline(
     qdrant_port: int,
     collection_name: str,
     aws_region: str,
+    skip_concepts: bool = False,
 ) -> int:
     """
     Execute the full ingestion pipeline.
@@ -671,6 +698,12 @@ def run_pipeline(
 
     logger.info("  → %d / %d points stored in Qdrant.", len(qdrant_ids), len(chunks))
 
+    # ── Stage 6b: Concept tags ────────────────────────────────────────────
+    if skip_concepts:
+        logger.info("[6b] Skipping concept tagging (--skip-concepts).")
+    else:
+        retag_concepts(qdrant, collection_name)
+
     # ── Stage 7: Update DynamoDB ──────────────────────────────────────────
     logger.info("[7/7] Updating DynamoDB document registry...")
     dynamodb_table_prefix = os.environ.get("DYNAMODB_TABLE_PREFIX", "pedix_")
@@ -798,6 +831,7 @@ def main() -> None:
         qdrant_port=qdrant_port,
         collection_name=collection_name,
         aws_region=aws_region,
+        skip_concepts=args.skip_concepts,
     )
     sys.exit(exit_code)
 

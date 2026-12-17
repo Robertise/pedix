@@ -28,6 +28,9 @@ qdrant_data/
 ingestion/data/*.pdf
 ingestion/data/*.PDF
 
+# Concept tagger outputs: per-chunk previews of licensed guideline text and payload backups
+ingestion/out/
+
 # Models cache (sentence-transformers downloads here)
 .cache/
 models/
