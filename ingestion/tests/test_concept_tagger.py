@@ -291,3 +291,40 @@ def test_ingestion_hook_failure_is_not_fatal(run_ingestion, tmp_path, monkeypatc
         raise RuntimeError("ontology missing")
     monkeypatch.setattr(ct, "tag_collection", boom)
     assert run_ingestion.retag_concepts(_client(), COLLECTION) is False
+
+
+# ── context paragraph (T2.4c finding) ───────────────────────────────────────
+ENRICHED = ("This section from Chapter 4 addresses children with cough or difficult breathing.\n\n"
+            "Give oxygen when there is hypoxaemia.")
+
+
+def test_body_text_drops_the_context_paragraph():
+    assert ct.body_text(ENRICHED) == "Give oxygen when there is hypoxaemia."
+
+
+@pytest.mark.parametrize("text", [
+    "Give oxygen when there is hypoxaemia.",                           # enrichment skipped: one block
+    "Thick secretions block the airway.\n\nSuction gently.",           # first block is the chunk itself
+    "This section from Chapter 4 addresses cough.\n\n",                # nothing after the context
+    "This section " + "x" * 1300 + "\n\nBody.",                        # too long to be a context
+])
+def test_body_text_keeps_text_without_a_context(text):
+    assert ct.body_text(text) == text
+
+
+def test_context_is_left_out_unless_asked(tagger):
+    chunks = [ct.ChunkInput("0", ENRICHED), ct.ChunkInput("1", "Wash hands.")]
+    body = tagger.tag(chunks)[0]
+    assert "PO:fd_cough" not in body.counts and "PO:fd_low_oxygen_saturation" in body.counts
+    with_ctx = ct.ConceptTagger(config=ct.TaggerConfig(with_context=True)).tag(chunks)[0]
+    assert "PO:fd_cough" in with_ctx.counts
+    assert tagger.meta()["context"] is False
+
+
+def test_legacy_points_report_their_source_doc(tmp_path, tagger):
+    client = _client(TEXTS[:2])
+    pid = str(uuid.uuid5(uuid.NAMESPACE_URL, "chunk-0"))
+    client.delete_payload(COLLECTION, keys=["source_id"], points=[pid], wait=True)
+    client.set_payload(COLLECTION, {"source_doc": "WHO Pocket Book"}, points=[pid], wait=True)
+    s = _run(client, tagger, tmp_path, apply=False)
+    assert "WHO Pocket Book" in s["by_source"]

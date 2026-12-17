@@ -20,7 +20,8 @@ How a chunk is scored (TF-IDF over concepts instead of words)::
 
     score(c, d) = (1 + ln n) * (1 + 0.5 * [c named in the section title]) * ln((1 + N) / (1 + df(c)))
 
-n = mentions of c in the chunk (present, absent or unknown alike: "no fever" is still about fever),
+n = mentions of c in the chunk body (present, absent or unknown alike: "no fever" is still about fever;
+the Haiku context paragraph on top is left out unless --with-context, see body_text),
 N = chunks in the collection, df(c) = chunks that mention c. A concept is kept when its score is at
 least KEEP_RATIO of the chunk's best score, at most TOP_K per chunk, and scores are divided by the best.
 
@@ -85,11 +86,34 @@ OUT_DIR = Path(_INGESTION_DIR) / "out"
 # Counting and scoring (pure, no Qdrant)
 # ═════════════════════════════════════════════════════════════════════════════
 
+CONTEXT_OPENINGS = ("This section", "This chunk", "This is", "This introductory", "This passage", "This excerpt")
+CONTEXT_MAX_CHARS = 1200
+
+
+def body_text(text: str) -> str:
+    """The chunk without the context paragraph that contextual_retrieval.py puts on top.
+
+    Stored text is `context + "\n\n" + chunk` (contextual_retrieval.enrich). The context is written by
+    an LLM, so a tag counted from it is not evidence from the guideline itself, and it puts clinical
+    words on non-clinical chunks ("methodology ... common childhood conditions" -> fever). Measured
+    on the real collection (T2.4c): body-only tags match the with-context tags in 248 of 401 chunks
+    (mean Jaccard 0.90) and only 6 chunks lose all tags.
+
+    A first paragraph is treated as context only when it looks like one: one paragraph, at most
+    CONTEXT_MAX_CHARS, opening like Haiku's contexts do. Otherwise (enrichment failed or was
+    skipped) the whole text is the chunk and nothing is removed."""
+    head, sep, rest = (text or "").partition("\n\n")
+    if sep and rest.strip() and len(head) <= CONTEXT_MAX_CHARS and head.lstrip().startswith(CONTEXT_OPENINGS):
+        return rest
+    return text or ""
+
+
 @dataclass(frozen=True)
 class TaggerConfig:
     keep_ratio: float = KEEP_RATIO
     top_k: int = TOP_K
     title_boost: float = TITLE_BOOST
+    with_context: bool = False      # also count the Haiku context paragraph (see body_text)
 
     def __post_init__(self) -> None:
         if not 0 < self.keep_ratio <= 1:
@@ -183,7 +207,7 @@ class ConceptTagger:
 
     def tag(self, chunks: list[ChunkInput]) -> list[ChunkTags]:
         """Score every chunk. IDF needs the whole collection, so tag all chunks together."""
-        counts = [self.count(c.text) for c in chunks]
+        counts = [self.count(c.text if self.config.with_context else body_text(c.text)) for c in chunks]
         titles = [set(self.count(c.title)) if c.title else set() for c in chunks]
         df: Counter = Counter()
         for cnt in counts:
@@ -215,6 +239,7 @@ class ConceptTagger:
             "tagger": TAGGER_VERSION,
             "keep_ratio": self.config.keep_ratio,
             "top_k": self.config.top_k,
+            "context": self.config.with_context,
         }
 
     def payload_for(self, tags: ChunkTags) -> dict:
@@ -227,7 +252,7 @@ class ConceptTagger:
 
 def read_chunks(client: QdrantClient, collection: str) -> list[ChunkInput]:
     """Every point of the collection, in a stable order (by source, then chunk index, then id)."""
-    fields = ["text", "section_title", "source_id", "chunk_index", *PAYLOAD_KEYS]
+    fields = ["text", "section_title", "source_id", "source_doc", "chunk_index", *PAYLOAD_KEYS]
     chunks: list[ChunkInput] = []
     offset = None
     while True:
@@ -237,7 +262,7 @@ def read_chunks(client: QdrantClient, collection: str) -> list[ChunkInput]:
             pl = p.payload or {}
             chunks.append(ChunkInput(
                 point_id=str(p.id), text=pl.get("text") or "", title=pl.get("section_title") or "",
-                source_id=pl.get("source_id") or "", chunk_index=pl.get("chunk_index"),
+                source_id=pl.get("source_id") or pl.get("source_doc") or "", chunk_index=pl.get("chunk_index"),
                 old={k: pl[k] for k in PAYLOAD_KEYS if k in pl},
             ))
         if offset is None:
@@ -462,6 +487,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--collection", default=None)
     ap.add_argument("--keep-ratio", type=float, default=KEEP_RATIO)
     ap.add_argument("--top-k", type=int, default=TOP_K)
+    ap.add_argument("--with-context", action="store_true",
+                    help="also count the Haiku context paragraph at the top of each chunk (default: body only)")
     ap.add_argument("--report", type=Path, default=REPORT_PATH)
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     return ap
@@ -500,7 +527,8 @@ def main(argv: list[str] | None = None) -> int:
         logger.info("Restored the concept tags of %d point(s) from %s.", n, args.restore)
         return 0
 
-    tagger = ConceptTagger(config=TaggerConfig(keep_ratio=args.keep_ratio, top_k=args.top_k))
+    tagger = ConceptTagger(config=TaggerConfig(keep_ratio=args.keep_ratio, top_k=args.top_k,
+                                               with_context=args.with_context))
     s = tag_collection(client, collection, tagger, apply=args.apply, out_dir=args.out_dir, report_path=args.report)
     logger.info("%d chunks, %d with concepts (%s), %d/%d concepts reached. Report: %s",
                 s["chunks"], s["tagged"], _pct(s["tagged"], s["chunks"]), s["reached"], s["taggable"], args.report)
