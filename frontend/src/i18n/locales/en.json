@@ -19,7 +19,8 @@
     "childProfiles": "Child Profiles",
     "systemAnalytics": "System Analytics",
     "signOut": "Sign out",
-    "logIn": "Log in"
+    "logIn": "Log in",
+    "ontology": "Knowledge graph"
   },
   "chat": {
     "title": "How can I help you today?",
@@ -272,7 +273,8 @@
     "nav": {
       "features": "Features",
       "safety": "Safety",
-      "openChat": "Open chat"
+      "openChat": "Open chat",
+      "ontology": "Knowledge graph"
     },
     "hero": {
       "badge": "Pediatric triage assistant · EN / VI",
@@ -309,6 +311,68 @@
     },
     "footer": {
       "disclaimer": "Pedix is an informational tool, not medical advice or a diagnosis. Always follow your clinician's guidance."
+    },
+    "ontology": {
+      "badge": "Open knowledge graph",
+      "title": "See the knowledge behind every answer",
+      "body": "Pedix reasons over PedOnto, an ontology of pediatric findings, danger signs, rules and sources built on WHO IMCI. Open the graph, click any node and follow the links from an urgency level down to the page that supports it.",
+      "cta": "Explore the knowledge graph",
+      "previewAlt": "Preview of the knowledge graph"
+    }
+  },
+  "ontology": {
+    "title": "PedOnto knowledge graph",
+    "subtitle": "Pediatric triage ontology (WHO IMCI)",
+    "help": "Click a node to reveal what is connected to it. Click again to reveal more. Drag a node to move it, drag the background to pan, scroll to zoom. The list on this side shows every connection of the selected node with its source page; click an item to follow it.",
+    "search": "Search a concept (fever, seizure...)",
+    "reset": "Start over",
+    "fit": "Fit to view",
+    "loading": "Loading the graph...",
+    "loadError": "The graph could not be loaded. Please try again later.",
+    "canvasLabel": "Interactive knowledge graph. The list beside it shows the same connections as text.",
+    "showMore": "Show {{count}} more connections",
+    "more": "... and {{count}} more",
+    "fact": {
+      "color": "IMCI colour: {{value}}",
+      "observability": "Seen by: {{value}}",
+      "gds": "IMCI general danger sign",
+      "days": "{{from}} to {{to}} days"
+    },
+    "obs": {
+      "reported": "parent reports",
+      "guided": "parent with guidance",
+      "clinician": "clinician"
+    },
+    "rel": {
+      "subClassOf": "is a kind of",
+      "requiresAll": "rule needs (all)",
+      "requiresAny": "rule needs (any of)",
+      "requiresAtLeast": "rule needs (at least n)",
+      "excludes": "rule excludes",
+      "concludes": "concludes",
+      "inGroup": "belongs to group",
+      "entryAny": "group starts when any is present",
+      "appliesToAge": "applies to age",
+      "emergencyFor": "emergency at age",
+      "recommends": "recommends",
+      "hasUrgency": "urgency",
+      "supportedBy": "source",
+      "avoidWith": "avoid when present",
+      "contraindicatedFor": "not for age",
+      "thresholdAge": "cut-off by age"
+    },
+    "type": {
+      "Finding": "Finding",
+      "DangerSign": "Danger sign",
+      "TriageRule": "Rule",
+      "Classification": "Classification",
+      "AssessmentGroup": "Assessment group",
+      "UrgencyLevel": "Urgency level",
+      "AgeGroup": "Age group",
+      "Medication": "Medicine",
+      "Action": "Action",
+      "CareSetting": "Care setting",
+      "EvidenceSource": "Source"
     }
   }
 }

@@ -12,6 +12,8 @@ import { useThemeStore } from './store/themeStore'
 
 // The landing page is lazy-loaded so it adds nothing to the chat's first load.
 const WelcomePage = lazy(() => import('./pages/WelcomePage'))
+// The ontology explorer is lazy too: it brings its own canvas code and a 160 KB data file.
+const OntologyPage = lazy(() => import('./pages/OntologyPage'))
 
 // Protected route wrapper
 function ProtectedRoute({ children }) {
@@ -82,12 +84,13 @@ function MainLayout() {
   )
 }
 
-/** Route table. "/" is the welcome page; the chat lives at "/chat" and stays directly reachable. */
+/** Route table. "/" is the welcome page; the chat lives at "/chat" and stays directly reachable; "/ontology" is the knowledge graph. */
 export function AppRoutes() {
   const { chatResetKey } = useAppStore()
   return (
     <Routes>
       <Route path="/" element={<Suspense fallback={<div className="fixed inset-0 bg-background" />}><WelcomePage /></Suspense>} />
+      <Route path="/ontology" element={<Suspense fallback={<div className="fixed inset-0 bg-background" />}><OntologyPage /></Suspense>} />
       <Route element={<MainLayout />}>
         <Route path="/chat"      element={<ChatPage key={chatResetKey} />} />
         <Route path="/profiles"  element={

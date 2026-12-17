@@ -200,3 +200,10 @@ def test_node_link_is_json_ready_and_sorted(G):
     json.dumps(data)
     assert [n["id"] for n in data["nodes"]] == sorted(n["id"] for n in data["nodes"])
     assert data["graph"]["name"] == "PedOnto"
+
+
+def test_frontend_graph_copy_matches_dist():
+    """The ontology page loads frontend/public/ontology/pedonto.graph.json; it must be the built file."""
+    copy = build.ROOT.parent / "frontend" / "public" / "ontology" / "pedonto.graph.json"
+    assert copy.exists(), "copy ontology/dist/pedonto.graph.json to frontend/public/ontology/"
+    assert copy.read_bytes() == (build.DIST / "pedonto.graph.json").read_bytes()

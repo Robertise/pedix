@@ -19,7 +19,8 @@
     "childProfiles": "Hồ sơ của bé",
     "systemAnalytics": "Thống kê hệ thống",
     "signOut": "Đăng xuất",
-    "logIn": "Đăng nhập"
+    "logIn": "Đăng nhập",
+    "ontology": "Đồ thị tri thức"
   },
   "chat": {
     "title": "Hôm nay tôi có thể giúp gì cho bạn?",
@@ -266,7 +267,8 @@
     "nav": {
       "features": "Tính năng",
       "safety": "An toàn",
-      "openChat": "Mở trò chuyện"
+      "openChat": "Mở trò chuyện",
+      "ontology": "Đồ thị tri thức"
     },
     "hero": {
       "badge": "Trợ lý phân loại mức độ khẩn cấp cho trẻ · EN / VI",
@@ -303,6 +305,68 @@
     },
     "footer": {
       "disclaimer": "Pedix là công cụ cung cấp thông tin, không phải lời khuyên y tế hay chẩn đoán. Hãy luôn làm theo hướng dẫn của bác sĩ."
+    },
+    "ontology": {
+      "badge": "Đồ thị tri thức mở",
+      "title": "Xem tri thức đứng sau mỗi câu trả lời",
+      "body": "Pedix suy luận trên PedOnto, một ontology về triệu chứng, dấu hiệu nguy hiểm, rule và nguồn tài liệu nhi khoa xây trên WHO IMCI. Mở đồ thị, bấm vào bất kỳ nút nào và đi theo các liên kết từ một mức khẩn xuống tận trang tài liệu làm căn cứ.",
+      "cta": "Khám phá đồ thị tri thức",
+      "previewAlt": "Xem trước đồ thị tri thức"
+    }
+  },
+  "ontology": {
+    "title": "Đồ thị tri thức PedOnto",
+    "subtitle": "Ontology phân loại mức khẩn nhi khoa (WHO IMCI)",
+    "help": "Bấm một nút để mở các nút nối với nó, bấm lần nữa để mở thêm. Kéo nút để di chuyển, kéo nền để dịch khung, cuộn để thu phóng. Danh sách bên này liệt kê mọi liên kết của nút đang chọn kèm trang nguồn; bấm một mục để đi theo.",
+    "search": "Tìm khái niệm (sốt, co giật...)",
+    "reset": "Làm lại",
+    "fit": "Vừa khung",
+    "loading": "Đang tải đồ thị...",
+    "loadError": "Không tải được đồ thị. Vui lòng thử lại sau.",
+    "canvasLabel": "Đồ thị tri thức tương tác. Danh sách bên cạnh hiển thị cùng các liên kết dưới dạng văn bản.",
+    "showMore": "Hiện thêm {{count}} liên kết",
+    "more": "... và {{count}} mục nữa",
+    "fact": {
+      "color": "Màu IMCI: {{value}}",
+      "observability": "Ai quan sát: {{value}}",
+      "gds": "Dấu hiệu nguy hiểm toàn thân IMCI",
+      "days": "{{from}} đến {{to}} ngày"
+    },
+    "obs": {
+      "reported": "phụ huynh kể lại",
+      "guided": "phụ huynh có hướng dẫn",
+      "clinician": "nhân viên y tế"
+    },
+    "rel": {
+      "subClassOf": "là một loại của",
+      "requiresAll": "rule cần (tất cả)",
+      "requiresAny": "rule cần (một trong)",
+      "requiresAtLeast": "rule cần (ít nhất n)",
+      "excludes": "rule loại trừ",
+      "concludes": "kết luận",
+      "inGroup": "thuộc nhóm",
+      "entryAny": "nhóm bắt đầu khi có",
+      "appliesToAge": "áp dụng cho tuổi",
+      "emergencyFor": "cấp cứu ở tuổi",
+      "recommends": "khuyến nghị",
+      "hasUrgency": "mức khẩn",
+      "supportedBy": "nguồn",
+      "avoidWith": "tránh khi có",
+      "contraindicatedFor": "không dùng ở tuổi",
+      "thresholdAge": "ngưỡng theo tuổi"
+    },
+    "type": {
+      "Finding": "Triệu chứng",
+      "DangerSign": "Dấu hiệu nguy hiểm",
+      "TriageRule": "Rule",
+      "Classification": "Phân loại",
+      "AssessmentGroup": "Nhóm đánh giá",
+      "UrgencyLevel": "Mức khẩn",
+      "AgeGroup": "Nhóm tuổi",
+      "Medication": "Thuốc",
+      "Action": "Hành động",
+      "CareSetting": "Nơi chăm sóc",
+      "EvidenceSource": "Nguồn"
     }
   }
 }
