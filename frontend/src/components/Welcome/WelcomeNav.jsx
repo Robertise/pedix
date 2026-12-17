@@ -20,6 +20,7 @@ export default function WelcomeNav() {
         <nav className="hidden md:flex items-center gap-6 text-label-md text-on-surface-variant" aria-label="Sections">
           <a href="#features" className="hover:text-on-surface transition-colors">{t('welcome.nav.features')}</a>
           <a href="#safety" className="hover:text-on-surface transition-colors">{t('welcome.nav.safety')}</a>
+          <Link to="/ontology" className="hover:text-on-surface transition-colors">{t('welcome.nav.ontology')}</Link>
         </nav>
 
         <div className="flex items-center gap-xs sm:gap-sm">

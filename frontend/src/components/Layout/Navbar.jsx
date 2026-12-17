@@ -50,6 +50,9 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
         {/* Right Actions: Theme Toggle & Avatar / Login */}
         <div className="flex items-center gap-xs sm:gap-sm relative z-10">
           <LanguageSwitcher />
+          <Link to="/ontology" title={t('nav.ontology')} aria-label={t('nav.ontology')} className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
+            <span className="material-symbols-outlined text-[20px]">hub</span>
+          </Link>
           <Link to="/" title={t('nav.home')} aria-label={t('nav.home')} className="hidden md:flex w-10 h-10 rounded-full items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-colors">
             <span className="material-symbols-outlined text-[20px]">home</span>
           </Link>
@@ -156,6 +159,11 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
+
+              <Link to="/ontology" onClick={() => setIsMobileDrawerOpen(false)} className="flex items-center gap-2 px-4 py-3 text-label-md text-on-surface border-b border-black/5 dark:border-white/5 hover:bg-surface-container">
+                <span className="material-symbols-outlined text-[18px]">hub</span>
+                {t('nav.ontology')}
+              </Link>
 
               {/* Drawer Content — Mobile-optimized Reasoning Trace */}
               <div className="flex-1 overflow-y-auto">

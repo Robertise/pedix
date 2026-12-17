@@ -23,6 +23,12 @@ describe('WelcomePage', () => {
     expect(html).not.toContain(i18n.t('welcome.hero.title', { lng: 'en' }))
   })
 
+  it('offers a visible way to the ontology explorer (nav link, section button, preview)', () => {
+    const html = render()
+    expect((html.match(/href="\/ontology"/g) || []).length).toBeGreaterThanOrEqual(3)
+    expect(html).toContain('Explore the knowledge graph')
+  })
+
   it('labels the sample answer as an example, never as a live result', () => {
     expect(render()).toContain('>Example<')
   })
