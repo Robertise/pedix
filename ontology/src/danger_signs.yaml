@@ -37,6 +37,8 @@
   alt:
     en: [unresponsive, "won't wake", "won't wake up", unconscious, not responding, cannot wake, "can't wake", passed out, lost consciousness]
     vi: [không phản ứng, không đáp ứng, gọi không dậy, không đánh thức được, không tỉnh, bất tỉnh, hôn mê, ngất]
+  hidden:
+    en: [coma, unconsciousness]
   observability: reported
   closeMatch: [HP:0007185, HP:0001259]
   generalDangerSign: true
@@ -53,6 +55,8 @@
   alt:
     en: [went limp, floppy, lying limp, lethargic, very sleepy]
     vi: [lịm đi, lả đi, mềm nhũn, mềm oặt, người mềm, lờ đờ, li bì, lừ đừ]
+  hidden:
+    en: [lethargy]
   definition:
     en: Drowsy and hard to keep awake, or limp. In a young infant this is "moves only when stimulated".
     vi: Lừ đừ, khó giữ tỉnh, hoặc người mềm. Ở trẻ dưới 2 tháng tương ứng với "chỉ cử động khi kích thích".
@@ -86,6 +90,8 @@
   alt:
     en: [not feeding, "won't feed", refusing to feed, refuses to feed, not fed at all, not breastfeeding, not drinking, refuses breast, not taking bottle]
     vi: [bỏ bú, không bú, không chịu bú, từ chối bú, không uống]
+  hidden:
+    en: [not able to drink, unable to drink, unable to feed, not able to feed, unable to breastfeed]
   observability: reported
   closeMatch: [HP:0011968]
   generalDangerSign: true
@@ -101,6 +107,8 @@
   alt:
     en: [blue lips, blue face, bluish, cyanosis, purple lips, turning blue, gone blue, turned blue]
     vi: [môi tím, môi xanh, tím môi, mặt tím, người tím, tím tái, da xanh tím, tái tím, đổi màu tím, tím người]
+  hidden:
+    en: [cyanosed]
   observability: guided
   exactMatch: [HP:0034032]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -114,6 +122,8 @@
   alt:
     en: ["can't breathe", cannot breathe, gasping, not breathing, stopped breathing, apnea, apnoea]
     vi: [không thở được, thở hổn hển, ngưng thở, ngừng thở, không thở]
+  hidden:
+    en: [apnoeic]
   observability: reported
   closeMatch: [HP:0002104]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -127,6 +137,8 @@
   alt:
     en: [struggling to breathe, working hard to breathe, grunting while breathing, grunting with each breath, nasal flaring]
     vi: [thở rất khó, thở gắng sức, thở rên, thở khụt khịt rên rỉ, phập phồng cánh mũi, cánh mũi phập phồng, rên khi thở, rên mỗi nhịp thở]
+  hidden:
+    en: [severe respiratory distress, grunting, head nodding]
   observability: guided
   closeMatch: [HP:0002098]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -152,6 +164,8 @@
   label:
     en: "signs of shock: cold hands, slow capillary refill, weak fast pulse"
     vi: "dấu hiệu sốc: tay lạnh, làm đầy mao mạch chậm, mạch nhanh yếu"
+  hidden:
+    en: [shock, capillary refill, weak pulse]
   observability: clinician
   closeMatch: [HP:0031273]
   thresholds:
@@ -166,6 +180,8 @@
   alt:
     en: [petechiae, purpura, non-blanching rash, purple spots, blood spots under skin]
     vi: [chấm xuất huyết, xuất huyết dưới da, ban xuất huyết, đốm tím, nốt tím, chấm tím, không mờ đi, ban không mất khi ấn, ban không biến mất khi ấn, chấm đỏ không mờ khi ấn]
+  hidden:
+    en: [petechial rash]
   observability: guided
   closeMatch: [HP:0000967, HP:0000979]
   emergencyFor: [PO:band_young_infant, PO:band_child]
@@ -207,6 +223,8 @@
   alt:
     en: [chest retractions]
     vi: [lõm ngực, co kéo lõm ngực]
+  hidden:
+    en: [chest wall indrawing]
   observability: guided
   exactMatch: [HP:0030864]
   legacyFlags: [breathing_difficulty]
@@ -217,6 +235,8 @@
 - id: PO:fd_difficulty_breathing
   type: Finding
   label: {en: difficulty breathing, vi: khó thở}
+  hidden:
+    en: [respiratory distress, difficult breathing, difficulty in breathing, breathing difficulty]
   definition:
     en: The parent says the child has trouble breathing, without describing how. The agent asks about rate, indrawing, stridor and distress.
     vi: Phụ huynh nói trẻ khó thở nhưng chưa tả cụ thể. Agent hỏi thêm nhịp thở, rút lõm ngực, thở rít, mức gắng sức.
@@ -244,6 +264,8 @@
   alt:
     en: [skin tenting]
     vi: [da nhăn nheo, da mất đàn hồi]
+  hidden:
+    en: [skin pinch]
   observability: clinician
   closeMatch: [HP:6000303]
   supportedBy:
@@ -257,6 +279,8 @@
   alt:
     en: [no wet diaper, "hasn't urinated", no urine]
     vi: [không tè, không đi tiểu, không có nước tiểu, tã không ướt, tã khô]
+  hidden:
+    en: [urine output]
   observability: reported
   closeMatch: [HP:0100520]
   legacyFlags: [severe_dehydration]
@@ -268,6 +292,8 @@
   label: {en: very dry mouth, vi: miệng rất khô}
   alt:
     vi: [môi khô nứt]
+  hidden:
+    en: [dry mucous membranes]
   observability: reported
   exactMatch: [HP:0000217]
   legacyFlags: [severe_dehydration]
@@ -350,6 +376,8 @@
   label: {en: feeding poorly, vi: bú kém}
   alt:
     vi: [bú ít, lười bú]
+  hidden:
+    en: [poor feeding, feeding problem, feeding difficulties]
   observability: reported
   closeMatch: [HP:0008872]
   legacyFlags: [not_feeding_newborn]
@@ -375,6 +403,8 @@
   alt:
     en: ["can't latch"]
     vi: [không ngậm vú, không ngậm bắt vú]
+  hidden:
+    en: [poor attachment]
   observability: guided
   legacyFlags: [not_feeding_newborn]
   supportedBy:

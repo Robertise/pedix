@@ -5,7 +5,7 @@ The Human Phenotype Ontology (HPO) is used under its own terms; see `ontology/NO
 
 hpo_release: hp/releases/2026-12-09
 hpo_file_sha256: af1b95a96840e915d9560005d736443c106d3fc6274f1e88b4536e8089ea53b4
-pedonto_version: 0.8.1
+pedonto_version: 0.9.0
 findings_mapped: 74 of 110
 
 `exact` = the same concept, `close` = the nearest HPO term. Labels are HPO's own, unchanged.

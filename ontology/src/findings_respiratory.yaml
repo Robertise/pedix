@@ -127,6 +127,8 @@
   alt:
     en: [low oxygen, low SpO2, low oxygen level]
     vi: [oxy máu thấp, chỉ số oxy thấp, độ bão hòa oxy thấp]
+  hidden:
+    en: [hypoxaemia, hypoxemia, hypoxia, oxygen saturation]
   # A parent who owns a pulse oximeter may report a number; the agent never asks for one.
   observability: clinician
   exactMatch: [HP:0012418]

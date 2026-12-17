@@ -29,6 +29,21 @@ shape:Labelled a sh:NodeShape ;
     sh:property [
         sh:path skos:inScheme ; sh:minCount 1 ; sh:hasValue po:PedOnto ;
         sh:message "A concept must belong to the PedOnto scheme."
+    ] ;
+    sh:property [
+        sh:path skos:hiddenLabel ; sh:languageIn ( "en" "vi" ) ;
+        sh:message "A hidden (search-only) label must be English or Vietnamese."
+    ] ;
+    # SKOS integrity: preferred, alternative and hidden labels of one concept are disjoint (T2.4a).
+    sh:sparql [
+        sh:message "A hidden label must not repeat a preferred or alternative label of the same concept." ;
+        sh:prefixes <https://example.org/pedonto/shape> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this skos:hiddenLabel ?value .
+              { $this skos:prefLabel ?shown } UNION { $this skos:altLabel ?shown }
+              FILTER(lcase(str(?shown)) = lcase(str(?value))) }
+        """
     ] .
 
 # ---- findings and danger signs -------------------------------------------------------------------------

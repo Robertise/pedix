@@ -14,6 +14,8 @@
   alt:
     en: [injured, got hurt, had a fall, fell off, fell down]
     vi: [bị thương, bị ngã, té ngã, bị té, bị va đập]
+  hidden:
+    en: [trauma]
   # "fell" alone is not listed ("fell asleep"); bare "ngã" is too short to match safely.
   observability: reported
   supportedBy:
@@ -49,6 +51,8 @@
   alt:
     en: [broken bone, broken arm, broken leg, arm looks bent, cannot move the arm, cannot move the leg]
     vi: [gãy xương, gãy tay, gãy chân, tay bị biến dạng, chân bị biến dạng, không cử động được tay, không cử động được chân]
+  hidden:
+    en: [fracture]
   observability: reported
   closeMatch: [HP:0020110]
   supportedBy:

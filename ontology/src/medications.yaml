@@ -123,6 +123,8 @@
   alt:
     en: [loperamide, imodium, anti-diarrhea medicine]
     vi: [loperamid, thuốc cầm ỉa chảy, thuốc cầm đi ngoài]
+  hidden:
+    en: [antidiarrhoeal]
   avoidWith: [PO:fd_diarrhoea, PO:fd_blood_in_stool]
   openfdaName: loperamide
   supportedBy:

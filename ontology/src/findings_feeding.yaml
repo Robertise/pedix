@@ -94,6 +94,8 @@
   alt:
     en: [very thin, skin and bones, severely wasted, ribs showing]
     vi: [gầy trơ xương, gầy mòn, gầy còm, gầy da bọc xương]
+  hidden:
+    en: [severe wasting]
   definition:
     en: Very thin with no fat; wasted shoulders, arms, buttocks and thighs, ribs visible.
     vi: Rất gầy, không còn mỡ; vai, tay, mông, đùi teo, nhìn rõ xương sườn.
@@ -109,6 +111,8 @@
   alt:
     en: [swollen feet, both feet swollen, puffy feet, pitting oedema]
     vi: [sưng hai bàn chân, phù chân, chân phù, ấn vào chân bị lõm]
+  hidden:
+    en: [oedema of both feet]
   definition:
     en: Pressing a thumb on the top of both feet for 3 seconds leaves a dent.
     vi: Ấn ngón cái lên mu hai bàn chân 3 giây, bỏ ra vẫn còn vết lõm.

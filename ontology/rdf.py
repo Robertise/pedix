@@ -79,7 +79,7 @@ DATA_PROPERTIES = {
 # Every pydantic field of every record kind and where it goes; a test fails when the schema grows a
 # field this module does not know, so the RDF can never silently drop information.
 HANDLED_FIELDS = {
-    "id", "type", "label", "alt", "definition", "subClassOf", "observability", "thresholds", "exactMatch",
+    "id", "type", "label", "alt", "hidden", "definition", "subClassOf", "observability", "thresholds", "exactMatch",
     "closeMatch", "supportedBy", "legacyFlags", "generalDangerSign", "emergencyFor", "appliesToAge", "entryAny",
     "color", "group", "isDefault", "hasUrgency", "recommends", "contraindicatedFor", "minAgeDays", "avoidWith",
     "openfdaName", "title", "publisher", "year", "url", "license", "usage", "description", "requiresAll",
@@ -153,6 +153,8 @@ def _label_triples(g: Graph, node: URIRef, rec) -> None:
         g.add((node, SKOS.prefLabel, Literal(getattr(rec.label, lang), lang=lang)))
         for alt in getattr(rec.alt, lang):
             g.add((node, SKOS.altLabel, Literal(alt, lang=lang)))
+        for term in getattr(getattr(rec, "hidden", None), lang, ()):
+            g.add((node, SKOS.hiddenLabel, Literal(term, lang=lang)))     # search-only (T2.4a)
         if rec.definition is not None:
             g.add((node, SKOS.definition, Literal(getattr(rec.definition, lang), lang=lang)))
 

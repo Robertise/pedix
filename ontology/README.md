@@ -72,6 +72,16 @@ and "uống kém" (drinks poorly), "hóc" (choking) and "học", "đẹn" (thrus
 words are listed only inside a longer phrase ("bị hóc", "siro kẽm"); a test checks synonyms of
 findings and medicines together.
 
+## Search-only clinical terms (`hidden`)
+Findings, danger signs and medicines may list `hidden: {en: [...], vi: [...]}`: the words guidelines
+and clinicians use ("lethargy", "capillary refill", "hypoxaemia", "chest wall indrawing"). They become
+`skos:hiddenLabel` in the RDF (shown to nobody, used for search) and are read only by the
+knowledge-base tagger (`pedonto.Matcher.for_documents()`), never by the matcher of parents' messages,
+so they cannot change a triage result. Policy (PedOnto 0.9.0, task T2.4a): every term occurs in the
+knowledge-base text `ingestion/data/*.md` (apart from listed US/UK spelling variants), means the same
+finding rather than a disease, and, like every synonym, belongs to one concept only. SHACL checks the
+SKOS rule that a hidden label never repeats a preferred or alternative label of the same concept.
+
 ## Rules and classifications
 A `TriageRule` says "in this age window, when these findings are present, this `Classification`
 holds": every `requiresAll`, one of `requiresAny`, `requiresAtLeast: {n, of}` (two of three

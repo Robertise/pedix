@@ -43,6 +43,8 @@ _TOKEN = re.compile(r"[^\W_]+(?:'[^\W_]+)?")
 _CLAUSE_BREAK = re.compile(r"[,;:.!?()\[\]\n]|\s[-–—]\s")
 _PARENS = re.compile(r"\(([^()]*)\)")
 CONCEPT_TYPES = ("Finding", "DangerSign", "Medication")
+ALL_FIELDS = ("label", "alt", "hidden")
+PARENT_FIELDS = ("label", "alt")           # what Matcher.default() reads; never "hidden"
 
 # measure -> concept whose presence lets its duration count
 _DURATION_OF = {
@@ -59,7 +61,7 @@ class Mention:
     start: int                     # character offsets in the normalised message
     end: int
     lang: str                      # language of the synonym that matched: en | vi
-    via: str                       # label | alt
+    via: str                       # label | alt | hidden (hidden only with the tagger's fields)
     cue: Optional[str] = None      # the word that made it absent or unknown
 
 
@@ -204,15 +206,26 @@ class Matcher:
     NEGATION_WINDOW = 6           # words between a cue and the mention it reaches
     UNCERTAIN_WINDOW = 4
 
-    def __init__(self, onto: Ontology) -> None:
+    def __init__(self, onto: Ontology, fields: tuple[str, ...] = PARENT_FIELDS) -> None:
+        """`fields` says which names of a concept are matched. The default, label and alt, is
+        how parents talk. The knowledge-base tagger adds "hidden" (skos:hiddenLabel), the words
+        of guidelines ("lethargy", "hypoxaemia"); triage never sees those (T2.4a)."""
+        unknown = set(fields) - set(ALL_FIELDS)
+        if unknown or "label" not in fields:
+            raise ValueError(f"fields must include 'label' and come from {ALL_FIELDS}, got {fields}")
         self.onto = onto
+        self.fields = tuple(fields)
         self.exact, self.folded = _Trie(), _Trie()
         self.n_phrases = 0
         for rec in onto.records.values():
             if rec.type not in CONCEPT_TYPES:
                 continue
             for lang in ("en", "vi"):
-                items = [("label", getattr(rec.label, lang))] + [("alt", a) for a in getattr(rec.alt, lang)]
+                items = [("label", getattr(rec.label, lang))]
+                if "alt" in fields:
+                    items += [("alt", a) for a in getattr(rec.alt, lang)]
+                if "hidden" in fields:
+                    items += [("hidden", h) for h in getattr(rec.hidden, lang)]
                 for via, phrase in items:
                     for form in _phrase_forms(phrase, rec.type):
                         payload = (rec.id, lang, via)
@@ -243,7 +256,14 @@ class Matcher:
     @classmethod
     @lru_cache(maxsize=1)
     def default(cls) -> "Matcher":
+        """The matcher for parents' messages: labels and synonyms only."""
         return cls(load_ontology())
+
+    @classmethod
+    @lru_cache(maxsize=1)
+    def for_documents(cls) -> "Matcher":
+        """The matcher for guideline text (knowledge-base tagging): also reads hidden labels."""
+        return cls(load_ontology(), fields=ALL_FIELDS)
 
     # ---- public ----------------------------------------------------------------------------------
 

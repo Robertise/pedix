@@ -29,6 +29,8 @@
   alt:
     en: [pus from the ear, ear discharge, ear is draining, fluid coming out of the ear, discharge from the ear]
     vi: [tai chảy mủ, chảy nước tai, tai có mủ, tai chảy dịch, chảy dịch tai]
+  hidden:
+    en: [pus draining from the ear, otorrhoea]
   observability: reported
   supportedBy:
     - {source: PO:src_who_imci_2014, page: "5"}
@@ -79,6 +81,8 @@
   alt:
     en: [trouble swallowing, difficulty swallowing, painful swallowing, hurts to swallow, cannot swallow, can't swallow]
     vi: [khó nuốt, nuốt đau, nuốt khó, không nuốt được, đau khi nuốt]
+  hidden:
+    en: [difficulty in swallowing, dysphagia]
   observability: reported
   closeMatch: [HP:0002015, HP:0032043]
   supportedBy:
@@ -137,6 +141,8 @@
   alt:
     en: [choked on, choking episode, inhaled a small object, something stuck in the throat]
     vi: [bị hóc, hóc dị vật, mắc nghẹn, hóc đồ chơi, hóc hạt]
+  hidden:
+    en: [choking, foreign body inhalation, foreign body aspiration]
   # Bare "hóc" folds to "hoc" (học, to study) and "sặc" alone is usually milk going down the
   # wrong way in a well baby, so neither is listed on its own.
   observability: reported

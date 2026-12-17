@@ -46,6 +46,8 @@
   alt:
     en: [bloody stool, bloody diarrhea, bloody diarrhoea, blood in poo, blood in the poop]
     vi: [đi ngoài ra máu, phân lẫn máu, đi cầu ra máu, đi ngoài phân có máu, kiết lỵ]
+  hidden:
+    en: [blood in stool]
   definition:
     en: Visible red blood in the stool (dysentery). Black, tarry stool is a different sign, PO:fd_black_stool.
     vi: Phân có máu đỏ nhìn thấy được (lỵ). Phân đen như hắc ín là dấu hiệu khác, PO:fd_black_stool.
@@ -126,6 +128,8 @@
   alt:
     en: [restless, irritable, agitated, very irritable]
     vi: [vật vã, bứt rứt, quấy khóc liên tục, kích thích quấy khóc]
+  hidden:
+    en: [irritability]
   # Plain "fussy" / "quấy" is NOT a synonym: most sick babies are fussy (vx_05).
   observability: reported
   closeMatch: [HP:0000737, HP:0000711]
@@ -141,6 +145,8 @@
   alt:
     en: [very thirsty, drinking eagerly, gulping water, grabs the cup]
     vi: [khát nước, uống háo hức, uống ừng ực, đòi uống liên tục, vồ lấy cốc]
+  hidden:
+    en: [drinks eagerly, thirsty]
   observability: reported
   closeMatch: [HP:0001959]
   supportedBy:

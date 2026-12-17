@@ -106,6 +106,8 @@
   alt:
     en: [rash all over, red rash all over, rash all over the body, rash everywhere]
     vi: [nổi ban toàn thân, ban đỏ khắp người, nổi ban khắp người, phát ban khắp người]
+  hidden:
+    en: [generalized rash, generalised rash]
   definition:
     en: A red rash spread over the body that fades when pressed. A rash that does NOT fade under a glass is the danger sign PO:ds_non_blanching_rash.
     vi: Ban đỏ lan khắp người và mờ đi khi ấn. Ban KHÔNG mờ khi ấn ly thủy tinh là dấu hiệu nguy hiểm PO:ds_non_blanching_rash.
@@ -161,6 +163,8 @@
 - id: PO:fd_clouding_cornea
   type: Finding
   label: {en: clouding of the cornea, vi: giác mạc mờ đục}
+  hidden:
+    en: [corneal clouding]
   observability: clinician
   exactMatch: [HP:0007957]
   supportedBy:
@@ -178,6 +182,8 @@
   alt:
     en: [cold hands and feet, cold clammy skin, mottled skin, blotchy purple skin]
     vi: [tay chân lạnh, chân tay lạnh, da lạnh ẩm, da nổi vân tím, da tái vân tím]
+  hidden:
+    en: [cold extremities]
   definition:
     en: What a parent can see of poor circulation. Measured shock (capillary refill over 3 s, weak fast pulse) is PO:ds_shock_signs.
     vi: Dấu hiệu tuần hoàn kém mà phụ huynh thấy được. Sốc đo được (làm đầy mao mạch trên 3 giây, mạch nhanh yếu) là PO:ds_shock_signs.
@@ -207,6 +213,8 @@
   alt:
     en: [nosebleed, nose bleed, bleeding gums, gums bleed, gum bleeding]
     vi: [chảy máu cam, chảy máu mũi, chảy máu chân răng, chảy máu lợi, chảy máu nướu]
+  hidden:
+    en: [mucosal bleeding, epistaxis]
   observability: reported
   closeMatch: [HP:0000421, HP:0000225]
   supportedBy:

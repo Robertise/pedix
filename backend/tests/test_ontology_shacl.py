@@ -57,6 +57,10 @@ def _plant(g: Graph) -> tuple[list[tuple[URIRef, str]], set[URIRef]]:
     expect(N("fd_cough"), "Vietnamese preferred label")
     g.add((N("fd_vomiting"), SKOS.prefLabel, Literal("also vomiting", lang="en")))
     expect(N("fd_vomiting"), "Vietnamese preferred label")
+    g.add((N("fd_wheeze"), SKOS.hiddenLabel, Literal("Wheeze", lang="en")))       # repeats an altLabel
+    expect(N("fd_wheeze"), "must not repeat a preferred or alternative label")
+    g.add((N("fd_runny_nose"), SKOS.hiddenLabel, Literal("rhinorrhoea", lang="fr")))
+    expect(N("fd_runny_nose"), "must be English or Vietnamese")
 
     # finding
     g.set((N("fd_wheeze"), N("observability"), Literal("maybe")))

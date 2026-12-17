@@ -18,6 +18,12 @@ r.age_days         # 240
 | `graph.py` | Graph queries: `expand` (concepts to retrieve evidence for), `trace` (nodes and links behind one answer), `explain`, `path` |
 | `measure.py` | Temperature, breathing rate, oxygen, weight, feeds a day and how many days a symptom has lasted |
 
+## Two matchers: parents and documents
+`Matcher.default()` reads what parents type and knows labels and synonyms (`alt`) only.
+`Matcher.for_documents()` also knows the search-only clinical terms (`hidden`, skos:hiddenLabel) such as
+"lethargy", "chest wall indrawing" or "hypoxaemia"; the knowledge-base tagger (T2.4) uses it. Hidden terms
+therefore never change a triage result, and a test checks that the parent matcher cannot see them.
+
 ## Rules the matcher follows
 - A sentence with tone marks is compared with them ("nôn" vomiting, "non" premature). A sentence without any is compared folded, because many parents type that way.
 - Everything ambiguous resolves to "present": a comma ends a negation, "and" and "but" do not carry it, "still" and "vẫn" cancel it, and a danger sign is never cleared by "has stopped" or "hết".

@@ -59,6 +59,13 @@ class LocalizedAlts(_Strict):
     vi: list[str] = Field(default_factory=list)
 
 
+class SearchTerms(LocalizedAlts):
+    """Search-only terms (skos:hiddenLabel): how guidelines and clinicians write a finding
+    ("lethargy", "chest wall indrawing", "hypoxaemia"). The concept tagger of the knowledge
+    base (ingestion/concept_tagger.py) matches them; the matcher that reads parents' messages
+    does not, so they never change a triage result. Shown to nobody."""
+
+
 # Measures a Threshold may test, with the one unit each is stored in. The matcher (T2.1)
 # converts what a parent types (Fahrenheit, "3 weeks") into these units before comparing.
 MEASURES = {
@@ -219,6 +226,7 @@ OBSERVABILITY = ("reported", "guided", "clinician")
 class Finding(Concept):
     type: Literal["Finding"] = "Finding"
     subClassOf: list[str] = Field(default_factory=list)
+    hidden: SearchTerms = Field(default_factory=SearchTerms)
     observability: Literal["reported", "guided", "clinician"]
     thresholds: list[Threshold] = Field(default_factory=list)
     exactMatch: list[str] = Field(default_factory=list)   # HPO ids (HP:0001945)
@@ -317,6 +325,7 @@ class Medication(Concept):
     """
 
     type: Literal["Medication"] = "Medication"
+    hidden: SearchTerms = Field(default_factory=SearchTerms)
     contraindicatedFor: list[str] = Field(default_factory=list)
     minAgeDays: Optional[int] = Field(default=None, ge=1)
     avoidWith: list[str] = Field(default_factory=list)

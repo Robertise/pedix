@@ -70,6 +70,8 @@
   alt:
     en: [red belly button, pus from the belly button, smelly belly button, umbilical redness, infected umbilical cord]
     vi: [rốn đỏ, rốn chảy mủ, rốn có mủ, rốn hôi, rốn sưng đỏ, nhiễm trùng rốn]
+  hidden:
+    en: [umbilical infection, omphalitis]
   observability: guided
   closeMatch: [HP:0032435]
   supportedBy:
