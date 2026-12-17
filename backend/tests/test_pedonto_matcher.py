@@ -279,6 +279,28 @@ def test_durations_count_only_for_a_symptom_that_is_present(matcher, text, key, 
     assert matcher.match(text).measurements[key] == days
 
 
+@pytest.mark.parametrize("text", [
+    "Bé 8 tháng sốt cao",
+    "Con 3 tháng bị sốt",
+    "be 8 thang sot cao",
+])
+def test_an_age_after_a_subject_word_is_not_a_fever_duration(matcher, text):
+    """Found in T2.5a: "Bé 8 tháng sốt" was read as a fever that lasted 240 days."""
+    result = matcher.match(text)
+    assert "fever_duration" not in result.measurements
+    assert result.age_days is not None
+
+
+@pytest.mark.parametrize("text, days", [
+    ("bé sốt 3 ngày", 3.0),
+    ("Con sốt 3 ngày nay", 3.0),
+    ("bé 3 ngày nay sốt", 3.0),
+    ("Bé 8 tháng tuổi sốt 3 ngày", 3.0),
+])
+def test_a_duration_near_a_subject_word_is_still_a_duration(matcher, text, days):
+    assert matcher.match(text).measurements["fever_duration"] == days
+
+
 def test_duration_of_a_symptom_that_is_absent_is_dropped(matcher):
     assert "fever_duration" not in matcher.match("không sốt 3 ngày nay").measurements
     assert "cough_duration" not in matcher.match("no cough for 3 weeks").measurements

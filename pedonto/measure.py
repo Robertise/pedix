@@ -116,6 +116,11 @@ def durations(text: str) -> dict[str, float]:
                 tail = clause[dm.end():dm.end() + 8]
                 if re.match(r"[\s-]*(tuoi|old)\b", tail):
                     continue
+                # "bé 8 tháng sốt", "con 3 tháng bị sốt": a subject word right before the number makes it
+                # the child's age (as in common/age_utils.py), unless "nay/rồi/qua" says how long
+                if re.search(r"(?<![a-z])(?:be|con|em|chau|tre|bao bao|nhoc)\s*$", clause[:dm.start()]) \
+                        and not re.match(r"\s*(nay|roi|qua)\b", tail):
+                    continue
                 gap = clause[trig.end():dm.start()] if dm.start() >= trig.end() else clause[dm.end():trig.start()]
                 if len(gap.split()) > 5:
                     continue
