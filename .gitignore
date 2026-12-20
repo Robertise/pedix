@@ -58,3 +58,6 @@ logs/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Retrieval eval: chunk text for judging, runs and spot-check sheets
+scripts/out/
