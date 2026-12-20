@@ -39,3 +39,22 @@ def test_substring_false_positives_fixed():
     assert check("the whole thing nicely").reason == "sufficient_content"
     # ...and "who are you" was never treated as vague because "who" was a passlist word.
     assert check("who are you").reason == "vague"
+
+
+@pytest.mark.parametrize("message", [
+    # v2_036 (eval A0-s0onto): "his" matched the greeting "hi" and the message was answered as a greeting
+    "My 33-day-old is lying limp and does not move at all, even when I pick him up or flick the soles of his feet.",
+    "He cannot move his arm since he fell off the bed this morning, please help",
+    "Bé nhà mình nằm im không cử động, mình gọi mãi bé cũng không phản ứng gì, giúp tôi với",
+])
+def test_long_description_is_never_a_greeting_or_vague(message):
+    result = check(message)
+    assert result.should_pass and result.reason == "sufficient_content"
+
+
+@pytest.mark.parametrize("message,reason", [
+    ("hi", "greeting"), ("hello there", "greeting"), ("hey, good morning", "greeting"),
+    ("can you help", "vague"), ("please help me", "vague"),
+])
+def test_short_greetings_and_pleas_still_stop(message, reason):
+    assert check(message).reason == reason

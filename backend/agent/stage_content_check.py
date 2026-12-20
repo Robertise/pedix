@@ -8,8 +8,8 @@ whole-word and accent-insensitive.
 
 Order of checks (first message of a conversation only):
   1. Medical keyword present  -> pass   ("hi, my baby has a fever" is NOT a greeting)
-  2. Greeting phrase present  -> greeting reply
-  3. Vague phrase present     -> ask for more detail
+  2. Greeting phrase present  -> greeting reply (short messages only)
+  3. Vague phrase present     -> ask for more detail (short messages only)
   4. No content-bearing words -> insufficient content
 """
 
@@ -20,6 +20,10 @@ from agent.safety_rules import content_terms
 from common.text_normalize import contains_keyword, fold
 
 _TOKEN = re.compile(r"[a-z0-9]+")
+
+# A greeting or a vague plea is a SHORT message. Longer text that merely contains such a word ("his" matches
+# "hi" because keywords allow s/es/ed/ing endings) is a description and goes on to the safety checks.
+MAX_GREETING_TOKENS = 6
 
 
 @dataclass
@@ -48,10 +52,12 @@ class ContentCheck:
         if _any_term(text, "passlist"):
             return ContentCheckResult(should_pass=True, reason="medical_keyword_detected")
 
-        if _any_term(text, "greetings"):
+        short = len(_TOKEN.findall(text)) <= MAX_GREETING_TOKENS
+
+        if short and _any_term(text, "greetings"):
             return ContentCheckResult(should_pass=False, reason="greeting")
 
-        if _any_term(text, "vague"):
+        if short and _any_term(text, "vague"):
             return ContentCheckResult(should_pass=False, reason="vague")
 
         # Word count after removing stop words.
