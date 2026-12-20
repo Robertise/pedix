@@ -44,6 +44,8 @@
   "flag_fever_young_infant_action": "Go to the Pediatric Emergency Department immediately — fever in infants under 3 months is always a medical emergency.",
   "flag_not_feeding_newborn_reason": "Feeding refusal in newborn (under 28 days)",
   "flag_not_feeding_newborn_action": "Seek emergency paediatric care immediately.",
+  "flag_ontology_emergency_reason": "Emergency warning sign reported: {sign}",
+  "flag_ontology_emergency_action": "Go to the nearest Pediatric Emergency Department immediately, or call emergency services ({emergency_number}).",
   "llm_directive_structured": "LANGUAGE: Write every free-text field in English. Keep JSON keys and enum values exactly as specified in the schema.",
   "llm_directive_prose": "LANGUAGE: Write your entire response in English.",
   "checklist_symptom_timeline": "Note down when symptoms started and any changes since then.",

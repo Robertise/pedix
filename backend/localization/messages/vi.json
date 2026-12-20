@@ -44,6 +44,8 @@
   "flag_fever_young_infant_action": "Đưa bé đến khoa Cấp cứu Nhi ngay lập tức — sốt ở trẻ dưới 3 tháng tuổi luôn là tình trạng cấp cứu.",
   "flag_not_feeding_newborn_reason": "Trẻ sơ sinh (dưới 28 ngày tuổi) bỏ bú hoặc không chịu ăn",
   "flag_not_feeding_newborn_action": "Đưa bé đến cơ sở cấp cứu nhi khoa ngay lập tức.",
+  "flag_ontology_emergency_reason": "Phát hiện dấu hiệu cảnh báo cấp cứu: {sign}",
+  "flag_ontology_emergency_action": "Đưa bé đến khoa Cấp cứu Nhi gần nhất ngay lập tức, hoặc gọi cấp cứu {emergency_number}.",
   "llm_directive_structured": "LANGUAGE: The parent speaks Vietnamese. Write every free-text field (summaries, questions, quick-tap options, reasoning, actions) in natural, clear Vietnamese with correct diacritics (tiếng Việt có dấu), addressing the parent as \"bạn\" and the child as \"bé\". Keep JSON keys and enum values EXACTLY as specified in the schema (they stay in English). Keep medication names, units (°C, mg, ml) and guideline names (WHO, NICE, CDC, AAP) in their standard international form. Exception: any field whose name ends in \"_en\" must be written in English.",
   "llm_directive_prose": "LANGUAGE: The parent speaks Vietnamese. Write your entire response in natural, warm, clear Vietnamese with correct diacritics (tiếng Việt có dấu). Address the parent as \"bạn\" and refer to the child as \"bé\". Keep medication names, units (°C, mg, ml) and guideline names (WHO, NICE, CDC, AAP) in their standard international form. Any word limit given above still applies. If the instructions tell you to output a specific sentence verbatim, output that sentence exactly as given (in English).",
   "checklist_symptom_timeline": "Ghi lại thời điểm triệu chứng bắt đầu và những thay đổi kể từ đó.",
