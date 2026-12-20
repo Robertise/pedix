@@ -42,10 +42,11 @@ def ablation_label(pipeline: str) -> str:
 
 
 # ── Stage 0 implementation (task T2.6) ───────────────────────────────────────
-# legacy    keyword packs + a Haiku context check (the A0 behaviour)
-# ontology  PedOnto Matcher + Engine, deterministic, no LLM
+# ontology  PedOnto Matcher + Engine, deterministic, no LLM (the default since eval A0-s0onto, 2026-12-20:
+#           36 flagged, 35 correct, 1 false alarm, against 52 flagged, 22 correct, 30 false alarms for legacy)
+# legacy    keyword packs + a Haiku context check (the A0 behaviour, kept for the baseline)
 STAGE0_IMPLEMENTATIONS = ("legacy", "ontology")
-DEFAULT_STAGE0 = "legacy"
+DEFAULT_STAGE0 = "ontology"
 STAGE0_ENV_VAR = "PEDIX_STAGE0"
 
 

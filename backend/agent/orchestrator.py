@@ -901,7 +901,7 @@ class PedixAgent:
 
 
 def build_safety_screen(bedrock):
-    """Stage 0 implementation chosen by PEDIX_STAGE0 (default: the legacy keyword + Haiku screen)."""
+    """Stage 0 implementation chosen by PEDIX_STAGE0 (default: ontology; legacy = keyword packs + Haiku check)."""
     from pipeline_config import selected_stage0
 
     if selected_stage0() == "ontology":

@@ -139,12 +139,12 @@ def test_screen_makes_no_network_call_and_ignores_the_client(monkeypatch):
 
 
 # ── 6. the flag ─────────────────────────────────────────────────────────────
-def test_default_is_legacy_and_ontology_is_opt_in(monkeypatch):
+def test_default_is_ontology_and_legacy_is_opt_in(monkeypatch):
     monkeypatch.delenv("PEDIX_STAGE0", raising=False)
-    assert selected_stage0() == "legacy"
-    assert isinstance(build_safety_screen(None), PediatricEmergencyScreen)
-    monkeypatch.setenv("PEDIX_STAGE0", "ontology")
+    assert selected_stage0() == "ontology"
     assert isinstance(build_safety_screen(None), OntologyScreen)
+    monkeypatch.setenv("PEDIX_STAGE0", "legacy")
+    assert isinstance(build_safety_screen(None), PediatricEmergencyScreen)
 
 
 def test_unknown_stage0_value_is_an_error(monkeypatch):
