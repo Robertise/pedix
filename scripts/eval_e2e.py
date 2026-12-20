@@ -454,9 +454,10 @@ async def main_async(args) -> int:
     print("Initialising agent (Qdrant, reranker, Bedrock)...")
     agent = build_agent()
     stage0_class = type(agent.safety_screen).__name__
-    expected_class = {"ontology": "OntologyScreen"}.get(os.environ.get("PEDIX_STAGE0", "legacy").strip().lower(),
-                                                        "PediatricEmergencyScreen")
-    print(f"Stage 0: PEDIX_STAGE0={os.environ.get('PEDIX_STAGE0', 'legacy')} -> {stage0_class}")
+    from pipeline_config import selected_stage0
+    chosen = selected_stage0()
+    expected_class = {"ontology": "OntologyScreen"}.get(chosen, "PediatricEmergencyScreen")
+    print(f"Stage 0: {chosen} -> {stage0_class}")
     if stage0_class != expected_class:
         print(f"STOP: expected {expected_class}.")
         return 1
@@ -515,7 +516,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Pedix end-to-end evaluation (full agent)")
     p.add_argument("--label", default="A0", help="config label stored in the report (A0, A1, ...)")
     p.add_argument("--stage0", choices=["legacy", "ontology"], default=None,
-                   help="Stage 0 implementation (sets PEDIX_STAGE0 for this run; default: the environment)")
+                   help="Stage 0 implementation (sets PEDIX_STAGE0 for this run; default: the environment, then ontology). Use legacy to reproduce A0")
     p.add_argument("--delay-s", type=float, default=0.0,
                    help="pause after every run; use it when Bedrock answers ThrottlingException")
     p.add_argument("--cases", nargs="*",
