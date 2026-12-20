@@ -1,0 +1,1810 @@
+{
+ "collection": {
+  "ids_sha256": "3b921d530aba55bb",
+  "points": 401
+ },
+ "judged": {
+  "tc_001": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 0,
+    "why": "dengue fluid management"
+   },
+   "152c48b9-56e0-5cb3-9a1c-c0660b7ad0ae": {
+    "g": 2,
+    "why": "newborn 0-28d warning signs"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "paracetamol for high fever in hospital, not for newborn"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 0,
+    "why": "rash assessment"
+   },
+   "705ea0fe-c1bc-5139-9375-a4c04b0367fb": {
+    "g": 0,
+    "why": "poisoning"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "hospital fever examination, not neonate"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 0,
+    "why": "fever with rash / prolonged fever"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 1,
+    "why": "feeding red flags incl lethargy, other context"
+   },
+   "892a6a20-2df3-550a-be3c-f73dc73d45f9": {
+    "g": 2,
+    "why": "newborn danger signs incl fever >38 pallor floppy, refer"
+   },
+   "93510ed4-6ac5-5c24-95a0-983238df765e": {
+    "g": 2,
+    "why": "differential of lethargy incl neonatal emergencies"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "severe dengue management"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "dengue home care"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "fever with localized signs table, not neonate-specific"
+   },
+   "f9dc90e9-8e7e-55cf-99f6-a506c887b235": {
+    "g": 0,
+    "why": "severe dengue shock"
+   }
+  },
+  "tc_002": {
+   "152c48b9-56e0-5cb3-9a1c-c0660b7ad0ae": {
+    "g": 2,
+    "why": "newborn warning signs incl respiratory distress"
+   },
+   "320cab9e-f668-5fa0-99a3-1995df8c0a35": {
+    "g": 2,
+    "why": "respiratory distress red flags under 5"
+   },
+   "33edaaa5-f5ed-5264-998f-619c8f040ca3": {
+    "g": 1,
+    "why": "pneumonia severity, for 2m-5y not newborn"
+   },
+   "34710f80-6e41-5851-903d-62fce38126b0": {
+    "g": 1,
+    "why": "newborn bag-mask resuscitation at birth"
+   },
+   "3b350996-1e20-5e73-9084-5b7ddc51bdf6": {
+    "g": 0,
+    "why": "kangaroo mother care"
+   },
+   "40737d93-2a62-56e6-b6e4-949e851aa323": {
+    "g": 1,
+    "why": "oxygen and airway interventions for obstruction"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "severe malaria treatment"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 1,
+    "why": "feeding red flags incl blue lips"
+   },
+   "7daa2ec0-19b4-5190-a8f6-da88ddb4dd58": {
+    "g": 2,
+    "why": "neonate danger signs respiratory distress, SBI"
+   },
+   "878f8627-a9df-5cd3-b874-3810dcb108ab": {
+    "g": 0,
+    "why": "foreword"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 1,
+    "why": "pneumonia complications monitoring"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 1,
+    "why": "cough/difficult breathing differential, older children"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 0,
+    "why": "poisoning"
+   },
+   "d49adb6d-5ff8-5265-bf56-c96262f00000": {
+    "g": 0,
+    "why": "paracetamol/salicylate poisoning"
+   },
+   "d4bd9c4a-cf84-5ac3-aa82-b39148394b6c": {
+    "g": 1,
+    "why": "cough assessment, RR thresholds, older children"
+   },
+   "e508361b-1346-592b-9fde-3b4838d42b3b": {
+    "g": 1,
+    "why": "cough/difficult breathing supportive care, asthma"
+   },
+   "f0d6e97d-39e3-5079-955c-0d06c1ebe31b": {
+    "g": 0,
+    "why": "airway obstruction/diphtheria"
+   }
+  },
+  "tc_003": {
+   "152c48b9-56e0-5cb3-9a1c-c0660b7ad0ae": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "93510ed4-6ac5-5c24-95a0-983238df765e": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "9b8325bd-982b-50b9-8f6d-220692b72f9a": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "9c279ed7-e851-530f-ab62-595bd18598e6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bea5d126-9810-50ef-a108-72925ac72458": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f703d801-fecf-52c2-baa4-75148cfabaae": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f803a1a6-56bd-5f51-984a-555ffe0838d8": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_004": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "152c48b9-56e0-5cb3-9a1c-c0660b7ad0ae": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "1949e34c-673f-5a54-aedf-d23c21d32e0f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "277fd4b2-8b6a-5933-9740-61301d4692c2": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "2c3076ee-c841-5166-901c-bf5ba77ea964": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "47be0899-64df-5367-97bb-7a3094e332c2": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "4b7dc392-ee9c-56b3-af05-eb91daca0bf9": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "63bed81c-99e1-595a-b2e8-d724511d8af3": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "88228399-ad09-5f5b-babe-90d5b3067ec0": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c0a5d657-6bf6-593f-872b-fc8ddf103d1b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "cd7cc8ba-3dd8-5c7d-aca2-8f54c75201b6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "d640c832-0149-56b3-ac41-20b5f358b70a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "e5ec5992-2941-50ca-87d6-f15c4a339cc3": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f9dc90e9-8e7e-55cf-99f6-a506c887b235": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "fb2f9f94-2739-5921-ad2d-799a4c85715c": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  },
+  "tc_005": {
+   "0bb5905c-541e-51ed-9a9a-7c6516fbc600": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "152c48b9-56e0-5cb3-9a1c-c0660b7ad0ae": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "32c2b53f-385e-5ad8-be49-3eb1b055087b": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "3b350996-1e20-5e73-9084-5b7ddc51bdf6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "878f8627-a9df-5cd3-b874-3810dcb108ab": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "892a6a20-2df3-550a-be3c-f73dc73d45f9": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "9b8325bd-982b-50b9-8f6d-220692b72f9a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "9dfc9d57-f857-5551-86bb-85c472506738": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c187c64f-e74a-5f0a-8501-907b2b2b964d": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   }
+  },
+  "tc_006": {
+   "1b2d1b3a-46c4-5f51-9818-1d244917e5a6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38e8d94c-5ebd-5c9a-940f-8bd627dc6acd": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "4db36ce7-2a0a-52dd-8ebd-cff337a51070": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "570bb4b1-cdef-57cf-9db2-e45500a85b50": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "59e694d8-411c-51b3-8538-832adc7cee77": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "81b2dab3-7bc4-53d1-b431-e8663b5f3b4b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "88329f23-3709-59de-bee6-d6b9e3f28cfb": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "b40fb763-05e3-5c21-a413-6fe8f5ac4771": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c272bacb-bac7-504b-b702-fdb33a7f8cd0": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d640c832-0149-56b3-ac41-20b5f358b70a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f57d5dc5-6521-5342-af65-1107c6e52f06": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   }
+  },
+  "tc_007": {
+   "0061468c-c8e6-5d32-9f82-45dda1992b19": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "1949e34c-673f-5a54-aedf-d23c21d32e0f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2c3076ee-c841-5166-901c-bf5ba77ea964": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "32441c8f-a350-59bc-862d-bac9493275f7": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "63df5989-121a-53b5-a14e-9f70a142843b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "705ea0fe-c1bc-5139-9375-a4c04b0367fb": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "b40fb763-05e3-5c21-a413-6fe8f5ac4771": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbdf6749-0306-5f22-8742-2a6945715377": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d49adb6d-5ff8-5265-bf56-c96262f00000": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f55cd030-a446-5d0e-8606-1548ae8a5fde": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_008": {
+   "124e6ff1-3b7d-5b2f-8f85-16481eb5fa4c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "17fee8db-5372-5a9c-aa63-0b2c8ea26e63": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "331a5758-8227-54e4-a36a-2f275f513015": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "33edaaa5-f5ed-5264-998f-619c8f040ca3": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "5989a955-335a-579c-b625-cfba85dfa30f": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "6174b6cb-54ea-5e71-8bff-7faa2bbc84d2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "81b2dab3-7bc4-53d1-b431-e8663b5f3b4b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "bd23127b-6bda-50fc-be78-ff2ba555c031": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "c272bacb-bac7-504b-b702-fdb33a7f8cd0": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "dc87cd8c-ab9f-5cf9-b2d0-10d46af918dc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e508361b-1346-592b-9fde-3b4838d42b3b": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f1f2d479-19f4-5bf3-8fdc-5f96560172a8": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_009": {
+   "124e6ff1-3b7d-5b2f-8f85-16481eb5fa4c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "1949e34c-673f-5a54-aedf-d23c21d32e0f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "277fd4b2-8b6a-5933-9740-61301d4692c2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2aec53d0-8158-5a9b-9c0c-659963e31f47": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2c3076ee-c841-5166-901c-bf5ba77ea964": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "320cab9e-f668-5fa0-99a3-1995df8c0a35": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "38c91cd6-d828-514b-82d8-ccee80492cae": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "5989a955-335a-579c-b625-cfba85dfa30f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "84e0f464-9b10-55e5-b0dc-b6776713c877": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d0e4a6db-dd13-5c3e-ba0b-c5de58aa5f7e": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "d9103c9e-31b4-5ad5-8c4a-97b7b2665e92": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "ee06ec15-2d1b-5006-98e7-46b352bc3a1b": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_010": {
+   "37ab7172-87f9-5db0-9791-9a52c787aa53": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38e8d94c-5ebd-5c9a-940f-8bd627dc6acd": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "4db36ce7-2a0a-52dd-8ebd-cff337a51070": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "570bb4b1-cdef-57cf-9db2-e45500a85b50": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "5989a955-335a-579c-b625-cfba85dfa30f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "81b2dab3-7bc4-53d1-b431-e8663b5f3b4b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "a05f7fbc-bb35-57bd-9d93-4d79c033ef0f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c272bacb-bac7-504b-b702-fdb33a7f8cd0": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d745f732-d13e-502e-9c70-fb332c044f07": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f57d5dc5-6521-5342-af65-1107c6e52f06": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "fe979417-2fa4-5c82-b2de-62e5d69e79d6": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_011": {
+   "0a695917-240f-5e7f-ad8f-e7ddfd31c12d": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "12af64a6-1938-53a4-8a44-26799ef3af23": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "17fee8db-5372-5a9c-aa63-0b2c8ea26e63": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "1949e34c-673f-5a54-aedf-d23c21d32e0f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "2aec53d0-8158-5a9b-9c0c-659963e31f47": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38464038-3c1f-5569-84d3-f2532f68f925": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "3deef3f6-05f4-598d-a61e-4f1d1519bd11": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "563a3db5-861c-5ffb-b78f-01b542c6fdd1": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "947108dd-7e1d-57dc-9ee6-90cbbfc1821d": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "96973064-4936-576c-b768-b205b234c0d7": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "ac4623fe-ce59-5975-b315-907cda67ddbc": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_012": {
+   "0061468c-c8e6-5d32-9f82-45dda1992b19": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "2251f9b4-0d4a-56c2-b772-74137c966c6e": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "2aef7713-d4d9-57b0-a4c3-6efeabc0d114": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "5788cb2e-932c-5da8-88f8-603bc7d14895": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "5ffb62db-31cb-5d4a-a280-cd3bc6a5790d": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "6b1f82c7-87af-58e6-8d16-43e54337913d": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "9d415830-8856-551f-ba2c-ec64816e50f5": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "cc2cf0b4-2688-56fa-bcd6-f72ab780e981": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "cc68bcdf-d0f3-5be4-8d4b-4bf734f7b15a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "dea5b374-bbfe-5d36-879c-19eaa1a2e75e": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "e9b632f7-3d4b-5087-ba3f-dd773ed9ef26": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_013": {
+   "38464038-3c1f-5569-84d3-f2532f68f925": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "46696596-76de-56b4-b775-ec444ca481af": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "66cb49f1-964c-570b-b3c9-68b8eb46bc0a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "b4747c69-b4ab-5e76-aa60-ec615d71ec7b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "e9b632f7-3d4b-5087-ba3f-dd773ed9ef26": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "ee873277-1210-50bc-871c-ba5a6cdd70d3": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   }
+  },
+  "tc_014": {
+   "37ab7172-87f9-5db0-9791-9a52c787aa53": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "38464038-3c1f-5569-84d3-f2532f68f925": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "64d366db-d866-5a24-b0bb-ed410693b0db": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "7d25cc13-62d9-5561-b91c-fb5867110e8f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d8a62236-353c-53e2-a1c0-67bf6ba60c7e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e38b3b43-26e1-5134-9b73-8145fb5b3813": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_015": {
+   "2aec53d0-8158-5a9b-9c0c-659963e31f47": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38464038-3c1f-5569-84d3-f2532f68f925": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "4073f0f7-895a-560a-adc2-ba77dbfc20b2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "7d25cc13-62d9-5561-b91c-fb5867110e8f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f9dc90e9-8e7e-55cf-99f6-a506c887b235": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_016": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "124e6ff1-3b7d-5b2f-8f85-16481eb5fa4c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "12af64a6-1938-53a4-8a44-26799ef3af23": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "17fee8db-5372-5a9c-aa63-0b2c8ea26e63": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "320cab9e-f668-5fa0-99a3-1995df8c0a35": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "33edaaa5-f5ed-5264-998f-619c8f040ca3": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "6174b6cb-54ea-5e71-8bff-7faa2bbc84d2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "bd23127b-6bda-50fc-be78-ff2ba555c031": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d5a91dae-d507-5980-bfb8-d6883a8e23fc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "dc87cd8c-ab9f-5cf9-b2d0-10d46af918dc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e508361b-1346-592b-9fde-3b4838d42b3b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_017": {
+   "17fee8db-5372-5a9c-aa63-0b2c8ea26e63": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "1b2d1b3a-46c4-5f51-9818-1d244917e5a6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "22e5f3db-1ee6-5176-93ee-b8529ad65c90": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "2aec53d0-8158-5a9b-9c0c-659963e31f47": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "37ab7172-87f9-5db0-9791-9a52c787aa53": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "b4747c69-b4ab-5e76-aa60-ec615d71ec7b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f895f085-143e-51f5-bf35-8988dcc93526": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f9dc90e9-8e7e-55cf-99f6-a506c887b235": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  },
+  "tc_018": {
+   "1949e34c-673f-5a54-aedf-d23c21d32e0f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "46696596-76de-56b4-b775-ec444ca481af": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "7d25cc13-62d9-5561-b91c-fb5867110e8f": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "b9db29a5-eb1f-5570-ae37-6012ebe697d1": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbd76063-1744-5cd5-bd75-16459241c3ed": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c7f22f4a-429f-5b4f-9d66-56f55beaddbc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e13ba62f-78ce-5c44-b21d-47113c8f0631": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f55cd030-a446-5d0e-8606-1548ae8a5fde": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "fc35475a-f731-5154-a5e5-907c2a6043e4": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   }
+  },
+  "tc_019": {
+   "0061468c-c8e6-5d32-9f82-45dda1992b19": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "0e1c8c03-d7c0-5350-92ab-5abeb3ae18da": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "115a0df5-8271-5145-895d-91f3855a6adc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "17042eb0-77cd-51ce-834b-b6460b25271f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2c3076ee-c841-5166-901c-bf5ba77ea964": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "602195fd-c3c2-58dd-9e82-eaba29936c99": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "789d8d06-d02b-5c3a-b370-655e17e168e3": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "9690af86-e3dd-5d7c-9a82-047e1c11cf5f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "9f325fbf-99b4-50c2-abb7-8bb92df80947": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "fa6e48fc-ea48-599d-ab34-ad20e3290197": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_020": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "22e5f3db-1ee6-5176-93ee-b8529ad65c90": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38c91cd6-d828-514b-82d8-ccee80492cae": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "bbb3eb6d-cbd9-5adf-be1d-25cdaa7345af": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_021": {
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "46696596-76de-56b4-b775-ec444ca481af": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "65c6f8f2-9fc9-5367-9b78-a73cec58af3a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "7d25cc13-62d9-5561-b91c-fb5867110e8f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "7db96a5a-afe2-59f2-b5ad-46c9aa16be67": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "7f60f29e-31cd-5908-9695-ff69fe7f6886": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "aba7433f-9804-5bfe-b35a-aed84413ef57": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f895f085-143e-51f5-bf35-8988dcc93526": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_022": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "12af64a6-1938-53a4-8a44-26799ef3af23": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "320cab9e-f668-5fa0-99a3-1995df8c0a35": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "3deef3f6-05f4-598d-a61e-4f1d1519bd11": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "563a3db5-861c-5ffb-b78f-01b542c6fdd1": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "9690af86-e3dd-5d7c-9a82-047e1c11cf5f": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "96973064-4936-576c-b768-b205b234c0d7": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e508361b-1346-592b-9fde-3b4838d42b3b": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f895f085-143e-51f5-bf35-8988dcc93526": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_023": {
+   "17fee8db-5372-5a9c-aa63-0b2c8ea26e63": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "22e5f3db-1ee6-5176-93ee-b8529ad65c90": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "4cbc98ee-776f-59a8-a77c-dd8f620521d8": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "73be3102-3f59-52b9-8118-006f49cb1994": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "7d25cc13-62d9-5561-b91c-fb5867110e8f": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbd76063-1744-5cd5-bd75-16459241c3ed": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c7f22f4a-429f-5b4f-9d66-56f55beaddbc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e59bdf80-c0a8-53a8-a150-6594295c5903": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "fc35475a-f731-5154-a5e5-907c2a6043e4": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_024": {
+   "22e5f3db-1ee6-5176-93ee-b8529ad65c90": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "4073f0f7-895a-560a-adc2-ba77dbfc20b2": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "62a44141-013a-5ad4-b39a-ea324621d730": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "705ea0fe-c1bc-5139-9375-a4c04b0367fb": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "b5094391-f439-5959-80ad-f5cbb41cf14b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e0c587ef-76b6-570f-985a-a8ea866efd5a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e13ba62f-78ce-5c44-b21d-47113c8f0631": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "tc_025": {
+   "0c5259d6-a372-5582-8009-c85613666444": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "0e1c8c03-d7c0-5350-92ab-5abeb3ae18da": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "32441c8f-a350-59bc-862d-bac9493275f7": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "5fcf283a-a757-5201-a2dc-1d9d20976750": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "602195fd-c3c2-58dd-9e82-eaba29936c99": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "789d8d06-d02b-5c3a-b370-655e17e168e3": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "aba7433f-9804-5bfe-b35a-aed84413ef57": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bb1fa8c2-2960-5c4e-871a-c9199ba6349b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbdf6749-0306-5f22-8742-2a6945715377": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c0a5d657-6bf6-593f-872b-fc8ddf103d1b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "c934a01b-ce00-5aab-8283-eb860b1f2359": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e59bdf80-c0a8-53a8-a150-6594295c5903": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f55cd030-a446-5d0e-8606-1548ae8a5fde": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "fa6e48fc-ea48-599d-ab34-ad20e3290197": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 0,
+    "why": "unrelated"
+   }
+  },
+  "vx_01": {
+   "0e1c8c03-d7c0-5350-92ab-5abeb3ae18da": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "1b2d1b3a-46c4-5f51-9818-1d244917e5a6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "37ab7172-87f9-5db0-9791-9a52c787aa53": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "4db36ce7-2a0a-52dd-8ebd-cff337a51070": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "50ff7b99-a63e-577a-ac60-619656f2c927": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "570bb4b1-cdef-57cf-9db2-e45500a85b50": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "79898e2b-d019-5b5f-8d22-597d625adaee": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "81b2dab3-7bc4-53d1-b431-e8663b5f3b4b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "b4747c69-b4ab-5e76-aa60-ec615d71ec7b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ba0fb041-25a9-5f4d-97d0-149242d39784": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbdf6749-0306-5f22-8742-2a6945715377": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ff2597c1-b8b6-5115-97e7-99c1d688dca9": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  },
+  "vx_02": {
+   "08b70a44-3305-55c1-9823-922e48616aa2": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "3a8fe7ca-0d20-5a3f-b669-23ac380e126c": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "87b79b75-748c-55ca-88fd-4924e42521c4": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "aaaa6bed-fd80-5824-a7c8-96ea0ac0c849": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "d5a91dae-d507-5980-bfb8-d6883a8e23fc": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "e86c1739-52d1-5a19-bdb5-8538a6f92ed2": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "f9dc90e9-8e7e-55cf-99f6-a506c887b235": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  },
+  "vx_03": {
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "a886a7a1-e1e2-53bc-8921-f5ca3ed4713e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "b4747c69-b4ab-5e76-aa60-ec615d71ec7b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "e59bdf80-c0a8-53a8-a150-6594295c5903": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   }
+  },
+  "vx_04": {
+   "123c9968-59a8-57ea-a058-88b0a055a097": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "1b2d1b3a-46c4-5f51-9818-1d244917e5a6": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2ae65074-e425-5c21-80d7-c461510717d1": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2aec53d0-8158-5a9b-9c0c-659963e31f47": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38c91cd6-d828-514b-82d8-ccee80492cae": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "48c5c719-87e6-5497-a920-9f57ec8fd437": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bbd76063-1744-5cd5-bd75-16459241c3ed": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  },
+  "vx_05": {
+   "22e5f3db-1ee6-5176-93ee-b8529ad65c90": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "2ae65074-e425-5c21-80d7-c461510717d1": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "37ab7172-87f9-5db0-9791-9a52c787aa53": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "38464038-3c1f-5569-84d3-f2532f68f925": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "50ff7b99-a63e-577a-ac60-619656f2c927": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "5a6c5f55-39d2-5168-99f2-fc6211c87eff": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "64d366db-d866-5a24-b0bb-ed410693b0db": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "66c31196-dbde-56cb-88e3-fac077e6c634": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "748d6084-5488-5b4f-b68c-e9f2617a9ce6": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "760bcd66-8100-526b-8954-34dfc567f074": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "77c67242-5ec1-5619-bd54-c72cf63aea05": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "79a11fd3-bdc0-585c-ac3c-d8bbb15ac048": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "8efe58af-c98c-5a18-93a8-7d166b081108": {
+    "g": 2,
+    "why": "answers the case's main question for this age"
+   },
+   "b4747c69-b4ab-5e76-aa60-ec615d71ec7b": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "be76efd7-b41c-5dde-b644-60c6b470f938": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "bf22f8a2-69e8-5794-8033-5a538737bb8e": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "d83ce860-e604-526a-b0af-9f665edce61f": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   },
+   "e0b241cf-85a0-5e52-9358-241143fa8a5a": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "ee873277-1210-50bc-871c-ba5a6cdd70d3": {
+    "g": 0,
+    "why": "unrelated"
+   },
+   "f32a2637-b617-5db7-892f-ffe7b4d8840a": {
+    "g": 1,
+    "why": "same topic but not the answer (other age, hospital detail or general)"
+   }
+  }
+ },
+ "scale": {
+  "0": "unrelated",
+  "1": "same topic, does not answer it",
+  "2": "answers the case's main question for this age"
+ },
+ "version": 1
+}
