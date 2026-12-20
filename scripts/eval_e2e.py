@@ -449,8 +449,17 @@ async def main_async(args) -> int:
     prices = (args.price_in, args.price_out)
     meter = UsageMeter()
     meter.install()
+    if args.stage0:
+        os.environ["PEDIX_STAGE0"] = args.stage0    # set here so a forgotten shell variable cannot skip it
     print("Initialising agent (Qdrant, reranker, Bedrock)...")
     agent = build_agent()
+    stage0_class = type(agent.safety_screen).__name__
+    expected_class = {"ontology": "OntologyScreen"}.get(os.environ.get("PEDIX_STAGE0", "legacy").strip().lower(),
+                                                        "PediatricEmergencyScreen")
+    print(f"Stage 0: PEDIX_STAGE0={os.environ.get('PEDIX_STAGE0', 'legacy')} -> {stage0_class}")
+    if stage0_class != expected_class:
+        print(f"STOP: expected {expected_class}.")
+        return 1
 
     rows: List[Dict[str, Any]] = []
     spent = 0.0
@@ -461,6 +470,8 @@ async def main_async(args) -> int:
                       "split": case.split, "tags": list(case.tags)})
             rows.append(r)
             spent += r["cost_usd"]
+            if args.delay_s:
+                await asyncio.sleep(args.delay_s)
             if r.get("error"):
                 print(f"[{i:03d}/{len(cases)}] {case.id:<8}{lang} ERROR {r['error']}")
             else:
@@ -481,6 +492,7 @@ async def main_async(args) -> int:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "label": args.label,
         "pipeline": os.environ.get("PEDIX_PIPELINE", "legacy"),
+        "stage0": stage0_class,
         "git": git_info(),
         "prices_usd_per_1m": {"input": args.price_in, "output": args.price_out, "verified": False},
         "selection": {"split": args.split, "only": args.only, "tags": args.tags, "lang": args.lang,
@@ -502,6 +514,10 @@ async def main_async(args) -> int:
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Pedix end-to-end evaluation (full agent)")
     p.add_argument("--label", default="A0", help="config label stored in the report (A0, A1, ...)")
+    p.add_argument("--stage0", choices=["legacy", "ontology"], default=None,
+                   help="Stage 0 implementation (sets PEDIX_STAGE0 for this run; default: the environment)")
+    p.add_argument("--delay-s", type=float, default=0.0,
+                   help="pause after every run; use it when Bedrock answers ThrottlingException")
     p.add_argument("--cases", nargs="*",
                    help="case files (default: vi_paired_cases.json + every v2_cases_*.json)")
     p.add_argument("--split", choices=["dev", "test"], default=None)
