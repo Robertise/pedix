@@ -900,6 +900,17 @@ class PedixAgent:
         )
 
 
+def build_safety_screen(bedrock):
+    """Stage 0 implementation chosen by PEDIX_STAGE0 (default: the legacy keyword + Haiku screen)."""
+    from pipeline_config import selected_stage0
+
+    if selected_stage0() == "ontology":
+        from agent.stage0_ontology import OntologyScreen
+
+        return OntologyScreen()
+    return PediatricEmergencyScreen(bedrock_client=bedrock)
+
+
 def create_agent() -> PedixAgent:
     """
     Factory function: wire up all dependencies and return a ready-to-use agent.
@@ -927,7 +938,7 @@ def create_agent() -> PedixAgent:
     output_validator = OutputValidator()
 
     return PedixAgent(
-        safety_screen=PediatricEmergencyScreen(bedrock_client=bedrock),
+        safety_screen=build_safety_screen(bedrock),
         intent_detector=IntentDetector(bedrock),
         general_rag_handler=GeneralRAGHandler(retriever=retriever, bedrock_client=bedrock),
         stage1=Stage1Analyzer(bedrock),

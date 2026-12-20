@@ -39,3 +39,19 @@ def selected_pipeline(env: Optional[Mapping[str, str]] = None) -> str:
 
 def ablation_label(pipeline: str) -> str:
     return PIPELINES[pipeline]
+
+
+# ── Stage 0 implementation (task T2.6) ───────────────────────────────────────
+# legacy    keyword packs + a Haiku context check (the A0 behaviour)
+# ontology  PedOnto Matcher + Engine, deterministic, no LLM
+STAGE0_IMPLEMENTATIONS = ("legacy", "ontology")
+DEFAULT_STAGE0 = "legacy"
+STAGE0_ENV_VAR = "PEDIX_STAGE0"
+
+
+def selected_stage0(env: Optional[Mapping[str, str]] = None) -> str:
+    """Return the configured Stage 0 implementation. An unknown value is an error, never a silent fallback."""
+    value = (env if env is not None else os.environ).get(STAGE0_ENV_VAR, "").strip().lower() or DEFAULT_STAGE0
+    if value not in STAGE0_IMPLEMENTATIONS:
+        raise ValueError(f"{STAGE0_ENV_VAR}={value!r} is not one of {list(STAGE0_IMPLEMENTATIONS)}")
+    return value
