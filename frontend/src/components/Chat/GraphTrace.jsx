@@ -30,7 +30,9 @@ function useOntologyLabels() {
   return labels
 }
 
-/** Per-agent timeline (one row per graph node) plus the ontology chain that led to the urgency level. */
+const SECTION_TITLE = 'text-label-md font-semibold text-on-surface'
+
+/** Why this urgency first (the part a parent reads), then the per-agent timeline (the part an engineer reads). */
 export default function GraphTrace({ trace }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'vi' ? 'vi' : 'en'
@@ -38,69 +40,73 @@ export default function GraphTrace({ trace }) {
   const rows = timelineRows(trace)
   const widths = barWidths(rows)
   const chain = chainOf(trace)
+  const waiting = !chain?.urgency && rows.some((r) => r.node === 'ask_parent')
 
   return (
-    <div className="flex flex-col gap-md">
-      {chain && <Summary chain={chain} />}
-
-      <div className="flex flex-col gap-sm" data-testid="agent-timeline">
-        <h4 className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">{t('trace.graph.timeline')}</h4>
-        {rows.map((row, i) => (
-          <div key={`${row.node}-${i}`} className="flex gap-sm items-start">
-            <div className="w-8 h-8 rounded-full bg-surface-variant/50 dark:bg-surface-container-high flex items-center justify-center shrink-0 shadow-sm">
-              <span className="material-symbols-outlined text-[16px] text-primary">{GRAPH_NODE_ICONS[row.node] || 'circle'}</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-label-md font-label-md text-on-surface truncate">{t(`stages.${row.node}.label`, { defaultValue: row.node })}</span>
-                <span className="text-[11px] font-mono tabular-nums text-on-surface-variant/60 shrink-0">{formatMs(row.ms)}</span>
-              </div>
-              <p className="text-body-sm font-body-sm text-on-surface-variant leading-tight">
-                {t(`stages.${row.node}.description`, { defaultValue: '' })}
-              </p>
-              <div className="mt-1 h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${row.kind === 'llm' ? 'bg-tertiary' : 'bg-primary'}`}
-                  style={{ width: `${widths[i]}%` }}
-                />
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wider">
-                <span className={`px-1.5 py-0.5 rounded ${row.kind === 'llm' ? 'bg-tertiary/15 text-tertiary' : 'bg-primary/10 text-primary'}`}>
-                  {row.kind === 'llm' ? t('trace.graph.llm') : t('trace.graph.rules')}
-                </span>
-                {row.llmCalls > 0 && <span className="text-on-surface-variant">{t('trace.graph.calls', { count: row.llmCalls })}</span>}
-                {row.note && <span className="px-1.5 py-0.5 rounded bg-error/10 text-error">{row.note}</span>}
-                {row.urgency && <span className="text-on-surface-variant">→ {t(`urgency.${row.urgency}`, { defaultValue: row.urgency })}</span>}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
+    <div className="flex flex-col gap-5">
+      {chain && <Summary chain={chain} waiting={waiting} />}
       {chain && <Chain chain={chain} labels={labels} lang={lang} />}
+
+      <div className="flex flex-col gap-3" data-testid="agent-timeline">
+        <h4 className={SECTION_TITLE}>{t('trace.graph.timeline')}</h4>
+        <ol className="flex flex-col gap-3.5">
+          {rows.map((row, i) => (
+            <li key={`${row.node}-${i}`} className="flex gap-3 items-start">
+              <div className="w-8 h-8 rounded-full bg-surface border border-outline-variant flex items-center justify-center shrink-0">
+                <span className={`material-symbols-outlined text-[16px] ${row.kind === 'llm' ? 'text-tertiary' : 'text-primary'}`} aria-hidden="true">{GRAPH_NODE_ICONS[row.node] || 'circle'}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-label-md text-on-surface truncate">{t(`stages.${row.node}.label`, { defaultValue: row.node })}</span>
+                  <span className="text-label-sm font-mono tabular text-on-surface-variant shrink-0">{formatMs(row.ms)}</span>
+                </div>
+                <p className="text-body-sm text-on-surface-variant leading-snug">
+                  {t(`stages.${row.node}.description`, { defaultValue: '' })}
+                </p>
+                <div className="mt-1.5 h-1 rounded-full bg-surface-container-high overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${row.kind === 'llm' ? 'bg-tertiary' : 'bg-primary'}`}
+                    style={{ width: `${widths[i]}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-label-sm">
+                  <span className={`px-1.5 py-0.5 rounded-md ${row.kind === 'llm' ? 'bg-tertiary-container text-on-tertiary-container' : 'bg-primary-container text-on-primary-container'}`}>
+                    {row.kind === 'llm' ? t('trace.graph.llm') : t('trace.graph.rules')}
+                  </span>
+                  {row.llmCalls > 0 && <span className="text-on-surface-variant">{t('trace.graph.calls', { count: row.llmCalls })}</span>}
+                  {row.note && <span className="px-1.5 py-0.5 rounded-md bg-error-container text-on-error-container">{row.note}</span>}
+                  {row.urgency && <span className="text-on-surface-variant">{t('trace.graph.leans', { level: t(`urgency.${row.urgency}`, { defaultValue: row.urgency }) })}</span>}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   )
 }
 
-function Summary({ chain }) {
+function Summary({ chain, waiting }) {
   const { t } = useTranslation()
   return (
-    <div className="rounded-xl bg-surface-container shadow-sm p-sm flex flex-col gap-xs" data-testid="trace-summary">
-      <div className="flex items-center justify-between gap-2">
-        {chain.urgency ? <UrgencyBadge level={chain.urgency} /> : <span />}
-        <span className="text-[11px] font-mono tabular-nums text-on-surface-variant/70">
-          {formatMs(chain.totalMs)} · {t('trace.graph.calls', { count: chain.llmCalls })}
+    <div className="rounded-xl bg-surface border border-outline-variant p-3 flex flex-col gap-2" data-testid="trace-summary">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 min-h-[28px]">
+        {chain.urgency
+          ? <UrgencyBadge level={chain.urgency} />
+          : <span className="text-label-md text-on-surface-variant">{waiting ? t('trace.graph.awaiting') : t('trace.graph.working')}</span>}
+        <span className="text-label-sm font-normal tabular text-on-surface-variant">
+          {formatMs(chain.totalMs)}{chain.totalMs != null && ', '}{t('trace.graph.calls', { count: chain.llmCalls })}
         </span>
       </div>
       {chain.decidedBy && (
-        <p className="text-body-sm font-body-sm text-on-surface-variant">
-          {t('trace.graph.decidedBy')}: <strong className="text-on-surface">{t(`trace.graph.by.${chain.decidedBy}`, { defaultValue: chain.decidedBy })}</strong>
-          {chain.floor && <> · {t('trace.graph.floor')}: <strong className="text-on-surface">{t(`urgency.${chain.floor}`, { defaultValue: chain.floor })}</strong></>}
+        <p className="text-body-sm text-on-surface-variant">
+          {t('trace.graph.decidedBy')}: <strong className="font-semibold text-on-surface">{t(`trace.graph.by.${chain.decidedBy}`, { defaultValue: chain.decidedBy })}</strong>
+          {chain.floor && <><br />{t('trace.graph.floor')}: <strong className="font-semibold text-on-surface">{t(`urgency.${chain.floor}`, { defaultValue: chain.floor })}</strong></>}
         </p>
       )}
       {chain.unverified && (
-        <p className="text-body-sm font-body-sm text-error flex items-center gap-1">
-          <span className="material-symbols-outlined text-[16px]">report</span>{t('trace.graph.unverified')}
+        <p className="text-body-sm text-error flex items-start gap-1.5">
+          <span className="material-symbols-outlined text-[16px] mt-0.5" aria-hidden="true">report</span>{t('trace.graph.unverified')}
         </p>
       )}
     </div>
@@ -114,39 +120,41 @@ function Chain({ chain, labels, lang }) {
     return (n && (lang === 'vi' ? n.label_vi : n.label_en)) || n?.label_en || stripId(id)
   }
   const columns = [
-    { key: 'findings', title: t('trace.graph.chainFindings'), ids: chain.present, tone: 'bg-[#2a9bb0]/15 text-[#1f7a8b] dark:text-[#6fd0e0]' },
-    { key: 'signs', title: t('trace.graph.chainSigns'), ids: chain.emergencySigns, tone: 'bg-error/10 text-error' },
-    { key: 'rules', title: t('trace.graph.chainRules'), ids: chain.rules, tone: 'bg-[#8a63d2]/15 text-[#6b46b8] dark:text-[#c1a7f0]' },
-    { key: 'cls', title: t('trace.graph.chainClassifications'), ids: chain.classifications, tone: 'bg-[#e08a2e]/15 text-[#a8631a] dark:text-[#f0b46b]' },
+    { key: 'findings', title: t('trace.graph.chainFindings'), ids: chain.present, tone: 'bg-primary-container text-on-primary-container' },
+    { key: 'signs', title: t('trace.graph.chainSigns'), ids: chain.emergencySigns, tone: 'bg-error-container text-on-error-container' },
+    { key: 'rules', title: t('trace.graph.chainRules'), ids: chain.rules, tone: 'bg-tertiary-container text-on-tertiary-container' },
+    { key: 'cls', title: t('trace.graph.chainClassifications'), ids: chain.classifications, tone: 'bg-soon-container text-soon' },
   ].filter((c) => c.ids.length > 0)
 
   if (columns.length === 0) return null
   return (
-    <div className="flex flex-col gap-sm" data-testid="ontology-chain">
-      <h4 className="text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">{t('trace.graph.chain')}</h4>
-      {columns.map((col, idx) => (
-        <div key={col.key} className="flex flex-col gap-1">
-          {idx > 0 && <span className="material-symbols-outlined text-[16px] text-on-surface-variant/40 self-center">south</span>}
-          <span className="text-[10px] uppercase tracking-wider text-on-surface-variant/70">{col.title}</span>
-          <div className="flex flex-wrap gap-1.5">
-            {col.ids.map((id) => (
-              <Link
-                key={id}
-                to={`/ontology?focus=${encodeURIComponent(id)}`}
-                title={t('trace.graph.openInGraph')}
-                className={`text-[12px] leading-snug px-2 py-1 rounded-lg hover:opacity-80 transition-opacity ${col.tone}`}
-              >
-                {nameOf(id)}
-              </Link>
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="flex flex-col gap-2.5" data-testid="ontology-chain">
+      <h4 className={SECTION_TITLE}>{t('trace.graph.chain')}</h4>
+      <ol className="flex flex-col gap-3 border-l border-outline-variant ml-1.5 pl-4">
+        {columns.map((col) => (
+          <li key={col.key} className="flex flex-col gap-1.5 relative">
+            <span className="absolute -left-[21px] top-[7px] w-2.5 h-2.5 rounded-full bg-surface border-2 border-primary" aria-hidden="true" />
+            <span className="text-label-sm text-on-surface-variant">{col.title}</span>
+            <div className="flex flex-wrap gap-1.5">
+              {col.ids.map((id) => (
+                <Link
+                  key={id}
+                  to={`/ontology?focus=${encodeURIComponent(id)}`}
+                  title={t('trace.graph.openInGraph')}
+                  className={`text-body-sm leading-snug px-2.5 py-1 rounded-lg hover:brightness-95 transition-[filter] ${col.tone}`}
+                >
+                  {nameOf(id)}
+                </Link>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
       {chain.unknownCount > 0 && (
-        <p className="text-[11px] text-on-surface-variant/70">{t('trace.graph.unknownCount', { count: chain.unknownCount })}</p>
+        <p className="text-label-sm text-on-surface-variant">{t('trace.graph.unknownCount', { count: chain.unknownCount })}</p>
       )}
       {chain.medAlerts.length > 0 && (
-        <p className="text-[11px] text-on-surface-variant/70">{t('trace.graph.medAlerts', { count: chain.medAlerts.length })}</p>
+        <p className="text-label-sm text-on-surface-variant">{t('trace.graph.medAlerts', { count: chain.medAlerts.length })}</p>
       )}
     </div>
   )

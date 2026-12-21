@@ -66,6 +66,23 @@ describe('ClarificationCard', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
+  it('has no cap on the number of questions and shows how many there are', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `PO:fd_${i}`, question: `Question ${i + 1}?`, symptom: `Sign ${i + 1}`, options: ['Yes', 'No', 'Not sure'] }))
+    const host = mount(<ClarificationCard items={many} onSubmit={() => {}} />)
+    expect(host.querySelectorAll('[role="radiogroup"]').length).toBe(6)
+    expect(host.textContent).toContain('6 questions')
+  })
+
+  it('exposes each answer as a radio and lets the parent send only a note', () => {
+    const onSubmit = vi.fn()
+    const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)
+    const yes = host.querySelector('[role="radio"]')
+    click(yes)
+    expect(yes.getAttribute('aria-checked')).toBe('true')
+    click(yes)
+    expect(yes.getAttribute('aria-checked')).toBe('false')
+  })
+
   it('Skip sends the "not sure" message', () => {
     const onSubmit = vi.fn()
     const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)

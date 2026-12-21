@@ -114,73 +114,67 @@ export default function ProfileSelector() {
   if (selectedProfile) {
     const ageDays = ageDaysFromDob(selectedProfile.dob)
     const ageStr = ageDaysToDisplay(ageDays)
-    displayText = `${selectedProfile.nickname} • ${ageStr}`
+    displayText = `${selectedProfile.nickname}, ${ageStr}`
   } else if (user && profiles.length === 0) {
     displayText = t('profile.none')
   }
 
+  const item = 'flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-body-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
+  const avatar = (icon) => (
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-wash">
+      <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">{icon}</span>
+    </span>
+  )
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-xs sm:gap-sm bg-surface dark:bg-surface-container-high px-2 sm:px-sm py-1 sm:py-xs rounded-full hover:bg-surface-container dark:hover:bg-surface-container transition-colors max-w-[155px] xs:max-w-[180px] sm:max-w-xs shadow-[0_0_10px_1px_rgba(0,0,0,0.1)] dark:shadow-soft-dark"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        className="flex max-w-[170px] items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest py-1 pl-1.5 pr-3 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:max-w-xs"
       >
-        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
-          <span className="material-symbols-outlined text-primary text-[16px] sm:text-[20px]">child_care</span>
-        </div>
-        <span className="text-xs sm:text-label-md font-label-md text-on-surface truncate max-w-[85px] sm:max-w-none">{displayText}</span>
-        <span className="material-symbols-outlined text-on-surface-variant text-[14px] sm:text-[20px] shrink-0">
+        {avatar('child_care')}
+        <span className="min-w-0 truncate text-label-md text-on-surface">{displayText}</span>
+        <span className="material-symbols-outlined shrink-0 text-[20px] text-on-surface-variant" aria-hidden="true">
           {isOpen ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
         </span>
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-56 sm:w-64 bg-surface dark:bg-surface-container-high border border-black/5 dark:border-white/5 rounded-xl shadow-soft dark:shadow-soft-dark overflow-hidden z-50 flex flex-col">
+        <div role="menu" className="absolute left-1/2 top-full z-50 mt-2 flex w-60 -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-soft-lg sm:w-64">
           <div className="max-h-60 overflow-y-auto py-1">
-            {/* Guest Mode option */}
-            <button
-              onClick={() => handleSelect(null)}
-              className={`w-full text-left px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-medium hover:bg-surface-container transition-colors flex items-center gap-2 ${isGuest ? 'bg-primary-container/10 text-primary font-bold' : 'text-on-surface'}`}
-            >
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[16px] sm:text-[20px]">person</span>
-              </div>
+            <button type="button" role="menuitem" onClick={() => handleSelect(null)} className={`${item} hover:bg-surface-container-low ${isGuest ? 'bg-accent-wash text-primary' : 'text-on-surface'}`}>
+              {avatar('person')}
               <span>{t('profile.guest')}</span>
             </button>
 
             {profiles.map(p => {
-              const ageDays = ageDaysFromDob(p.dob)
-              const ageStr = ageDaysToDisplay(ageDays)
+              const ageStr = ageDaysToDisplay(ageDaysFromDob(p.dob))
               return (
                 <button
                   key={p.profile_id}
+                  type="button"
+                  role="menuitem"
                   onClick={() => handleSelect(p.profile_id)}
-                  className={`w-full text-left px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${selectedProfileId === p.profile_id ? 'bg-primary-container/30 text-primary font-bold' : 'text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container'}`}
+                  className={`${item} ${selectedProfileId === p.profile_id ? 'bg-accent-wash text-primary' : 'text-on-surface hover:bg-surface-container-low'}`}
                 >
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-primary text-[16px] sm:text-[20px]">child_care</span>
-                  </div>
-                  <span className="truncate">{p.nickname} - {ageStr}</span>
+                  {avatar('child_care')}
+                  <span className="truncate">{p.nickname}, {ageStr}</span>
                 </button>
               )
             })}
           </div>
 
-          <div className="border-t border-black/5 dark:border-white/5 bg-surface-container/30 p-1.5 sm:p-2 flex flex-col gap-1">
-            <button
-              onClick={handleManage}
-              className="w-full text-left px-2 py-2 sm:py-2.5 text-xs sm:text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container rounded-lg transition-colors flex items-center gap-2 font-medium"
-            >
-              <span className="material-symbols-outlined text-[18px]">manage_accounts</span> {t('profile.manage')}
+          <div className="flex flex-col border-t border-outline-variant bg-surface-container-low p-1">
+            <button type="button" role="menuitem" onClick={handleManage} className={`${item} rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface`}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
+              {t('profile.manage')}
             </button>
-            <button
-              onClick={handleCreateNew}
-              className="w-full text-left px-1 py-2 text-xs sm:text-sm text-primary font-bold hover:bg-primary-container/20 rounded-lg transition-colors flex items-center gap-1"
-            >            
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-surface-variant flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[16px] sm:text-[20px]">add</span>
-              </div>
-              <span>{t('profile.create')}</span>
+            <button type="button" role="menuitem" onClick={handleCreateNew} className={`${item} rounded-lg text-primary hover:bg-accent-wash`}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              {t('profile.create')}
             </button>
           </div>
         </div>

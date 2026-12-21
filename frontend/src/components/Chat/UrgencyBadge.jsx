@@ -1,21 +1,16 @@
 import { useTranslation } from 'react-i18next'
+import { URGENCY_STYLE } from './urgency'
 
-const URGENCY_CONFIG = {
-  emergency: { icon: 'warning', bg: 'bg-error', text: 'text-on-error' },
-  urgent:    { icon: 'priority_high', bg: 'bg-[#FFB4A1]', text: 'text-[#650B00]'  },
-  soon:      { icon: 'schedule', bg: 'bg-tertiary', text: 'text-on-tertiary'  },
-  routine:   { icon: 'check_circle', bg: 'bg-primary-container', text: 'text-on-primary-container'  },
-  self_care: { icon: 'home', bg: 'bg-surface-variant', text: 'text-on-surface-variant'  },
-}
-
-export default function UrgencyBadge({ level }) {
+export default function UrgencyBadge({ level, size = 'md' }) {
   const { t } = useTranslation()
-  const config = URGENCY_CONFIG[level] || URGENCY_CONFIG.routine
+  const key = URGENCY_STYLE[level] ? level : 'routine'
+  const style = URGENCY_STYLE[key]
+  const pad = size === 'lg' ? 'px-3.5 py-1.5 text-label-md' : 'px-3 py-1 text-label-sm'
 
   return (
-    <div className={`inline-flex items-center gap-xs px-sm py-[4px] rounded-full ${config.bg} ${config.text} w-fit`}>
-      <span className="material-symbols-outlined text-[16px]">{config.icon}</span>
-      <span className="text-label-sm font-label-sm font-bold tracking-wider">{t(`urgency.${URGENCY_CONFIG[level] ? level : 'routine'}`)}</span>
-    </div>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold w-fit ${pad} ${style.tone}`}>
+      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{style.icon}</span>
+      {t(`urgency.${key}`)}
+    </span>
   )
 }

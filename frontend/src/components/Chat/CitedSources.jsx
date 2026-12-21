@@ -1,38 +1,39 @@
 import { useTranslation } from 'react-i18next'
 
+const AUTHORITY_ICONS = {
+  WHO: 'public',
+  NICE: 'health_metrics',
+  CDC: 'shield',
+  AAP: 'child_care',
+}
+
 export default function CitedSources({ sources }) {
   const { t } = useTranslation()
   if (!sources || sources.length === 0) return null
 
-  const authorityIcons = {
-    WHO:  'public',
-    NICE: 'health_metrics',
-    CDC:  'shield',
-    AAP:  'child_care',
-  }
-
   return (
-    <div className="flex flex-col gap-sm border-t border-outline-variant/20 pt-md">
-      <span className="text-label-md font-label-md text-on-surface flex items-center gap-xs">
-        <span className="material-symbols-outlined text-[18px]">menu_book</span> {t('sources.title')}
-      </span>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
+    <section className="flex flex-col gap-2 border-t border-outline-variant pt-3">
+      <h4 className="flex items-center gap-2 text-label-md text-on-surface">
+        <span className="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">menu_book</span>
+        {t('sources.title')}
+      </h4>
+      <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {sources.map((source, idx) => (
-          <div key={source.chunk_id || idx} className="flex gap-sm p-xs bg-surface-container dark:bg-black/20 rounded-xl border-none items-center shadow-sm dark:shadow-none">
-            <div className="w-8 h-8 rounded-full bg-tertiary-container flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-on-tertiary-container text-[16px]">
-                {authorityIcons[source.source_authority] || 'menu_book'}
+          <li key={source.chunk_id || idx} className="flex min-w-0 items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-wash">
+              <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">
+                {AUTHORITY_ICONS[source.source_authority] || 'menu_book'}
               </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-label-sm font-label-sm text-on-surface">{source.source_authority}</span>
-              <span className="text-[11px] font-body-sm text-on-surface-variant truncate w-40 md:w-48" title={source.text_snippet || source.content_type}>
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-label-sm text-on-surface">{source.source_authority}</span>
+              <span className="truncate text-label-sm font-normal text-on-surface-variant" title={source.text_snippet || source.content_type}>
                 {source.text_snippet || source.content_type || t('sources.fallback')}
               </span>
-            </div>
-          </div>
+            </span>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

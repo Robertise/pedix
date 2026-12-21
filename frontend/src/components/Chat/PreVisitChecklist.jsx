@@ -39,58 +39,47 @@ export default function PreVisitChecklist({ items }) {
     URL.revokeObjectURL(url)
   }
 
+  const btn = 'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+
   return (
-    <div className="flex flex-col gap-sm bg-surface-container dark:bg-black/20 p-sm rounded-xl border-none shadow-sm dark:shadow-none">
-      <div className="flex justify-between items-center flex-wrap gap-xs">
-        <span className="text-label-md font-label-md text-on-surface flex items-center gap-xs">
-          <span className="material-symbols-outlined text-primary text-[20px]">checklist</span> {t('checklist.title')}
-        </span>
-        <div className="flex items-center gap-xs">
-          <span className="text-label-sm font-label-sm bg-primary-container text-on-primary-container px-2 py-[2px] rounded-full mr-1">
+    <section className="flex flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="flex items-center gap-2 text-label-md text-on-surface">
+          <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">checklist</span>
+          {t('checklist.title')}
+        </h4>
+        <div className="flex items-center gap-1">
+          <span className="mr-1 rounded-full bg-accent-wash px-2.5 py-0.5 text-label-sm text-primary">
             {t('checklist.ready', { checked: checkedCount, total: items.length })}
           </span>
-          <button
-            onClick={handleCopy}
-            title={t('checklist.copyTitle')}
-            className="flex items-center gap-1 text-xs text-on-surface-variant hover:text-primary bg-surface-container-high hover:bg-surface-variant px-2 py-1 rounded-md transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[15px]">
-              {copied ? 'check' : 'content_copy'}
-            </span>
+          <button type="button" onClick={handleCopy} title={t('checklist.copyTitle')} className={btn}>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{copied ? 'check' : 'content_copy'}</span>
             <span>{copied ? t('checklist.copied') : t('checklist.copy')}</span>
           </button>
-          <button
-            onClick={handleDownload}
-            title={t('checklist.downloadTitle')}
-            className="flex items-center gap-1 text-xs text-on-surface-variant hover:text-primary bg-surface-container-high hover:bg-surface-variant px-2 py-1 rounded-md transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[15px]">download</span>
+          <button type="button" onClick={handleDownload} title={t('checklist.downloadTitle')} className={btn}>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
             <span>{t('checklist.export')}</span>
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-[2px]">
+      <ul className="flex flex-col">
         {items.map((item, idx) => {
           const isChecked = !!checked[idx]
           return (
-            <label 
-              key={idx}
-              className={`flex items-start gap-sm p-sm rounded-lg cursor-pointer transition-colors ${isChecked ? 'bg-primary-container/10' : 'hover:bg-surface-variant/50'}`}
-            >
-              <input
-                type="checkbox"
-                className="mt-1 w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary accent-primary cursor-pointer"
-                checked={isChecked}
-                onChange={() => toggle(idx)}
-              />
-              <span className={`text-xs sm:text-body-md font-body-md transition-colors ${isChecked ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
-                {item}
-              </span>
-            </label>
+            <li key={idx}>
+              <label className={`flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 transition-colors ${isChecked ? 'bg-accent-wash' : 'hover:bg-surface-container-low'}`}>
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-outline bg-surface text-primary accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  checked={isChecked}
+                  onChange={() => toggle(idx)}
+                />
+                <span className={`text-body-sm transition-colors ${isChecked ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>{item}</span>
+              </label>
+            </li>
           )
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }
-

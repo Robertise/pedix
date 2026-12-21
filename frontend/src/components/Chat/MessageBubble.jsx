@@ -1,29 +1,17 @@
-import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import UrgencyBadge from './UrgencyBadge'
 import CitedSources from './CitedSources'
 import PreVisitChecklist from './PreVisitChecklist'
 import ClarificationCard from './ClarificationCard'
-import { GRAPH_NODE_ICONS, GRAPH_NODE_ORDER } from './graphTrace'
+import { GRAPH_NODE_ORDER, formatMs } from './graphTrace'
 import { useTranslation } from 'react-i18next'
 import { reactionLabel } from '../../i18n/meddra'
 
-const MARKDOWN_STYLES = "space-y-3 [&>ul]:list-disc [&>ul]:ml-5 [&>ul>li]:pl-1 [&>ul>li]:mt-1 [&>ol]:list-decimal [&>ol]:ml-5 [&>ol>li]:pl-1 [&>ol>li]:mt-1 [&>p]:leading-relaxed text-xs sm:text-sm md:text-body-md font-normal"
+const MARKDOWN_STYLES = "space-y-3 [&>ul]:list-disc [&>ul]:ml-5 [&>ul>li]:pl-1 [&>ul>li]:mt-1 [&>ol]:list-decimal [&>ol]:ml-5 [&>ol>li]:pl-1 [&>ol>li]:mt-1 [&>p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-on-surface text-body-md font-normal"
 
 // STAGE_ORDER strings must match StageNames constants in backend/agent/models.py exactly.
 // If backend stage name changes, update here too.
 const STAGE_ORDER = ['stage0', 'content_check', 'intent', 'stage1', 'stage2', 'stage3', 'openfda_lookup', 'stage4', 'stage5']
-const STAGE_ICONS = {
-  stage0: 'health_and_safety',
-  content_check: 'filter_alt',
-  intent: 'psychology_alt',
-  stage1: 'analytics',
-  stage2: 'database',
-  stage3: 'psychology',
-  openfda_lookup: 'medication',
-  stage4: 'published_with_changes',
-  stage5: 'edit_note',
-}
 
 // `lastMessage` (English text from the server) is deliberately ignored: progress text comes
 // from the i18n catalog so it follows the UI language.
@@ -36,40 +24,27 @@ function StreamingPlaceholder({ trace = {}, latencies = {} }) {
   const nextStage = isGraph ? null : STAGE_ORDER.find(s => !(s in trace))
 
   return (
-    <div className="flex flex-col gap-1.5 py-1">
+    <div className="flex flex-col gap-2 py-1" role="status" aria-live="polite">
       {completedStages.map(stage => {
         const lat = latencies[stage]
         return (
-          <div key={stage} className="flex items-center gap-2 text-sm text-on-surface-variant">
-            <span className="material-symbols-outlined text-emerald-500 text-[15px]">check_circle</span>
+          <div key={stage} className="flex items-center gap-2 text-body-sm text-on-surface-variant">
+            <span className="material-symbols-outlined text-self-care text-[16px]" aria-hidden="true">check_circle</span>
             <span className="flex-1">{t(`stages.${stage}.label`)}</span>
-            {lat != null && (
-              <span className="text-[11px] text-on-surface-variant/50 font-mono tabular-nums">
-                {lat < 1000 ? `${lat}ms` : `${(lat / 1000).toFixed(1)}s`}
-              </span>
-            )}
+            {lat != null && <span className="text-label-sm text-on-surface-variant font-mono tabular">{formatMs(lat)}</span>}
           </div>
         )
       })}
       {isGraph && (
-        <div className="flex items-center gap-2 text-sm text-on-surface-variant mt-0.5">
-          <span className="material-symbols-outlined text-primary text-[15px]">{GRAPH_NODE_ICONS.reasoner}</span>
-          <span className="flex-1 animate-pulse">{t('stages.graphThinking')}</span>
+        <div className="flex items-center gap-2 text-body-sm text-on-surface">
+          <span className="material-symbols-outlined text-primary text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+          <span className="flex-1">{t('stages.graphThinking')}</span>
         </div>
       )}
       {nextStage && (
-        <div className="flex items-center gap-2 text-sm text-on-surface-variant mt-0.5">
-          <span className="material-symbols-outlined text-primary text-[15px]">
-            {STAGE_ICONS[nextStage]}
-          </span>
-          <span className="flex-1 animate-pulse">
-            {t(`stages.${nextStage}.running`)}
-          </span>
-          <span className="flex gap-0.5">
-            <span className="w-1 h-1 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1 h-1 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-1 h-1 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
-          </span>
+        <div className="flex items-center gap-2 text-body-sm text-on-surface">
+          <span className="material-symbols-outlined text-primary text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+          <span className="flex-1">{t(`stages.${nextStage}.running`)}</span>
         </div>
       )}
     </div>
@@ -115,12 +90,11 @@ function generateTraceSummary(content, t) {
  */
 export default function MessageBubble({ role, content, onQuickReply, onConfirmReply, isLastMessage, loading, isSelected, onSelectTrace }) {
   const { t } = useTranslation()
-  const [isHovered, setIsHovered] = useState(false)
 
   if (role === 'user') {
     return (
-      <div className="flex justify-end max-w-[52rem] mx-auto w-full">
-        <div className="bg-surface-container text-on-surface px-3 py-2 sm:px-md sm:py-sm rounded-2xl rounded-tr-[4px] text-xs sm:text-body-sm md:text-body-md font-medium whitespace-pre-wrap max-w-[88%] md:max-w-[75%] shadow-sm">
+      <div className="flex justify-end max-w-[48rem] mx-auto w-full">
+        <div className="bg-primary-container text-on-primary-container px-4 py-2.5 rounded-2xl rounded-br-md text-body-md whitespace-pre-wrap max-w-[88%] md:max-w-[75%]">
           {content}
         </div>
       </div>
@@ -131,35 +105,21 @@ export default function MessageBubble({ role, content, onQuickReply, onConfirmRe
   const hasTrace = content?.reasoning_trace || content?.type === 'streaming'
   const isCompletedTrace = hasTrace && content?.type !== 'streaming'
 
-  // Agent response — rendered directly on page, no bubble wrapper or icon
+  // Agent response: rendered directly on the page, no bubble wrapper
   return (
-    <div className="max-w-[52rem] mx-auto w-full flex flex-col items-start">
-      {/* Subtle Trace summary text (Claude-style) */}
+    <div className="max-w-[48rem] mx-auto w-full flex flex-col items-start">
       {onSelectTrace && isCompletedTrace && (
         <button
+          type="button"
           onClick={onSelectTrace}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          className="mb-1.5 text-[11px] sm:text-[13px] leading-relaxed transition-colors duration-300 text-left cursor-pointer flex items-center"
-          style={{
-            color: isHovered ? 'var(--color-on-surface-variant)' : '#9ca3af',
-          }}
+          aria-pressed={Boolean(isSelected)}
+          className={`mb-2 text-label-sm text-left rounded-md px-1.5 py-0.5 -ml-1.5 flex items-center gap-1 transition-colors hover:bg-surface-container ${isSelected ? 'text-primary' : 'text-on-surface-variant'}`}
         >
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">account_tree</span>
           <span>{generateTraceSummary(content, t)}</span>
-          <span 
-            className="font-mono text-[10px] sm:text-[11px] leading-none mt-[1px] inline-block overflow-hidden transition-all duration-300 ease-out"
-            style={{
-              opacity: isHovered ? 1 : 0,
-              maxWidth: isHovered ? '12px' : '0px',
-              marginLeft: isHovered ? '6px' : '0px',
-              transform: isHovered ? 'translateX(0)' : 'translateX(-6px)'
-            }}
-          >
-            &gt;
-          </span>
         </button>
       )}
-      
+
       <div className="w-full relative">
         <AgentResponseCard
           response={content}
@@ -190,7 +150,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   // ── Greeting response ──────────────────────────────────────────────────────
   if (response.type === 'greeting') {
     return (
-      <div className={`text-xs sm:text-sm md:text-body-md text-on-surface ${MARKDOWN_STYLES}`}>
+      <div className={`text-on-surface ${MARKDOWN_STYLES}`}>
         <ReactMarkdown>{response.parent_message}</ReactMarkdown>
       </div>
     )
@@ -199,20 +159,16 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   // ── General response ───────────────────────────────────────────────────────
   if (response.type === 'general') {
     return (
-      <div className="flex flex-col gap-sm sm:gap-md">
-        <div className="flex items-center gap-xs text-on-surface-variant">
-          <span className="material-symbols-outlined text-[15px]">menu_book</span>
-          <span className="text-[10px] sm:text-label-sm font-label-sm uppercase tracking-wider">{t('chat.generalKnowledge')}</span>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-1.5 text-on-surface-variant">
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">menu_book</span>
+          <span className="text-label-sm">{t('chat.generalKnowledge')}</span>
         </div>
-        <div className={`text-xs sm:text-sm md:text-body-md text-on-surface ${MARKDOWN_STYLES}`}>
+        <div className={`text-on-surface ${MARKDOWN_STYLES}`}>
           <ReactMarkdown>{response.parent_message}</ReactMarkdown>
         </div>
-        {response.cited_sources?.length > 0 && (
-          <CitedSources sources={response.cited_sources} />
-        )}
-        <div className="text-[10px] sm:text-label-sm text-on-surface-variant text-center mt-1">
-          {t('chat.generalDisclaimer')}
-        </div>
+        {response.cited_sources?.length > 0 && <CitedSources sources={response.cited_sources} />}
+        <p className="text-label-sm text-on-surface-variant">{t('chat.generalDisclaimer')}</p>
       </div>
     )
   }
@@ -222,19 +178,18 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
     const TOKEN_MAP = ['__CONFIRM_TRIAGE__', '__CONFIRM_GENERAL__']
     const buttonsDisabled = !isLastMessage || loading
     return (
-      <div className="flex flex-col gap-sm">
-        <p className="text-xs sm:text-sm md:text-body-md text-on-surface">
-          {response.parent_message}
-        </p>
+      <div className="flex flex-col gap-2.5">
+        <p className="text-body-md text-on-surface">{response.parent_message}</p>
         {response.confirmation_options?.map((option, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => !buttonsDisabled && onConfirmReply?.(option, TOKEN_MAP[i])}
             disabled={buttonsDisabled}
-            className={`w-full text-left rounded-xl px-3 py-2 text-xs sm:text-sm md:text-body-md shadow-sm ${
+            className={`w-full text-left rounded-xl px-4 py-3 text-body-md border transition-colors ${
               buttonsDisabled
-                ? 'bg-surface-container/50 text-on-surface-variant/40 opacity-50 cursor-not-allowed'
-                : 'bg-surface-container text-on-surface cursor-pointer'
+                ? 'border-outline-variant text-on-surface-variant opacity-60 cursor-not-allowed'
+                : 'border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-accent-wash cursor-pointer'
             }`}
           >
             {option}
@@ -247,12 +202,12 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   // ── Error response ─────────────────────────────────────────────────────────
   if (response.type === 'error') {
     return (
-      <div className="bg-error-container/15 text-on-surface px-3 py-2 sm:px-md sm:py-sm rounded-xl border border-error/20 text-xs sm:text-sm md:text-body-md">
-        <p className="text-error font-semibold mb-1 flex items-center gap-1">
-          <span className="material-symbols-outlined text-[16px] sm:text-[18px]">error_outline</span>
+      <div role="alert" className="bg-error-container text-on-error-container px-4 py-3 rounded-xl text-body-md">
+        <p className="font-semibold mb-1 flex items-center gap-1.5">
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">error</span>
           {t('chat.errTitle')}
         </p>
-        <p className="text-on-surface-variant">{response.reason || t('chat.errUnexpected')}</p>
+        <p>{response.reason || t('chat.errUnexpected')}</p>
       </div>
     )
   }
@@ -260,25 +215,31 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   // ── Emergency response ─────────────────────────────────────────────────────
   if (response.type === 'emergency') {
     return (
-      <div className="bg-surface border border-error/30 rounded-[20px] p-md shadow-[0_8px_32px_rgba(0,0,0,0.06)] flex flex-col gap-md w-full">
-        <div className="flex flex-col md:flex-row gap-sm bg-error/10 p-sm rounded-xl border border-error/20">
-          <div className="bg-error text-on-error flex flex-col items-center justify-center p-sm rounded-lg min-w-[120px]">
-            <span className="material-symbols-outlined text-[32px] mb-xs">warning</span>
-            <span className="text-label-md font-label-md font-bold uppercase tracking-wider text-center">{t('chat.emergency')}</span>
-          </div>
-          <div className="flex flex-col justify-center">
-            <span className="text-headline-sm font-headline-sm text-error">{t('chat.callEmergency')}</span>
-            <span className="text-body-sm font-body-sm text-on-surface-variant mt-1">{response.reason}</span>
+      <div role="alert" className="bg-surface border-2 border-emergency rounded-2xl p-4 sm:p-5 flex flex-col gap-4 w-full">
+        <div className="flex items-start gap-3">
+          <span className="w-11 h-11 rounded-xl bg-emergency text-on-error flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[26px]" aria-hidden="true">emergency</span>
+          </span>
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-label-sm font-semibold text-emergency">{t('chat.emergency')}</span>
+            <span className="text-headline-sm text-on-surface">{t('chat.callEmergency')}</span>
+            {response.reason && <span className="text-body-sm text-on-surface-variant">{response.reason}</span>}
           </div>
         </div>
 
+        {response.parent_message && (
+          <div className={`text-on-surface ${MARKDOWN_STYLES}`}>
+            <ReactMarkdown>{response.parent_message}</ReactMarkdown>
+          </div>
+        )}
+
         {response.care_pathway?.immediate_actions?.length > 0 && (
-          <div className="flex flex-col gap-sm mt-xs">
-            <span className="text-label-md font-label-md text-error">{t('chat.doRightNow')}</span>
-            <ul className="space-y-sm">
+          <div className="flex flex-col gap-2">
+            <span className="text-label-md font-semibold text-emergency">{t('chat.doRightNow')}</span>
+            <ul className="space-y-2">
               {response.care_pathway.immediate_actions.map((action, i) => (
-                <li key={i} className="flex items-start gap-sm text-body-md font-body-md text-on-surface">
-                  <span className="material-symbols-outlined text-error text-[20px] shrink-0">priority_high</span>
+                <li key={i} className="flex items-start gap-2.5 text-body-md text-on-surface">
+                  <span className="material-symbols-outlined text-emergency text-[20px] shrink-0" aria-hidden="true">priority_high</span>
                   <span>{action}</span>
                 </li>
               ))}
@@ -292,47 +253,44 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   // ── Clarification request ──────────────────────────────────────────────────
   if (response.type === 'clarification') {
     const buttonsDisabled = !isLastMessage || loading
+    if (response.clarification_items?.length > 0) {
+      return (
+        <ClarificationCard
+          key={response.clarification_items.map((i) => i.id).join('|')}
+          items={response.clarification_items}
+          disabled={buttonsDisabled}
+          onSubmit={(text) => onQuickReply?.(text)}
+        />
+      )
+    }
     return (
-      <div className="flex flex-col gap-sm">
-        <p className="text-xs sm:text-sm md:text-body-md text-on-surface">
-          {t('chat.clarifyIntro')}
-        </p>
-        {response.clarification_items?.length > 0 ? (
-          <ClarificationCard
-            key={response.clarification_items.map((i) => i.id).join('|')}
-            items={response.clarification_items}
-            disabled={buttonsDisabled}
-            onSubmit={(text) => onQuickReply?.(text)}
-          />
-        ) : (<>
+      <div className="flex flex-col gap-3">
+        <p className="text-body-md text-on-surface">{t('chat.clarifyIntro')}</p>
         {response.clarification_questions?.length > 0 && (
-          <div className="flex flex-col gap-sm">
+          <ol className="flex flex-col gap-2">
             {response.clarification_questions.map((q, i) => (
-              <div
-                key={i}
-                className="bg-surface-container shadow-sm p-2.5 sm:p-sm rounded-xl text-xs sm:text-sm md:text-body-md text-on-surface flex items-start gap-2"
-              >
-                <span className="material-symbols-outlined text-primary text-[16px] sm:text-[18px] shrink-0 mt-[2px]">help_outline</span>
+              <li key={i} className="bg-surface-container-low border border-outline-variant p-3 rounded-xl text-body-md text-on-surface flex items-start gap-2.5">
+                <span className="material-symbols-outlined text-primary text-[20px] shrink-0" aria-hidden="true">help</span>
                 <span>{q}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
 
-        {/* Quick-tap response options */}
         {response.clarification_options?.length > 0 && (
-          <div className="flex flex-col gap-xs sm:gap-sm mt-xs">
-            <span className="text-[11px] sm:text-label-sm font-label-sm text-on-surface-variant">{t('chat.selectOption')}</span>
-            <div className="flex flex-wrap gap-1.5 sm:gap-sm">
+          <div className="flex flex-col gap-2">
+            <span className="text-label-sm text-on-surface-variant">{t('chat.selectOption')}</span>
+            <div className="flex flex-wrap gap-2">
               {response.clarification_options.map((option, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => !buttonsDisabled && onQuickReply?.(option)}
                   disabled={buttonsDisabled}
-                  className={`rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs sm:text-body-sm shadow-sm transition-transform active:scale-95 ${
+                  className={`rounded-lg px-3.5 py-2 text-body-sm border transition-colors ${
                     buttonsDisabled
-                      ? 'bg-surface-container/50 text-on-surface-variant/40 opacity-50 cursor-not-allowed'
-                      : 'bg-surface-container text-on-surface cursor-pointer'
+                      ? 'border-outline-variant text-on-surface-variant opacity-60 cursor-not-allowed'
+                      : 'border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-accent-wash cursor-pointer'
                   }`}
                 >
                   {option}
@@ -341,129 +299,116 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
             </div>
           </div>
         )}
-        </>)}
       </div>
     )
   }
 
   // ── Full recommendation ────────────────────────────────────────────────────
   if (response.type === 'recommendation') {
-    const { urgency_level, care_pathway, pre_visit_checklist, warning_signs, cited_sources } = response
+    const { urgency_level, care_pathway, pre_visit_checklist, warning_signs, cited_sources, parent_message } = response
+    // The graph pipeline's Communicator writes the parent-facing text; the legacy pipeline shows its clinical reasoning instead.
+    const isGraph = Boolean(response.reasoning_trace?.graph)
+    const prose = isGraph && parent_message ? parent_message : care_pathway?.clinical_reasoning
+    const why = isGraph && parent_message ? care_pathway?.clinical_reasoning : null
+    const fda = care_pathway?.medication_safety
+    const hasFda = fda && (fda.drug_name || fda.error || fda.top_reactions)
 
     return (
-      <div className="flex flex-col gap-sm sm:gap-md">
-        <div className="bg-transparent p-0.5 overflow-hidden flex flex-col gap-sm sm:gap-md">
-          {/* Urgency Badge */}
-          {urgency_level && <UrgencyBadge level={urgency_level} />}
-
-          {/* Care Pathway cards */}
+      <div className="flex flex-col gap-4 w-full">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {urgency_level && <UrgencyBadge level={urgency_level} size="lg" />}
           {care_pathway && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-sm">
-              <div className="flex gap-sm p-2.5 sm:p-sm bg-surface-container-low rounded-xl">
-                <span className="material-symbols-outlined text-primary text-[24px] sm:text-[28px]">local_hospital</span>
-                <div className="flex flex-col">
-                  <span className="text-[10px] sm:text-label-sm text-on-surface-variant mb-[1px]">{t('chat.careSetting')}</span>
-                  <span className="text-xs sm:text-label-md font-bold text-on-surface">{t(`careSetting.${care_pathway.care_setting}`, { defaultValue: care_pathway.care_setting })}</span>
-                </div>
-              </div>
-              <div className="flex gap-sm p-2.5 sm:p-sm bg-surface-container-low rounded-xl">
-                <span className="material-symbols-outlined text-tertiary text-[24px] sm:text-[28px]">schedule</span>
-                <div className="flex flex-col">
-                  <span className="text-[10px] sm:text-label-sm text-on-surface-variant mb-[1px]">{t('chat.timeframe')}</span>
-                  <span className="text-xs sm:text-label-md font-bold text-on-surface">{t('chat.timeframeValue')}</span>
-                </div>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-on-surface-variant">
+              <span className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">local_hospital</span>
+                <span>{t('chat.careSetting')}:</span>
+                <strong className="font-semibold text-on-surface">{t(`careSetting.${care_pathway.care_setting}`, { defaultValue: care_pathway.care_setting })}</strong>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">schedule</span>
+                <span>{t('chat.timeframe')}:</span>
+                <strong className="font-semibold text-on-surface">{t('chat.timeframeValue')}</strong>
+              </span>
             </div>
           )}
-
-          {/* Clinical reasoning prose */}
-          {care_pathway?.clinical_reasoning && (
-            <div className={`text-xs sm:text-body-sm text-on-surface-variant ${MARKDOWN_STYLES}`}>
-              <ReactMarkdown>{care_pathway.clinical_reasoning}</ReactMarkdown>
-            </div>
-          )}
-
-          {/* OpenFDA Medication Safety Card */}
-          {care_pathway?.medication_safety && (
-            <div className="flex flex-col gap-xs bg-amber-500/10 p-2.5 sm:p-sm rounded-xl border border-amber-500/20">
-              <div className="flex items-center gap-xs text-amber-600 dark:text-amber-400 text-xs sm:text-label-md font-bold">
-                <span className="material-symbols-outlined text-[18px] sm:text-[20px]">medication</span>
-                <span>{t('chat.fdaTitle', { drug: care_pathway.medication_safety.drug_name })}</span>
-              </div>
-              {care_pathway.medication_safety.error ? (
-                <p className="text-xs sm:text-body-sm text-on-surface-variant italic">
-                  {i18n.language === 'vi' ? t('chat.fdaError') : care_pathway.medication_safety.error}
-                </p>
-              ) : care_pathway.medication_safety.top_reactions?.length > 0 ? (
-                <div className="flex flex-col gap-xs mt-xs">
-                  <p className="text-xs sm:text-body-sm text-on-surface-variant">
-                    {t('chat.fdaTop', { total: care_pathway.medication_safety.total_pediatric_reports })}
-                  </p>
-                  <div className="flex flex-wrap gap-xs">
-                    {care_pathway.medication_safety.top_reactions.map((rx, idx) => (
-                      <span key={idx} className="bg-surface-container px-2 py-0.5 rounded-md text-[10px] sm:text-xs text-on-surface">
-                        {reactionLabel(rx.reaction, i18n.language)} ({rx.count})
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs sm:text-body-sm text-on-surface-variant">
-                  {t('chat.fdaNone')}
-                </p>
-              )}
-              <p className="text-[10px] sm:text-[11px] text-on-surface-variant/60 mt-xs">
-                {t('chat.fdaDisclaimer')}
-              </p>
-            </div>
-          )}
-
-          <div className="w-full h-px bg-black/10 dark:bg-white/15 my-xs" />
-
-          {/* Actions & Warnings */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-sm sm:gap-md">
-            {care_pathway?.immediate_actions?.length > 0 && (
-              <div className="flex flex-col gap-2 p-2.5 sm:p-sm bg-[#0ea5e9]/10 rounded-xl border-none">
-                <span className="text-xs sm:text-label-md font-bold text-on-surface">{t('chat.whatYouCanDo')}</span>
-                <ul className="space-y-1.5 sm:space-y-sm">
-                  {care_pathway.immediate_actions.map((action, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs sm:text-body-sm text-on-surface-variant">
-                      <span className="material-symbols-outlined text-primary text-[16px] sm:text-[20px] shrink-0 mt-[1px]">check_circle</span>
-                      <span>{action}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {warning_signs?.length > 0 && (
-              <div className="flex flex-col gap-2 p-2.5 sm:p-sm bg-[#ef4444]/10 rounded-xl border-none">
-                <span className="text-xs sm:text-label-md font-bold text-error">{t('chat.warningSigns')}</span>
-                <ul className="space-y-1 sm:space-y-[4px]">
-                  {warning_signs.map((sign, i) => (
-                    <li key={i} className="flex items-center gap-1.5 text-xs sm:text-body-sm text-on-surface-variant">
-                      <span className="w-1.5 h-1.5 rounded-full bg-error shrink-0"></span> {sign}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <PreVisitChecklist items={pre_visit_checklist} />
-          <CitedSources sources={cited_sources} />
-
-          <div className="bg-transparent p-xs text-[10px] sm:text-label-sm text-on-surface-variant text-center mt-1">
-            {t('chat.notDiagnosis')}
-          </div>
         </div>
+
+        {prose && (
+          <div className={`text-on-surface ${MARKDOWN_STYLES}`}>
+            <ReactMarkdown>{prose}</ReactMarkdown>
+          </div>
+        )}
+        {why && (
+          <p className="text-body-sm text-on-surface-variant border-l-2 border-outline-variant pl-3">{why}</p>
+        )}
+
+        {hasFda && (
+          <div className="flex flex-col gap-2 bg-soon-container p-3.5 rounded-xl">
+            <div className="flex items-center gap-2 text-soon text-label-md font-semibold">
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">medication</span>
+              <span>{t('chat.fdaTitle', { drug: fda.drug_name })}</span>
+            </div>
+            {fda.error ? (
+              <p className="text-body-sm text-on-surface-variant">{i18n.language === 'vi' ? t('chat.fdaError') : fda.error}</p>
+            ) : fda.top_reactions?.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-body-sm text-on-surface-variant">{t('chat.fdaTop', { total: fda.total_pediatric_reports })}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {fda.top_reactions.map((rx, idx) => (
+                    <span key={idx} className="bg-surface px-2 py-0.5 rounded-md text-label-sm text-on-surface">
+                      {reactionLabel(rx.reaction, i18n.language)} ({rx.count})
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-body-sm text-on-surface-variant">{t('chat.fdaNone')}</p>
+            )}
+            <p className="text-label-sm text-on-surface-variant">{t('chat.fdaDisclaimer')}</p>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {care_pathway?.immediate_actions?.length > 0 && (
+            <div className="flex flex-col gap-2 p-3.5 bg-accent-wash rounded-xl">
+              <span className="text-label-md font-semibold text-on-surface">{t('chat.whatYouCanDo')}</span>
+              <ul className="space-y-2">
+                {care_pathway.immediate_actions.map((action, i) => (
+                  <li key={i} className="flex items-start gap-2 text-body-sm text-on-surface">
+                    <span className="material-symbols-outlined text-primary text-[18px] shrink-0 mt-px" aria-hidden="true">check_circle</span>
+                    <span>{action}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {warning_signs?.length > 0 && (
+            <div className="flex flex-col gap-2 p-3.5 bg-emergency-container rounded-xl">
+              <span className="text-label-md font-semibold text-emergency">{t('chat.warningSigns')}</span>
+              <ul className="space-y-1.5">
+                {warning_signs.map((sign, i) => (
+                  <li key={i} className="flex items-start gap-2 text-body-sm text-on-surface">
+                    <span className="material-symbols-outlined text-emergency text-[18px] shrink-0 mt-px" aria-hidden="true">warning</span>
+                    <span>{sign}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <PreVisitChecklist items={pre_visit_checklist} />
+        <CitedSources sources={cited_sources} />
+
+        <p className="text-label-sm text-on-surface-variant">{t('chat.notDiagnosis')}</p>
       </div>
     )
   }
 
   // Fallback for plain text
   return (
-    <div className="text-xs sm:text-sm md:text-body-md text-on-surface whitespace-pre-wrap">
+    <div className="text-body-md text-on-surface whitespace-pre-wrap">
       {typeof response === 'string' ? response : JSON.stringify(response)}
     </div>
   )

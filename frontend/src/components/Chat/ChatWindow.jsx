@@ -282,136 +282,131 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     }
   }
 
+  const empty = messages.length === 0
+  const placeholder = window.innerWidth < 640
+    ? (selectedProfileId ? t('chat.placeholderShort') : t('chat.placeholderShortNoProfile'))
+    : (selectedProfileId ? t('chat.placeholderLong') : t('chat.placeholderLongNoProfile'))
+
+  const composer = (
+    <div className="relative w-full">
+      <textarea
+        ref={textareaRef}
+        aria-label={placeholder}
+        className="block max-h-[150px] min-h-[52px] w-full resize-none rounded-2xl border border-outline bg-surface-container-lowest py-3.5 pl-4 pr-14 text-body-sm text-on-surface shadow-soft placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60 sm:text-body-md"
+        placeholder={placeholder}
+        rows={1}
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        onFocus={() => {
+          // Aggressively prevent native scroll-into-view on mobile keyboards.
+          // Browsers apply this across multiple animation frames, so we must
+          // fight back across multiple frames too.
+          window.scrollTo(0, 0)
+          document.documentElement.scrollTop = 0
+          document.body.scrollTop = 0
+
+          let frameCount = 0
+          const lockScroll = () => {
+            window.scrollTo(0, 0)
+            document.documentElement.scrollTop = 0
+            document.body.scrollTop = 0
+            frameCount++
+            if (frameCount < 10) {
+              requestAnimationFrame(lockScroll)
+            } else {
+              scrollToBottom()
+            }
+          }
+          requestAnimationFrame(lockScroll)
+        }}
+        onKeyDown={handleKeyDown}
+        disabled={loading}
+        onInput={(e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px'; }}
+      />
+      <button
+        type="button"
+        aria-label={t('chat.send')}
+        className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant"
+        onClick={handleSend}
+        disabled={!input.trim() || loading}
+      >
+        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+      </button>
+    </div>
+  )
+
   return (
-    <main className="flex-1 flex flex-col min-h-0 bg-transparent relative">
+    <main className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       {showStaleBanner && (
-        <div className="px-4 md:px-8 pt-md shrink-0">
-          <StaleProfileBanner
-            profile={activeProfile}
-            daysStale={daysStale}
-            onUpdateWeight={handleUpdateWeightNow}
-            onDismiss={handleDismissStaleBanner}
-          />
-        </div>
-      )}
-
-      {/* Messages list — scrolls independently when messages exist */}
-      {messages.length > 0 && (
-        <div ref={messagesContainerRef} className="flex-1 min-h-0 overflow-y-auto py-md lg:py-lg px-4 md:px-8 space-y-lg">
-          {messages.map((msg, idx) => (
-            <motion.div 
-              key={idx}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="w-full"
-            >
-              <MessageBubble
-                role={msg.role}
-                content={msg.content}
-                onQuickReply={handleQuickReply}
-                onConfirmReply={handleConfirmReply}
-                isLastMessage={idx === messages.length - 1}
-                loading={loading}
-                isSelected={idx === selectedMessageIndex}
-                onSelectTrace={() => onSelectMessage(idx)}
-              />
-            </motion.div>
-          ))}
-
-          {loading && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              className="max-w-[52rem] mx-auto w-full flex justify-start items-center py-xs"
-            >
-              <div className="flex items-center gap-3 text-on-surface-variant font-body-md text-left">
-                <div className="flex gap-1 items-center">
-                  <span className="w-2 h-2 rounded-full bg-primary opacity-60 animate-bounce" style={{ animationDelay: '0s' }}></span>
-                  <span className="w-2 h-2 rounded-full bg-primary opacity-60 animate-bounce" style={{ animationDelay: '0.15s' }}></span>
-                  <span className="w-2 h-2 rounded-full bg-primary opacity-60 animate-bounce" style={{ animationDelay: '0.3s' }}></span>
-                </div>
-                <span className="animate-pulse text-sm">{t('chat.thinking')}</span>
-              </div>
-            </motion.div>
-          )}
-          <div ref={messagesEndRef} className="h-20"></div>
-        </div>
-      )}
-
-      {/* Input Area — centered with m-auto on desktop when no messages, fixed at bottom when messages exist */}
-      <div className={`px-4 md:px-8 w-full relative ${messages.length === 0 ? 'my-auto pb-[12vh] md:pb-0 md:m-auto shrink-0' : 'py-3 md:py-md shrink-0'}`}>
-        {messages.length > 0 && (
-          <div className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent to-background pointer-events-none -translate-y-full" />
-        )}
-
-        <div className="max-w-[52rem] mx-auto flex flex-col items-center relative">
-          {/* Empty state — logo + title + suggestions above input box */}
-          {messages.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              className="w-full flex flex-col items-center text-center gap-xs sm:gap-md mb-4 md:mb-0 md:absolute md:bottom-full md:mb-7 px-1 sm:px-0 md:max-w-[38rem] md:inset-x-0 md:mx-auto"
-            >
-              <img src="/logo_light.png" alt="Pedix Logo" className="w-[38px] h-[38px] sm:w-[50px] sm:h-[50px] object-contain opacity-40 grayscale-[20%] dark:hidden block" />
-              <img src="/logo_dark.png" alt="Pedix Logo" className="w-[38px] h-[38px] sm:w-[50px] sm:h-[50px] object-contain opacity-40 grayscale-[20%] hidden dark:block" />
-              <h2 className="text-lg sm:text-headline-md font-headline-md font-bold text-on-surface">{t('chat.title')}</h2>
-              <ConversationStarter onSelect={handleQuickReply} />
-            </motion.div>
-          )}
-
-          <div className="flex items-end w-full bg-surface dark:bg-surface-container-high rounded-[24px] sm:rounded-[26px] px-2 sm:px-[8px] py-1 sm:py-xs focus-within:border-primary/50 transition-all shadow-[0_0_15px_1px_rgba(0,0,0,0.1)] dark:shadow-soft-dark pl-3 sm:pl-4">
-            <textarea
-              ref={textareaRef}
-              className="flex-1 bg-transparent border-none focus:ring-0 text-sm sm:text-body-md font-body-md text-on-surface placeholder:text-outline py-2 sm:py-sm px-2 sm:px-sm resize-none"
-              placeholder={
-                window.innerWidth < 640
-                  ? (selectedProfileId ? t('chat.placeholderShort') : t('chat.placeholderShortNoProfile'))
-                  : (selectedProfileId ? t('chat.placeholderLong') : t('chat.placeholderLongNoProfile'))
-              }
-              rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onFocus={() => {
-                // Aggressively prevent native scroll-into-view on mobile keyboards.
-                // Browsers apply this across multiple animation frames, so we must
-                // fight back across multiple frames too.
-                window.scrollTo(0, 0)
-                document.documentElement.scrollTop = 0
-                document.body.scrollTop = 0
-
-                let frameCount = 0
-                const lockScroll = () => {
-                  window.scrollTo(0, 0)
-                  document.documentElement.scrollTop = 0
-                  document.body.scrollTop = 0
-                  frameCount++
-                  if (frameCount < 10) {
-                    requestAnimationFrame(lockScroll)
-                  } else {
-                    scrollToBottom()
-                  }
-                }
-                requestAnimationFrame(lockScroll)
-              }}
-              onKeyDown={handleKeyDown}
-              disabled={loading}
-              onInput={(e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px'; }}
+        <div className="shrink-0 px-4 pt-3 md:px-8">
+          <div className="mx-auto w-full max-w-[48rem]">
+            <StaleProfileBanner
+              profile={activeProfile}
+              daysStale={daysStale}
+              onUpdateWeight={handleUpdateWeightNow}
+              onDismiss={handleDismissStaleBanner}
             />
-            <button 
-              className="w-9 h-9 sm:w-10 sm:h-10 mb-1 sm:mb-xs shrink-0 rounded-full bg-primary flex items-center justify-center text-on-primary hover:bg-primary-fixed-variant transition-colors shadow-sm disabled:opacity-30 disabled:hover:bg-primary active:scale-95"
-              onClick={handleSend}
-              disabled={!input.trim() || loading}
-            >
-              <span className="material-symbols-outlined text-[18px] sm:text-[20px]">send</span>
-            </button>
           </div>
-          
-          {messages.length > 0 && (
-            <div className="text-center mt-2 text-[11px] text-on-surface-variant flex items-center justify-center gap-xs">
-              <span className="material-symbols-outlined text-[14px]">lock</span> {t('chat.privacy')}
-            </div>
-          )}
         </div>
-      </div>
+      )}
+
+      {empty ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-8 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+            className="flex w-full max-w-[40rem] flex-col items-center gap-6"
+          >
+            <div className="flex flex-col items-center gap-3 text-center">
+              <img src="/logo_light.png" alt="Pedix" width="48" height="48" className="size-12 object-contain dark:hidden" />
+              <img src="/logo_dark.png" alt="Pedix" width="48" height="48" className="hidden size-12 object-contain dark:block" />
+              <h1 className="text-headline-md text-on-surface">{t('chat.title')}</h1>
+              <p className="max-w-[30rem] text-body-sm text-on-surface-variant">{t('chat.emptyLead')}</p>
+            </div>
+            {composer}
+            <ConversationStarter onSelect={handleQuickReply} />
+          </motion.div>
+        </div>
+      ) : (
+        <>
+          <div ref={messagesContainerRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
+            <div className="mx-auto flex w-full max-w-[48rem] flex-col gap-6">
+              {messages.map((msg, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="w-full"
+                >
+                  <MessageBubble
+                    role={msg.role}
+                    content={msg.content}
+                    onQuickReply={handleQuickReply}
+                    onConfirmReply={handleConfirmReply}
+                    isLastMessage={idx === messages.length - 1}
+                    loading={loading}
+                    isSelected={idx === selectedMessageIndex}
+                    onSelectTrace={() => onSelectMessage(idx)}
+                  />
+                </motion.div>
+              ))}
+              <div ref={messagesEndRef} className="h-4" />
+            </div>
+          </div>
+
+          <div className="shrink-0 px-4 pb-3 pt-2 md:px-8">
+            <div className="mx-auto flex w-full max-w-[48rem] flex-col gap-2">
+              {composer}
+              <p className="flex items-center justify-center gap-1.5 text-center text-label-sm font-normal text-on-surface-variant">
+                <span className="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                {t('chat.privacy')}
+              </p>
+            </div>
+          </div>
+        </>
+      )}
     </main>
   )
 }

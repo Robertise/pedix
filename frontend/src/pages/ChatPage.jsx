@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import ChatWindow from '../components/Chat/ChatWindow'
 import ReasoningTrace from '../components/Chat/ReasoningTrace'
 import { useAppStore } from '../store/appStore'
 
-const DEFAULT_TRACE_WIDTH = 360
+const DEFAULT_TRACE_WIDTH = 380
 
 export default function ChatPage() {
   const [messages, setMessages] = useState([])
@@ -45,31 +44,17 @@ export default function ChatPage() {
         onSelectMessage={setSelectedMessageIndex}
       />
 
-      {/* Reasoning Trace Panel — only visible on xl screens when there are messages */}
-      <AnimatePresence>
-        {messages.length > 0 && (
-          <motion.div
-            key="trace-panel"
-            initial={{ width: 0, opacity: 0 }}
-            animate={{
-              width: isTraceOpen ? traceWidth : 48,
-              opacity: 1,
-            }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className="hidden xl:block shrink-0 overflow-hidden h-full"
-          >
-            <ReasoningTrace
-              trace={activeTrace}
-              isStreaming={isStreaming}
-              isOpen={isTraceOpen}
-              onToggle={() => setIsTraceOpen(prev => !prev)}
-              width={traceWidth}
-              onWidthChange={setTraceWidth}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Reasoning trace panel: always present on wide screens, so the working is never hidden. Mobile uses the drawer. */}
+      <div className="hidden h-full shrink-0 xl:block" style={{ width: isTraceOpen ? traceWidth : 48 }}>
+        <ReasoningTrace
+          trace={activeTrace}
+          isStreaming={isStreaming}
+          isOpen={isTraceOpen}
+          onToggle={() => setIsTraceOpen(prev => !prev)}
+          width={traceWidth}
+          onWidthChange={setTraceWidth}
+        />
+      </div>
     </>
   )
 }
