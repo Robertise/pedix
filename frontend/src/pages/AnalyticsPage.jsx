@@ -1,21 +1,18 @@
 import AnalyticsDashboard from '../components/Admin/AnalyticsDashboard'
 import { useNavigate } from 'react-router-dom'
+import { BTN_ICON } from '../components/ui/classes'
 
 export default function AnalyticsPage() {
   const navigate = useNavigate()
 
   return (
-    <main className="flex-1 flex flex-col h-full bg-transparent overflow-y-auto">
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-md sm:py-xl">
-        <div className="flex items-center gap-2 mb-sm sm:mb-lg">
-          <button 
-            onClick={() => navigate('/chat')}
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
-            aria-label="Back to chat"
-          >
-            <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+    <main className="flex h-full flex-1 flex-col overflow-y-auto bg-background">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mb-6 flex items-center gap-2">
+          <button type="button" onClick={() => navigate('/chat')} className={BTN_ICON} aria-label="Back to chat">
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
           </button>
-          <h2 className="text-lg sm:text-display-sm font-bold text-on-surface">System Analytics</h2>
+          <h1 className="text-headline-sm text-on-surface sm:text-headline-md">System analytics</h1>
         </div>
         <AnalyticsDashboard />
       </div>

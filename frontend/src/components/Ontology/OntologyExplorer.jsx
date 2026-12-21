@@ -7,6 +7,19 @@ import {
   LEGEND_TYPES, TYPE_COLOR, View, buildIndex, fitTransform, labelOf, radiusOf, search,
 } from './graphModel'
 
+/** Canvas cannot read CSS classes, so the few neutral colours it needs are read from the design tokens. */
+function readPalette() {
+  const css = getComputedStyle(document.documentElement)
+  const get = (name, fallback) => css.getPropertyValue(name).trim() || fallback
+  return {
+    ink: get('--color-on-surface', '#1d2330'),
+    edge: get('--color-outline-variant', '#c9cfdb'),
+    edgeHot: get('--color-outline', '#6b7385'),
+    ring: get('--color-primary', '#2f66c8'),
+    panel: get('--color-surface-container-lowest', '#ffffff'),
+  }
+}
+
 const DATA_URL = `${import.meta.env.BASE_URL}ontology/pedonto.graph.json`
 
 /**
@@ -94,7 +107,8 @@ export default function OntologyExplorer({ focus }) {
     const draw = () => {
       const { tf, size: { W, H } } = s
       const { selected: sel, lang: lg, theme: th } = liveRef.current
-      const dark = th === 'dark'
+      if (s.paletteTheme !== th) { s.palette = readPalette(); s.paletteTheme = th }
+      const { ink, edge, edgeHot, ring, panel } = s.palette
       ctx.setTransform(s.dpr || 1, 0, 0, s.dpr || 1, 0, 0)
       ctx.clearRect(0, 0, W, H)
       const sx = (x) => x * tf.k + tf.x, sy = (y) => y * tf.k + tf.y
@@ -104,13 +118,20 @@ export default function OntologyExplorer({ focus }) {
       for (const l of edges) {
         const p = view.vis.get(l.source), q = view.vis.get(l.target)
         const hot = sel && (l.source === sel || l.target === sel)
-        ctx.strokeStyle = hot ? (dark ? '#cfd5e0' : '#445') : (dark ? 'rgba(200,205,220,.16)' : 'rgba(60,70,90,.18)')
-        ctx.lineWidth = hot ? 1.6 : 1
+        const over = s.hoverEdge === l
+        ctx.strokeStyle = hot || over ? edgeHot : edge
+        ctx.lineWidth = hot || over ? 1.6 : 1
         ctx.beginPath(); ctx.moveTo(sx(p.x), sy(p.y)); ctx.lineTo(sx(q.x), sy(q.y)); ctx.stroke()
-        if (hot && tf.k > 0.5) {
-          ctx.fillStyle = dark ? '#cfd5e0' : '#445'; ctx.font = '11px system-ui'; ctx.textAlign = 'center'
-          ctx.fillText(t(`ontology.rel.${l.rel}`, l.rel), (sx(p.x) + sx(q.x)) / 2, (sy(p.y) + sy(q.y)) / 2 - 3)
-        }
+      }
+      // A relation name is drawn only for the edge under the pointer: labels on every edge overlapped each other.
+      if (s.hoverEdge && view.vis.has(s.hoverEdge.source) && view.vis.has(s.hoverEdge.target)) {
+        const l = s.hoverEdge, p = view.vis.get(l.source), q = view.vis.get(l.target)
+        const label = t(`ontology.rel.${l.rel}`, l.rel)
+        ctx.font = '500 12px "Be Vietnam Pro", system-ui'; ctx.textAlign = 'center'
+        const mx = (sx(p.x) + sx(q.x)) / 2, my = (sy(p.y) + sy(q.y)) / 2, w = ctx.measureText(label).width + 12
+        ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(mx - w / 2, my - 11, w, 22, 6); ctx.fill()
+        ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke()
+        ctx.fillStyle = ink; ctx.fillText(label, mx, my + 4)
       }
       for (const v of view.vis.values()) {
         const n = view.index.nodes.get(v.id)
@@ -120,16 +141,16 @@ export default function OntologyExplorer({ focus }) {
         ctx.globalAlpha = dim ? 0.35 : 1
         ctx.fillStyle = TYPE_COLOR[n.type] || '#888'
         ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill()
-        if (v.id === sel) { ctx.lineWidth = 3; ctx.strokeStyle = dark ? '#fff' : '#111'; ctx.stroke() }
+        if (v.id === sel) { ctx.lineWidth = 3; ctx.strokeStyle = ring; ctx.stroke() }
         if (view.hiddenCount(v.id) > 0) {
           ctx.strokeStyle = TYPE_COLOR[n.type] || '#888'; ctx.lineWidth = 1.5
           ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.stroke()
         }
-        if (v.id === sel || near.has(v.id) || (view.vis.size <= 40 && tf.k > 0.55) || radiusOf(n.type) >= 12) {
-          ctx.fillStyle = dark ? '#e8eaee' : '#1d2330'
-          ctx.font = `${radiusOf(n.type) >= 12 ? '600 13px' : '12px'} system-ui`; ctx.textAlign = 'center'
+        if (v.id === sel || v.id === s.hoverNode || (near.has(v.id) && near.size <= 8) || (view.vis.size <= 12 && tf.k > 0.55) || radiusOf(n.type) >= 12) {
+          ctx.fillStyle = ink
+          ctx.font = `${radiusOf(n.type) >= 12 ? '600 13px' : '400 12px'} "Be Vietnam Pro", system-ui`; ctx.textAlign = 'center'
           const text = labelOf(n, lg)
-          ctx.fillText(text.length > 34 ? `${text.slice(0, 33)}…` : text, x, y + r + 13)
+          ctx.fillText(text.length > 28 ? `${text.slice(0, 27)}…` : text, x, y + r + 13)
         }
         ctx.globalAlpha = 1
       }
@@ -166,7 +187,25 @@ export default function OntologyExplorer({ focus }) {
       const [mx, my] = pos(e)
       if (drag) { moved = true; drag.x = (mx - s.tf.x) / s.tf.k; drag.y = (my - s.tf.y) / s.tf.k; view.heat = Math.max(view.heat, 0.3) }
       else if (pan) { moved = true; s.tf = { ...s.tf, x: pan.vx + mx - pan.x, y: pan.vy + my - pan.y } }
-      else cv.style.cursor = pick(mx, my) ? 'pointer' : 'grab'
+      else {
+        const over = pick(mx, my)
+        cv.style.cursor = over ? 'pointer' : 'grab'
+        s.hoverNode = over ? over.id : null
+        s.hoverEdge = over ? null : pickEdge(mx, my)
+      }
+    }
+    const leave = () => { s.hoverEdge = null; s.hoverNode = null }
+    const pickEdge = (mx, my) => {
+      let best = null, bd = 7
+      for (const l of view.edges()) {
+        const p = view.vis.get(l.source), q = view.vis.get(l.target)
+        const ax = p.x * s.tf.k + s.tf.x, ay = p.y * s.tf.k + s.tf.y, bx = q.x * s.tf.k + s.tf.x, by = q.y * s.tf.k + s.tf.y
+        const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy || 1
+        const u = Math.max(0, Math.min(1, ((mx - ax) * dx + (my - ay) * dy) / len2))
+        const d = Math.hypot(mx - (ax + u * dx), my - (ay + u * dy))
+        if (d < bd) { best = l; bd = d }
+      }
+      return best
     }
     const up = () => {
       if (drag) { drag.fixed = false; if (!moved) choose(drag.id) }
@@ -180,11 +219,11 @@ export default function OntologyExplorer({ focus }) {
       s.tf = { k, x: mx - ((mx - s.tf.x) * k) / s.tf.k, y: my - ((my - s.tf.y) * k) / s.tf.k }
     }
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move)
-    cv.addEventListener('pointerup', up); cv.addEventListener('wheel', wheel, { passive: false })
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointerleave', leave); cv.addEventListener('wheel', wheel, { passive: false })
     return () => {
       cancelAnimationFrame(raf); ro?.disconnect()
       cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move)
-      cv.removeEventListener('pointerup', up); cv.removeEventListener('wheel', wheel)
+      cv.removeEventListener('pointerup', up); cv.removeEventListener('pointerleave', leave); cv.removeEventListener('wheel', wheel)
     }
   }, [view, choose, t, setSelected])
 
@@ -221,13 +260,13 @@ export default function OntologyExplorer({ focus }) {
             <input
               value={query} onChange={(e) => setQuery(e.target.value)} type="search" autoComplete="off"
               placeholder={t('ontology.search')} aria-label={t('ontology.search')}
-              className="w-64 max-w-[70vw] rounded-lg border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-3 py-1.5 text-body-sm text-on-surface"
+              className="w-64 max-w-[70vw] rounded-lg border border-outline bg-surface-container-lowest px-3 py-1.5 text-body-sm text-on-surface placeholder:text-on-surface-variant/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             />
             {hits.length > 0 && (
-              <ul className="absolute left-0 top-full mt-1 w-72 max-h-64 overflow-auto rounded-lg border border-outline-variant bg-surface-container-lowest dark:bg-surface-container shadow-soft z-10">
+              <ul className="absolute left-0 top-full mt-1 w-72 max-h-64 overflow-auto rounded-lg border border-outline-variant bg-surface-container-lowest shadow-soft z-10">
                 {hits.map((n) => (
                   <li key={n.id}>
-                    <button type="button" onClick={() => { setQuery(''); choose(n.id) }} className="w-full text-left px-3 py-1.5 text-body-sm hover:bg-surface-container flex gap-2 items-baseline">
+                    <button type="button" onClick={() => { setQuery(''); choose(n.id) }} className="w-full text-left px-3 py-1.5 text-body-sm hover:bg-surface-container-low flex gap-2 items-baseline">
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ background: TYPE_COLOR[n.type] }} aria-hidden="true" />
                       <span className="text-on-surface">{labelOf(n, lang)}</span>
                       <span className="text-label-sm text-on-surface-variant">{t(`ontology.type.${n.type}`, n.type)}</span>
@@ -237,14 +276,14 @@ export default function OntologyExplorer({ focus }) {
               </ul>
             )}
           </div>
-          <button type="button" onClick={restart} className="rounded-lg border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-3 py-1.5 text-body-sm text-on-surface hover:bg-surface-container">{t('ontology.reset')}</button>
-          <button type="button" onClick={fitNow} className="rounded-lg border border-outline-variant bg-surface-container-lowest dark:bg-surface-container px-3 py-1.5 text-body-sm text-on-surface hover:bg-surface-container">{t('ontology.fit')}</button>
+          <button type="button" onClick={restart} className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-body-sm text-on-surface hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{t('ontology.reset')}</button>
+          <button type="button" onClick={fitNow} className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-body-sm text-on-surface hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{t('ontology.fit')}</button>
         </div>
-        <div className="absolute left-3 bottom-3 right-3 flex flex-nowrap md:flex-wrap overflow-x-auto gap-x-3 gap-y-1 rounded-lg border border-outline-variant bg-surface-container-lowest/90 dark:bg-surface-container/90 px-3 py-1.5 text-label-sm text-on-surface-variant">
+        <div className="absolute left-3 bottom-3 right-3 flex flex-nowrap md:flex-wrap overflow-x-auto gap-x-3 gap-y-1 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-1.5 text-label-sm text-on-surface-variant">
           {LEGEND_TYPES.map((type) => {
             const off = view?.hidden.has(type)
             return (
-              <button key={type} type="button" aria-pressed={!off} onClick={() => { view.toggleType(type); bump((n) => n + 1) }} className={`inline-flex shrink-0 items-center gap-1.5 ${off ? 'opacity-40' : ''}`}>
+              <button key={type} type="button" aria-pressed={!off} onClick={() => { view.toggleType(type); bump((n) => n + 1) }} className={`inline-flex shrink-0 items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${off ? 'opacity-40' : ''}`}>
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: TYPE_COLOR[type] }} aria-hidden="true" />{t(`ontology.type.${type}`, type)}
               </button>
             )
@@ -252,7 +291,7 @@ export default function OntologyExplorer({ focus }) {
         </div>
       </div>
 
-      <aside className="md:w-80 lg:w-96 md:border-l border-t md:border-t-0 border-black/5 dark:border-white/10 bg-surface-container-lowest dark:bg-surface-container p-4 overflow-y-auto max-h-[45vh] md:max-h-none">
+      <aside className="md:w-80 lg:w-96 md:border-l border-t md:border-t-0 border-outline-variant bg-surface-container-lowest p-4 overflow-y-auto max-h-[45vh] md:max-h-none">
         {!node ? (
           <>
             <h2 className="text-headline-sm text-on-surface">{t('ontology.title')}</h2>
@@ -261,25 +300,25 @@ export default function OntologyExplorer({ focus }) {
           </>
         ) : (
           <>
-            <div className="text-label-sm uppercase tracking-wide text-on-surface-variant">{t(`ontology.type.${node.type}`, node.type)}</div>
+            <div className="text-label-sm text-on-surface-variant">{t(`ontology.type.${node.type}`, node.type)}</div>
             <h2 className="text-headline-sm text-on-surface">{labelOf(node, lang)}</h2>
             <p className="text-body-sm text-on-surface-variant">{labelOf(node, lang === 'vi' ? 'en' : 'vi') !== labelOf(node, lang) ? labelOf(node, lang === 'vi' ? 'en' : 'vi') : ''}</p>
             <code className="text-label-sm text-on-surface-variant break-all">{node.id}</code>
-            {facts.length > 0 && <p className="mt-2 text-body-sm text-on-surface-variant">{facts.join(' · ')}</p>}
+            {facts.length > 0 && <p className="mt-2 text-body-sm text-on-surface-variant">{facts.join(', ')}</p>}
             {view && view.hiddenCount(node.id) > 0 && (
-              <button type="button" onClick={() => choose(node.id)} className="mt-3 rounded-full bg-primary text-on-primary px-4 py-1.5 text-label-md hover:bg-primary-fixed-variant">
+              <button type="button" onClick={() => choose(node.id)} className="mt-3 rounded-lg bg-primary text-on-primary px-4 py-2 text-label-md hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 {t('ontology.showMore', { count: view.hiddenCount(node.id) })}
               </button>
             )}
             {groups.map(([key, list]) => (
               <section key={key} className="mt-4">
-                <h3 className="text-label-sm uppercase tracking-wide text-on-surface-variant">{key} ({list.length})</h3>
+                <h3 className="text-label-md text-on-surface-variant">{key} ({list.length})</h3>
                 <ul>
                   {list.slice(0, 40).map((e, i) => {
                     const to = index.nodes.get(e.to)
                     return (
                       <li key={`${e.to}-${i}`}>
-                        <button type="button" onClick={() => choose(e.to)} className="w-full text-left py-1 flex gap-2 items-baseline hover:underline text-body-sm text-on-surface">
+                        <button type="button" onClick={() => choose(e.to)} className="w-full text-left py-1 flex gap-2 items-baseline hover:underline text-body-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                           <span className="w-2 h-2 rounded-full shrink-0" style={{ background: TYPE_COLOR[to.type] }} aria-hidden="true" />
                           <span>{labelOf(to, lang)}{e.page ? <span className="text-on-surface-variant"> p.{e.page}</span> : null}{e.n ? <span className="text-on-surface-variant"> (≥{e.n})</span> : null}</span>
                         </button>

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore } from '../../store/appStore'
+import { ALERT, BTN_ICON, BTN_PRIMARY, DIALOG, FIELD, FIELD_INPUT, FIELD_LABEL, LINK_BTN, OVERLAY } from '../ui/classes'
 
 // ── Password policy (must match Cognito User Pool settings) ──────────────────
 const PASSWORD_RULES = [
@@ -26,12 +27,12 @@ function PasswordChecklist({ password, show }) {
   const { t } = useTranslation()
   if (!show) return null
   return (
-    <ul className="flex flex-col gap-[4px] mt-xs">
+    <ul className="mt-1 flex flex-col gap-1">
       {PASSWORD_RULES.map((rule) => {
         const pass = rule.test(password)
         return (
-          <li key={rule.id} className={`flex items-center gap-xs text-label-sm font-label-sm transition-colors ${pass ? 'text-emerald-500' : 'text-on-surface-variant/60'}`}>
-            <span className="material-symbols-outlined text-[14px]">
+          <li key={rule.id} className={`flex items-center gap-1.5 text-label-sm font-normal transition-colors ${pass ? 'text-self-care' : 'text-on-surface-variant'}`}>
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
               {pass ? 'check_circle' : 'radio_button_unchecked'}
             </span>
             {t(`auth.rule_${rule.id}`)}
@@ -46,13 +47,13 @@ function ErrorBanner({ message, onVerify }) {
   const { t } = useTranslation()
   if (!message) return null
   return (
-    <div className="bg-error-container/20 border border-error/20 text-error p-sm rounded-lg text-body-sm font-body-sm text-center flex flex-col gap-xs">
+    <div role="alert" className={`${ALERT} flex flex-col gap-1`}>
       <span>{message}</span>
       {onVerify && (
         <button
           type="button"
           onClick={onVerify}
-          className="text-primary font-bold hover:underline text-label-sm self-center"
+          className={`${LINK_BTN} self-center`}
         >
           {t('auth.enterCode')}
         </button>
@@ -205,25 +206,27 @@ export default function AuthModal() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-3 sm:p-4">
-      <div className="bg-surface dark:bg-surface-container-high rounded-[20px] sm:rounded-[24px] shadow-soft-lg dark:shadow-soft-dark w-[95vw] max-w-md overflow-hidden flex flex-col relative">
+    <div className={OVERLAY}>
+      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" className={`${DIALOG} max-w-md`}>
 
         {/* Close button */}
         <button
+          type="button"
           onClick={handleClose}
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 text-on-surface-variant hover:text-on-surface hover:bg-surface-container p-1.5 sm:p-2 rounded-full transition-colors flex items-center justify-center"
+          aria-label={t('auth.close')}
+          className={`${BTN_ICON} absolute right-3 top-3`}
         >
-          <span className="material-symbols-outlined text-[18px] sm:text-[20px]">close</span>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
         </button>
 
-        <div className="p-4 sm:p-lg flex flex-col gap-sm sm:gap-md">
+        <div className="flex flex-col gap-4 overflow-y-auto p-5 sm:p-8">
 
           {/* Header */}
           <div className="text-center">
-            <h2 className="text-lg sm:text-headline-md font-headline-md font-bold text-on-surface mb-xs">
+            <h2 id="auth-title" className="mb-1 text-headline-sm text-on-surface">
               {titles[mode]}
             </h2>
-            <p className="text-xs sm:text-body-sm font-body-sm text-on-surface-variant">
+            <p className="text-body-sm text-on-surface-variant">
               {subtitles[mode]}
             </p>
           </div>
@@ -237,37 +240,36 @@ export default function AuthModal() {
           {/* ── LOGIN form ───────────────────────────────────────────────── */}
           {mode === 'login' && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
-              <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.email')}</label>
+              <div className={FIELD}>
+                <label className={FIELD_LABEL}>{t('auth.email')}</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  className="bg-transparent border-none outline-none p-0 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0"
+                  className={FIELD_INPUT}
                   required
                 />
               </div>
 
-              <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all relative">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.password')}</label>
+              <div className={`${FIELD} relative`}>
+                <label className={FIELD_LABEL}>{t('auth.password')}</label>
                 <div className="flex items-center">
                   <input
                     type={showLoginPw ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     autoComplete="current-password"
-                    className="bg-transparent border-none outline-none p-0 pr-8 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0"
+                    className={`${FIELD_INPUT} pr-8`}
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPw((v) => !v)}
-                    className="absolute right-3 text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors flex items-center justify-center"
-                    tabIndex={-1}
+                    className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded p-1 text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
                     aria-label={showLoginPw ? t('auth.hidePw') : t('auth.showPw')}
                   >
-                    <span className="material-symbols-outlined text-[18px]">
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       {showLoginPw ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -277,7 +279,7 @@ export default function AuthModal() {
               <button
                 type="submit"
                 disabled={isLoading || !canSubmitLogin}
-                className="mt-xs bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 shadow-sm"
+                className={`${BTN_PRIMARY} mt-1 w-full`}
               >
                 {isLoading ? t('auth.signingIn') : t('auth.signIn')}
               </button>
@@ -287,24 +289,20 @@ export default function AuthModal() {
           {/* ── REGISTER form ─────────────────────────────────────────────── */}
           {mode === 'register' && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
-              <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.email')}</label>
+              <div className={FIELD}>
+                <label className={FIELD_LABEL}>{t('auth.email')}</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  className="bg-transparent border-none outline-none p-0 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0"
+                  className={FIELD_INPUT}
                   required
                 />
               </div>
 
-              <div className={`flex flex-col rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 transition-all relative ${
-                  passwordTouched && passwordValid
-                    ? 'bg-emerald-500/10 focus-within:ring-emerald-500/50'
-                    : 'bg-surface-container dark:bg-black/20 focus-within:ring-primary/30'
-              }`}>
-                <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5">{t('auth.password')}</label>
+              <div className={`${FIELD} relative ${passwordTouched && passwordValid ? 'border-self-care' : ''}`}>
+                <label className={FIELD_LABEL}>{t('auth.password')}</label>
                 <div className="flex items-center">
                   <input
                     type={showRegisterPw ? 'text' : 'password'}
@@ -312,16 +310,15 @@ export default function AuthModal() {
                     onChange={(e) => setPassword(e.target.value)}
                     onFocus={() => setPasswordTouched(true)}
                     autoComplete="new-password"
-                    className="bg-transparent border-none outline-none p-0 pr-8 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0"
+                    className={`${FIELD_INPUT} pr-8`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowRegisterPw((v) => !v)}
-                    className="absolute right-3 text-on-surface-variant hover:text-on-surface p-1 rounded transition-colors flex items-center justify-center"
-                    tabIndex={-1}
+                    className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded p-1 text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
                     aria-label={showRegisterPw ? t('auth.hidePw') : t('auth.showPw')}
                   >
-                    <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                       {showRegisterPw ? 'visibility_off' : 'visibility'}
                     </span>
                   </button>
@@ -332,7 +329,7 @@ export default function AuthModal() {
               <button
                 type="submit"
                 disabled={isLoading || !canSubmitRegister}
-                className="mt-xs bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className={`${BTN_PRIMARY} mt-1 w-full`}
               >
                 {isLoading ? t('auth.creating') : t('auth.createAccount')}
               </button>
@@ -343,8 +340,8 @@ export default function AuthModal() {
           {mode === 'verify' && !verifySuccess && (
             <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
               <div className="flex flex-col gap-xs">
-                <div className="flex flex-col bg-surface-container dark:bg-black/20 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 focus-within:ring-2 focus-within:ring-primary/30 transition-all">
-                  <label className="text-[10px] sm:text-[11px] font-label-sm text-on-surface-variant font-bold mb-0.5 text-center">
+                <div className={FIELD}>
+                  <label className={`${FIELD_LABEL} text-center`}>
                     {t('auth.code')}
                   </label>
                   <input
@@ -355,10 +352,10 @@ export default function AuthModal() {
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="123456"
                     autoComplete="one-time-code"
-                    className="bg-transparent border-none outline-none p-0 text-xs sm:text-body-md font-body-md text-on-surface w-full focus:ring-0 tracking-[0.3em] text-center text-headline-sm placeholder:text-outline-variant/60"
+                    className={`${FIELD_INPUT} text-center text-headline-sm`}
                   />
                 </div>
-                <p className="text-xs sm:text-label-sm font-label-sm text-on-surface-variant text-center mt-1">
+                <p className="mt-1 text-center text-label-sm font-normal text-on-surface-variant">
                   {t('auth.spam')}
                 </p>
               </div>
@@ -366,7 +363,7 @@ export default function AuthModal() {
               <button
                 type="submit"
                 disabled={isLoading || !canSubmitVerify}
-                className="bg-primary hover:bg-primary-fixed-variant text-on-primary rounded-full py-2.5 sm:py-3.5 px-6 text-xs sm:text-label-md font-label-md font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className={`${BTN_PRIMARY} mt-1 w-full`}
               >
                 {isLoading ? t('auth.verifying') : t('auth.verifyEmail')}
               </button>
@@ -377,7 +374,7 @@ export default function AuthModal() {
                   type="button"
                   onClick={handleResend}
                   disabled={resendCooldown > 0 || isLoading}
-                  className="text-primary hover:underline text-xs sm:text-label-sm font-label-sm disabled:text-on-surface-variant/50 disabled:no-underline disabled:cursor-not-allowed transition-colors"
+                  className={LINK_BTN}
                 >
                   {resendCooldown > 0 ? t('auth.resendIn', { seconds: resendCooldown }) : t('auth.resend')}
                 </button>
@@ -388,8 +385,8 @@ export default function AuthModal() {
           {/* Success state inside verify */}
           {mode === 'verify' && verifySuccess && (
             <div className="flex flex-col items-center gap-sm py-sm">
-              <span className="material-symbols-outlined text-emerald-500 text-[40px] sm:text-[48px]">check_circle</span>
-              <p className="text-xs sm:text-body-md font-body-md text-on-surface text-center">
+              <span className="material-symbols-outlined text-[44px] text-self-care" aria-hidden="true">check_circle</span>
+              <p className="text-center text-body-md text-on-surface">
                 {t('auth.redirecting')}
               </p>
             </div>
@@ -397,7 +394,7 @@ export default function AuthModal() {
 
           {/* ── Bottom link — toggle between login / register ─────────────── */}
           {mode !== 'verify' && (
-            <p className="text-center text-xs sm:text-body-sm font-body-sm text-on-surface-variant">
+            <p className="text-center text-body-sm text-on-surface-variant">
               {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}
               <button
                 type="button"
@@ -408,7 +405,7 @@ export default function AuthModal() {
                   clearError()
                   setLoginErrorCode(null)
                 }}
-                className="text-primary font-bold hover:underline bg-transparent border-none p-0 cursor-pointer"
+                className={`${LINK_BTN} ml-1`}
               >
                 {mode === 'login' ? t('auth.signUp') : t('auth.logIn')}
               </button>
@@ -417,12 +414,12 @@ export default function AuthModal() {
 
           {/* Back link inside verify */}
           {mode === 'verify' && !verifySuccess && (
-            <p className="text-center text-body-sm font-body-sm text-on-surface-variant">
+            <p className="text-center text-body-sm text-on-surface-variant">
               {t('auth.wrongEmail')}{' '}
               <button
                 type="button"
                 onClick={() => { setMode('register'); clearError() }}
-                className="text-primary font-bold hover:underline bg-transparent border-none p-0 cursor-pointer"
+                className={`${LINK_BTN} ml-1`}
               >
                 {t('auth.goBack')}
               </button>

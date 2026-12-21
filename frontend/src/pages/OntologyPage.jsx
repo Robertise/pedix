@@ -10,17 +10,17 @@ export default function OntologyPage() {
   const [params] = useSearchParams()
   return (
     <div className="fixed inset-0 flex flex-col bg-background text-on-surface font-body-md">
-      <header className="flex items-center justify-between gap-3 px-4 md:px-6 py-3 border-b border-black/5 dark:border-white/5">
-        <Link to="/" className="flex items-center gap-sm" aria-label="Pedix">
-          <img src="/logo_light.png" alt="" className="w-8 h-8 object-contain dark:hidden block" />
-          <img src="/logo_dark.png" alt="" className="w-8 h-8 object-contain hidden dark:block" />
-          <span className="text-headline-md font-manrope-md font-bold text-primary dark:text-primary-fixed-dim leading-none">Pedix</span>
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-outline-variant bg-background px-4 md:px-6">
+        <Link to="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Pedix">
+          <img src="/logo_light.png" alt="" width="32" height="32" className="block size-8 object-contain dark:hidden" />
+          <img src="/logo_dark.png" alt="" width="32" height="32" className="hidden size-8 object-contain dark:block" />
+          <span className="text-headline-sm leading-none text-primary">Pedix</span>
         </Link>
-        <h1 className="hidden sm:block text-label-md text-on-surface-variant">{t('ontology.title')}</h1>
-        <div className="flex items-center gap-xs sm:gap-sm">
+        <h1 className="hidden text-label-md text-on-surface-variant sm:block">{t('ontology.title')}</h1>
+        <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
-          <Link to="/chat" className="text-label-sm sm:text-label-md bg-primary text-on-primary px-3.5 py-1.5 sm:px-5 sm:py-2.5 rounded-full hover:bg-primary-fixed-variant transition-colors">
+          <Link to="/chat" className="whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             {t('welcome.nav.openChat')}
           </Link>
         </div>

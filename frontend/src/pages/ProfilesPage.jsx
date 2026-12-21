@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { profileApi } from '../api/client'
 import { ageDaysFromDob, ageDaysToDisplay, isProfileStale } from '../utils/ageUtils'
 import { useAppStore } from '../store/appStore'
+import { BTN_DANGER, BTN_ICON, BTN_PRIMARY, BTN_SECONDARY, CARD } from '../components/ui/classes'
 
 export default function ProfilesPage() {
   const { t } = useTranslation()
@@ -57,118 +58,82 @@ export default function ProfilesPage() {
     }
   }
 
+  const fact = (label, value, wide = false) => (
+    <div className={`flex flex-col ${wide ? 'col-span-2' : ''}`}>
+      <dt className="text-label-sm font-normal text-on-surface-variant">{label}</dt>
+      <dd className="text-body-sm text-on-surface">{value}</dd>
+    </div>
+  )
+
   return (
-    <main className="flex-1 flex flex-col h-full bg-transparent overflow-y-auto">
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-md sm:py-xl">
-        <div className="flex justify-between items-center mb-sm sm:mb-lg">
+    <main className="flex h-full flex-1 flex-col overflow-y-auto bg-background">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <button 
-              onClick={() => navigate('/chat')}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
-              aria-label={t('profilesPage.back')}
-            >
-              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+            <button type="button" onClick={() => navigate('/chat')} className={BTN_ICON} aria-label={t('profilesPage.back')}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
             </button>
-            <h2 className="text-lg sm:text-display-sm font-bold text-on-surface">{t('profilesPage.title')}</h2>
+            <h1 className="text-headline-sm text-on-surface sm:text-headline-md">{t('profilesPage.title')}</h1>
           </div>
-          <button 
-            className="bg-primary hover:bg-primary-fixed-variant text-on-primary px-3.5 py-1.5 sm:px-6 sm:py-2.5 rounded-full text-xs sm:text-label-md font-bold transition-colors flex items-center gap-1 shadow-sm" 
-            onClick={handleCreate}
-          >
-            <span className="material-symbols-outlined text-[16px] sm:text-[20px]">add</span> {t('profilesPage.add')}
+          <button type="button" className={BTN_PRIMARY} onClick={handleCreate}>
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            {t('profilesPage.add')}
           </button>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-20">
-            <span className="material-symbols-outlined animate-spin text-primary text-[40px]">progress_activity</span>
+            <span className="material-symbols-outlined animate-spin text-[40px] text-primary" aria-hidden="true">progress_activity</span>
           </div>
         ) : profiles.length === 0 ? (
-          <div className="text-center p-md sm:p-xl flex flex-col items-center gap-sm sm:gap-md">
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant px-6 py-14 text-center">
+            <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">child_care</span>
             <div>
-              <h3 className="text-base sm:text-headline-md font-bold text-on-surface mb-xs">{t('profilesPage.emptyTitle')}</h3>
-              <p className="text-xs sm:text-body-md text-on-surface-variant max-w-md mx-auto">
-                {t('profilesPage.emptyBody')}
-              </p>
+              <h2 className="mb-1 text-headline-sm text-on-surface">{t('profilesPage.emptyTitle')}</h2>
+              <p className="mx-auto max-w-md text-body-sm text-on-surface-variant">{t('profilesPage.emptyBody')}</p>
             </div>
-            <button 
-              className="bg-primary hover:bg-primary-fixed-variant text-on-primary px-5 py-2 sm:px-8 sm:py-3 rounded-full text-sm sm:text-label-lg font-bold transition-colors shadow-sm" 
-              onClick={handleCreate}
-            >
-              {t('profilesPage.first')}
-            </button>
+            <button type="button" className={BTN_PRIMARY} onClick={handleCreate}>{t('profilesPage.first')}</button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-sm sm:gap-md">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {profiles.map(p => {
-              const ageDays = ageDaysFromDob(p.dob)
-              const ageStr = ageDaysToDisplay(ageDays)
+              const ageStr = ageDaysToDisplay(ageDaysFromDob(p.dob))
               const stale = isProfileStale(p.last_updated)
 
               return (
-                <div key={p.profile_id} className="bg-surface dark:bg-surface-container-high rounded-[16px] sm:rounded-[20px] p-3 sm:p-md border border-black/5 dark:border-white/5 flex flex-col">
-                  <div className="flex justify-between items-start mb-sm sm:mb-md">
-                    <div className="flex items-center gap-sm">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-tertiary-container flex items-center justify-center shrink-0">
-                        <span className="text-on-tertiary-container text-sm sm:text-headline-sm font-bold uppercase">{p.nickname.charAt(0)}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <h3 className="text-sm sm:text-headline-sm font-bold text-on-surface">{p.nickname}</h3>
-                        <span className="text-[11px] sm:text-label-sm text-on-surface-variant">{ageStr}</span>
-                      </div>
+                <li key={p.profile_id} className={`${CARD} flex flex-col gap-4`}>
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-wash text-headline-sm text-primary" aria-hidden="true">
+                      {p.nickname.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="flex min-w-0 flex-col">
+                      <h2 className="truncate text-body-md font-semibold text-on-surface">{p.nickname}</h2>
+                      <span className="text-label-sm font-normal text-on-surface-variant">{ageStr}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-xs sm:gap-sm flex-1 bg-surface-container-low dark:bg-black/20 rounded-xl p-2.5 sm:p-sm mb-sm sm:mb-md">
-                    <div className="grid grid-cols-2 gap-y-xs gap-x-sm">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.dob')}</span>
-                        <span className="text-xs sm:text-body-sm text-on-surface">{p.dob}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profile.gender')}</span>
-                        <span className="text-xs sm:text-body-sm text-on-surface">{t(`profile.gender${p.gender}`, { defaultValue: p.gender })}</span>
-                      </div>
-                      {p.weight_kg > 0 && (
-                        <div className="flex flex-col col-span-2">
-                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.weight')}</span>
-                          <span className="text-xs sm:text-body-sm text-on-surface">{p.weight_kg} kg</span>
-                        </div>
-                      )}
-                      {p.medical_conditions?.length > 0 && (
-                        <div className="flex flex-col col-span-2">
-                          <span className="text-[10px] sm:text-[11px] font-medium text-on-surface-variant uppercase tracking-wider">{t('profilesPage.conditions')}</span>
-                          <span className="text-xs sm:text-body-sm text-on-surface">{p.medical_conditions.join(', ')}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-surface-container-low p-3">
+                    {fact(t('profilesPage.dob'), p.dob)}
+                    {fact(t('profile.gender'), t(`profile.gender${p.gender}`, { defaultValue: p.gender }))}
+                    {p.weight_kg > 0 && fact(t('profilesPage.weight'), `${p.weight_kg} kg`, true)}
+                    {p.medical_conditions?.length > 0 && fact(t('profilesPage.conditions'), p.medical_conditions.join(', '), true)}
+                  </dl>
 
                   {stale && (
-                    <div className="bg-error-container/10 border border-error-container/30 text-error text-[11px] sm:text-label-sm p-2 sm:p-sm rounded-lg flex items-center gap-xs mb-sm sm:mb-md">
-                      <span className="material-symbols-outlined text-[16px]">info</span>
+                    <p className="flex items-center gap-2 rounded-lg bg-soon-container px-3 py-2 text-label-sm font-normal text-on-surface">
+                      <span className="material-symbols-outlined text-[18px] text-soon" aria-hidden="true">info</span>
                       {t('profilesPage.stale')}
-                    </div>
+                    </p>
                   )}
 
-                  <div className="flex gap-2 sm:gap-sm">
-                    <button 
-                      className="flex-1 bg-surface-variant/50 hover:bg-surface-container-high text-on-surface rounded-full py-2 sm:py-3.5 text-xs sm:text-label-md font-medium transition-colors" 
-                      onClick={() => handleEdit(p)}
-                    >
-                      {t('profilesPage.edit')}
-                    </button>
-                    <button 
-                      className="flex-1 bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#ef4444] rounded-full py-2 sm:py-3.5 text-xs sm:text-label-md font-medium transition-colors border-none" 
-                      onClick={() => handleDelete(p.profile_id)}
-                    >
-                      {t('profilesPage.delete')}
-                    </button>
+                  <div className="flex gap-2">
+                    <button type="button" className={`${BTN_SECONDARY} flex-1`} onClick={() => handleEdit(p)}>{t('profilesPage.edit')}</button>
+                    <button type="button" className={`${BTN_DANGER} flex-1`} onClick={() => handleDelete(p.profile_id)}>{t('profilesPage.delete')}</button>
                   </div>
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ul>
         )}
       </div>
     </main>

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { CLAUDE_CODE_COMMAND, CLAUDE_DESKTOP_CONFIG, INSTALL_COMMAND, MCP_TOOLS } from './mcpConfig'
 
@@ -22,12 +21,12 @@ function CopyBlock({ label, text }) {
         <button
           type="button"
           onClick={copy}
-          className="text-label-sm text-primary hover:bg-primary-container/30 rounded-full px-3 py-1 transition-colors"
+          className="min-h-9 rounded-lg px-3 py-1 text-label-sm text-primary transition-colors hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {copied ? t('welcome.mcp.copied') : t('welcome.mcp.copy')}
         </button>
       </div>
-      <pre className="rounded-xl bg-black/5 dark:bg-black/30 p-3 text-[12px] leading-relaxed font-mono overflow-x-auto whitespace-pre text-on-surface">{text}</pre>
+      <pre className="overflow-x-auto whitespace-pre rounded-xl border border-outline-variant bg-surface-container-low p-3 font-mono text-[13px] leading-relaxed text-on-surface">{text}</pre>
     </div>
   )
 }
@@ -35,54 +34,44 @@ function CopyBlock({ label, text }) {
 /** How to connect the Pedix MCP server (read-only PedOnto tools) to Claude Desktop or Claude Code. */
 export default function McpSection() {
   const { t } = useTranslation()
-  const reduce = useReducedMotion()
   const [tab, setTab] = useState('desktop')
   return (
-    <section id="mcp" className="mx-auto max-w-6xl px-4 md:px-6 pb-16 scroll-mt-20">
-      <motion.div
-        {...(reduce ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } })}
-        className="rounded-3xl bg-surface-container-lowest dark:bg-surface-container border border-black/5 dark:border-white/10 shadow-soft p-6 md:p-10 grid gap-8 md:grid-cols-2"
-      >
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-secondary-container text-on-secondary-container text-label-md px-3.5 py-1.5">
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">extension</span>
-            {t('welcome.mcp.badge')}
-          </span>
-          <h2 className="mt-4 font-headline-lg text-[24px] md:text-[30px] font-bold text-on-surface">{t('welcome.mcp.title')}</h2>
-          <p className="mt-3 text-body-lg text-on-surface-variant">{t('welcome.mcp.body')}</p>
-          <ul className="mt-5 space-y-2" aria-label={t('welcome.mcp.toolsLabel')}>
-            {MCP_TOOLS.map((name) => (
-              <li key={name} className="flex gap-3 items-baseline">
-                <code className="text-[12px] font-mono bg-black/5 dark:bg-white/10 rounded px-1.5 py-0.5 shrink-0">{name}</code>
-                <span className="text-body-sm text-on-surface-variant">{t(`welcome.mcp.tools.${name}`)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 text-body-sm text-on-surface-variant">{t('welcome.mcp.safe')}</p>
-        </div>
+    <section id="mcp" className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-12 border-t border-outline-variant px-4 py-16 md:grid-cols-2 md:gap-16 md:px-6 md:py-[60px]">
+      <div className="flex min-w-0 flex-col gap-5">
+        <h2 className="break-words text-headline-lg-mobile text-on-surface md:text-[44px] md:leading-[1.15] md:tracking-tight md:font-semibold">{t('welcome.mcp.title')}</h2>
+        <p className="text-body-md text-on-surface-variant">{t('welcome.mcp.body')}</p>
+        <ul className="flex flex-col gap-2.5" aria-label={t('welcome.mcp.toolsLabel')}>
+          {MCP_TOOLS.map((name) => (
+            <li key={name} className="flex items-baseline gap-3">
+              <code className="shrink-0 rounded bg-surface-container px-1.5 py-0.5 font-mono text-[13px] text-on-surface">{name}</code>
+              <span className="text-body-sm text-on-surface-variant">{t(`welcome.mcp.tools.${name}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-body-sm text-on-surface-variant">{t('welcome.mcp.safe')}</p>
+      </div>
 
-        <div className="flex flex-col gap-4 min-w-0">
-          <CopyBlock label={t('welcome.mcp.step1')} text={INSTALL_COMMAND} />
-          <div role="tablist" aria-label={t('welcome.mcp.step2')} className="flex gap-2">
-            {[['desktop', 'Claude Desktop'], ['code', 'Claude Code']].map(([id, name]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`rounded-full px-4 py-1.5 text-label-md transition-colors ${tab === id ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'}`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {tab === 'desktop'
-            ? <CopyBlock label={t('welcome.mcp.desktopStep')} text={CLAUDE_DESKTOP_CONFIG} />
-            : <CopyBlock label={t('welcome.mcp.codeStep')} text={CLAUDE_CODE_COMMAND} />}
-          <p className="text-label-sm text-on-surface-variant">{t('welcome.mcp.ask')}</p>
+      <div className="flex min-w-0 flex-col gap-4">
+        <CopyBlock label={t('welcome.mcp.step1')} text={INSTALL_COMMAND} />
+        <div role="tablist" aria-label={t('welcome.mcp.step2')} className="flex gap-2">
+          {[['desktop', 'Claude Desktop'], ['code', 'Claude Code']].map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`min-h-9 rounded-lg px-4 py-1.5 text-label-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${tab === id ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant hover:text-on-surface'}`}
+            >
+              {name}
+            </button>
+          ))}
         </div>
-      </motion.div>
+        {tab === 'desktop'
+          ? <CopyBlock label={t('welcome.mcp.desktopStep')} text={CLAUDE_DESKTOP_CONFIG} />
+          : <CopyBlock label={t('welcome.mcp.codeStep')} text={CLAUDE_CODE_COMMAND} />}
+        <p className="text-label-sm font-normal text-on-surface-variant">{t('welcome.mcp.ask')}</p>
+      </div>
     </section>
   )
 }

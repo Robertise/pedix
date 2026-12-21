@@ -1,39 +1,28 @@
-import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { WelcomeShot } from './WelcomeShot'
 
-// Each card describes something the system really does today.
-const FEATURES = [
-  { key: 'feature1', icon: 'translate' },
-  { key: 'feature2', icon: 'health_and_safety' },
-  { key: 'feature3', icon: 'menu_book' },
-]
+const STEPS = ['step1', 'step2', 'step3']
 
+/** How Pedix decides: three plain steps beside a real screenshot of the agent timeline. */
 export default function FeatureGrid() {
   const { t } = useTranslation()
-  const reduce = useReducedMotion()
   return (
-    <section id="features" className="mx-auto max-w-6xl px-4 md:px-6 py-16 scroll-mt-20">
-      <h2 className="font-headline-lg text-[26px] md:text-[34px] font-bold text-on-surface text-center">
-        {t('welcome.features.title')}
-      </h2>
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        {FEATURES.map(({ key, icon }, i) => (
-          <motion.article
-            key={key}
-            {...(reduce
-              ? {}
-              : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' },
-                  transition: { duration: 0.5, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] } })}
-            className="rounded-2xl bg-surface-container-lowest dark:bg-surface-container border border-black/5 dark:border-white/10 p-6 shadow-soft hover:-translate-y-0.5 transition-transform"
-          >
-            <span className="w-11 h-11 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center">
-              <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>
-            </span>
-            <h3 className="mt-4 text-headline-sm text-on-surface">{t(`welcome.${key}.title`)}</h3>
-            <p className="mt-2 text-body-md text-on-surface-variant">{t(`welcome.${key}.body`)}</p>
-          </motion.article>
-        ))}
+    <section id="how" className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-12 px-4 py-16 md:grid-cols-2 md:gap-16 md:px-6 md:py-[60px]">
+      <div className="flex min-w-0 flex-col gap-8">
+        <h2 className="break-words text-headline-lg-mobile text-on-surface md:text-[44px] md:leading-[1.15] md:tracking-tight md:font-semibold">{t('welcome.how.title')}</h2>
+        <ol className="flex flex-col gap-6">
+          {STEPS.map((step, i) => (
+            <li key={step} className="flex gap-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-wash text-label-md text-primary" aria-hidden="true">{i + 1}</span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h3 className="text-body-md font-semibold text-on-surface">{t(`welcome.how.${step}.title`)}</h3>
+                <p className="text-body-sm text-on-surface-variant">{t(`welcome.how.${step}.body`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
+      <WelcomeShot name="trace" alt={t('welcome.how.shotAlt')} width={760} height={1180} className="mx-auto w-full max-w-[24rem] md:max-w-none" />
     </section>
   )
 }
