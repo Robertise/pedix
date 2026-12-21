@@ -8,12 +8,22 @@
     <meta name="keywords" content="pediatric, child health, symptom checker, care pathway, AI health assistant" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <title>Pedix - Pediatric Care Navigator</title>
+      <script>
+      // Apply the saved (or system) theme before the first paint so there is no light flash in dark mode.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem('pedix-theme-storage') || 'null');
+          var theme = saved && saved.state && saved.state.theme;
+          if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) { /* keep the default light theme */ }
+      })();
+    </script>
   </head>
-  <body class="bg-background text-on-surface font-body-md h-screen overflow-hidden">
+  <body class="bg-background text-on-surface font-body-md h-screen">
     <div id="root" class="h-full flex flex-col"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,1 +1,3 @@
-/* Cleared boilerplate */
+/* Pressed state for every button and link used as a button: a one-pixel nudge, transform only. */
+button:not(:disabled):active,
+a[role='button']:active { transform: translateY(1px); }

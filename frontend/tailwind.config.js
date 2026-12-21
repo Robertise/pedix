@@ -1,10 +1,13 @@
+import forms from '@tailwindcss/forms'
+import containerQueries from '@tailwindcss/container-queries'
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: "class",
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       "colors": {
@@ -60,12 +63,19 @@ export default {
         urgent: 'var(--color-urgent)',
         soon: 'var(--color-soon)',
         routine: 'var(--color-routine)',
+        'self-care': 'var(--color-self-care)',
+        'urgent-container': 'var(--color-urgent-container)',
+        'soon-container': 'var(--color-soon-container)',
+        'routine-container': 'var(--color-routine-container)',
+        'self-care-container': 'var(--color-self-care-container)',
+        'emergency-container': 'var(--color-emergency-container)',
+        'accent-wash': 'var(--color-accent-wash)',
       },
       "borderRadius": {
-              "DEFAULT": "0.25rem",
-              "lg": "0.5rem",
-              "xl": "0.75rem",
-              "2xl": "1rem",
+              "DEFAULT": "6px",
+              "lg": "10px",
+              "xl": "14px",
+              "2xl": "18px",
               "full": "9999px"
       },
       "spacing": {
@@ -80,47 +90,41 @@ export default {
               "gutter": "16px"
       },
       "fontFamily": {
-              "manrope": ["Manrope"],
-              "headline-sm": ["Geist"],
-              "label-md": ["Inter"],
-              "body-sm": ["Inter"],
-              "headline-lg-mobile": ["Geist"],
-              "headline-md": ["Geist"],
-              "body-lg": ["Inter"],
-              "body-md": ["Inter"],
-              "headline-lg": ["Geist"],
-              "label-sm": ["Inter"]
+              "sans": ["var(--font-body)"],
+              "manrope": ["var(--font-display)"],
+              "headline-sm": ["var(--font-display)"],
+              "label-md": ["var(--font-body)"],
+              "body-sm": ["var(--font-body)"],
+              "headline-lg-mobile": ["var(--font-display)"],
+              "headline-md": ["var(--font-display)"],
+              "body-lg": ["var(--font-body)"],
+              "body-md": ["var(--font-body)"],
+              "headline-lg": ["var(--font-display)"],
+              "label-sm": ["var(--font-body)"],
+              "mono": ["var(--font-mono)"]
       },
+      "fontWeight": { "normal": "400", "medium": "500", "semibold": "600", "bold": "600" },
       "fontSize": {
               "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
-              "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
-              "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
-              "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-              "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+              "label-md": ["14px", {"lineHeight": "18px", "fontWeight": "500"}],
+              "body-sm": ["14px", {"lineHeight": "21px", "fontWeight": "400"}],
+              "headline-lg-mobile": ["26px", {"lineHeight": "33px", "letterSpacing": "-0.015em", "fontWeight": "600"}],
+              "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
               "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
-              "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
-              "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-              "label-sm": ["12px", {"lineHeight": "14px", "fontWeight": "500"}]
-      },
-      animation: {
-        'pulse-emergency': 'pulse-emergency 2s infinite',
-      },
-      keyframes: {
-        'pulse-emergency': {
-          '0%': { boxShadow: '0 0 0 0 rgba(230, 57, 70, 0.4)' },
-          '70%': { boxShadow: '0 0 0 10px rgba(230, 57, 70, 0)' },
-          '100%': { boxShadow: '0 0 0 0 rgba(230, 57, 70, 0)' },
-        }
+              "body-md": ["16px", {"lineHeight": "25px", "fontWeight": "400"}],
+              "headline-lg": ["34px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+              "label-sm": ["13px", {"lineHeight": "16px", "fontWeight": "500"}]
       },
       boxShadow: {
-        'soft': '0 4px 24px -4px rgba(0, 0, 0, 0.05)',
-        'soft-lg': '0 8px 32px -4px rgba(0, 0, 0, 0.08)',
-        'soft-dark': '0 4px 24px -4px rgba(0, 0, 0, 0.3)',
+        'soft': 'var(--shadow-card)',
+        'soft-lg': 'var(--shadow-pop)',
+        'soft-dark': 'var(--shadow-card)',
+        'ring': 'var(--shadow-ring)'
       }
     }
   },
   plugins: [
-    require('@tailwindcss/forms'),
-    require('@tailwindcss/container-queries'),
+    forms,
+    containerQueries,
   ]
 }

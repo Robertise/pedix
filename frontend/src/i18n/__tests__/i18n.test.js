@@ -82,7 +82,7 @@ describe('language switching', () => {
     expect(currentLang()).toBe('vi')
     expect(document.documentElement.lang).toBe('vi')
     expect(localStorage.getItem('pedix-lang')).toBe('vi')
-    expect(i18n.t('urgency.emergency')).toBe('KHẨN CẤP')
+    expect(i18n.t('urgency.emergency')).toBe('Khẩn cấp')
     setLang('xx') // unsupported -> ignored
     expect(currentLang()).toBe('vi')
   })

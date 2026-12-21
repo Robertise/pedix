@@ -20,7 +20,10 @@
     "systemAnalytics": "System Analytics",
     "signOut": "Sign out",
     "logIn": "Log in",
-    "ontology": "Knowledge graph"
+    "ontology": "Knowledge graph",
+    "account": "Account",
+    "newChat": "New chat",
+    "trace": "How Pedix decided"
   },
   "chat": {
     "title": "How can I help you today?",
@@ -64,12 +67,21 @@
     "clarifySkipMessage": "I'm not sure about these.",
     "clarifySend": "Send answers",
     "clarifySkip": "Skip",
-    "clarifyPlaceholder": "Anything else to add? (optional)",
+    "clarifyPlaceholder": "Add more details (optional)...",
     "clarifyAnswer": {
       "yes": "Yes",
       "no": "No",
       "unsure": "Not sure"
-    }
+    },
+    "clarifyTitle": "A little more information",
+    "clarifyCount_one": "{{count}} question",
+    "clarifyCount_other": "{{count}} questions",
+    "clarifyLead": "To understand the situation better, please answer these:",
+    "clarifyNoteLabel": "Anything else to add?",
+    "demoNote": "This is an interactive demo, not a medical diagnosis tool.",
+    "_unsure": "Not sure",
+    "emptyLead": "Describe what you see in your child. Pedix matches it to WHO guidance and shows you its working.",
+    "send": "Send"
   },
   "careSetting": {
     "Pediatric ED": "Pediatric ED",
@@ -78,11 +90,11 @@
     "Home monitoring": "Home monitoring"
   },
   "urgency": {
-    "emergency": "EMERGENCY",
-    "urgent": "URGENT",
-    "soon": "SEE SOON",
-    "routine": "ROUTINE",
-    "self_care": "SELF CARE"
+    "emergency": "Emergency",
+    "urgent": "Urgent",
+    "soon": "See soon",
+    "routine": "Routine",
+    "self_care": "Self-care"
   },
   "checklist": {
     "title": "Before Your Visit",
@@ -108,14 +120,14 @@
     "update": "Update Now"
   },
   "trace": {
-    "title": "Reasoning Trace",
+    "title": "How Pedix decided",
     "show": "Show reasoning trace",
     "collapse": "Collapse panel",
     "resize": "Drag to resize",
-    "vertical": "Reasoning",
-    "live": "Live",
-    "waiting": "Waiting for AI analysis…",
-    "empty": "Clinical reasoning steps will appear here.",
+    "vertical": "How Pedix decided",
+    "live": "Working",
+    "waiting": "Waiting for the first message",
+    "empty": "The steps behind each answer will appear here.",
     "iterations_one": "{{count}} iteration completed",
     "iterations_other": "{{count}} iterations completed",
     "total": "total",
@@ -141,7 +153,7 @@
     "graph": {
       "variant": "Pipeline: {{variant}}",
       "timeline": "Agent timeline",
-      "llm": "LLM",
+      "llm": "Model",
       "rules": "Rules",
       "calls_one": "{{count}} model call",
       "calls_other": "{{count}} model calls",
@@ -170,8 +182,12 @@
       "unknownCount_one": "{{count}} finding was not confirmed either way.",
       "unknownCount_other": "{{count}} findings were not confirmed either way.",
       "medAlerts_one": "{{count}} medicine caution applies.",
-      "medAlerts_other": "{{count}} medicine cautions apply."
-    }
+      "medAlerts_other": "{{count}} medicine cautions apply.",
+      "awaiting": "Waiting for your answers",
+      "working": "Working on it",
+      "leans": "leans {{level}}"
+    },
+    "close": "Close"
   },
   "stages": {
     "stage0": {
@@ -293,7 +309,8 @@
     "cancel": "Cancel",
     "save": "Save Profile",
     "saving": "Saving...",
-    "saveFailed": "Failed to save profile."
+    "saveFailed": "Failed to save profile.",
+    "close": "Close"
   },
   "age": {
     "unknown": "Unknown age",
@@ -348,7 +365,8 @@
     "signUp": "Sign up",
     "logIn": "Log in",
     "wrongEmail": "Wrong email?",
-    "goBack": "Go back"
+    "goBack": "Go back",
+    "close": "Close"
   },
   "profilesPage": {
     "title": "Manage Profiles",
@@ -368,40 +386,22 @@
   },
   "welcome": {
     "nav": {
-      "features": "Features",
+      "features": "How it works",
       "safety": "Safety",
       "openChat": "Open chat",
       "ontology": "Knowledge graph",
       "mcp": "MCP"
     },
     "hero": {
-      "badge": "Pediatric triage assistant · EN / VI",
       "title": "Know how urgent it is, in minutes",
-      "subtitle": "Describe your child's symptoms. Pedix checks for red flags first, then explains how soon to seek care and why, with sources you can read.",
+      "subtitle": "Describe your child's symptoms and see how soon to seek care.",
       "cta": "Start a conversation",
-      "ctaSecondary": "See what it does",
-      "note": "Pedix guides you to the right level of care. It is not a diagnosis. In an emergency, call your local emergency number (115 in Vietnam, 911 in the US)."
+      "ctaSecondary": "See how it works"
     },
     "example": {
       "label": "Example",
       "query": "My 2-month-old has a fever of 38.5 °C and is feeding less.",
-      "level": "Urgent",
-      "advice": "Have your baby seen by a clinician within a few hours."
-    },
-    "features": {
-      "title": "Built for worried parents"
-    },
-    "feature1": {
-      "title": "English and Vietnamese",
-      "body": "Write in either language, with or without Vietnamese tone marks. Answers come back in the language you chose."
-    },
-    "feature2": {
-      "title": "Red flags come first",
-      "body": "Danger signs such as seizures or trouble breathing are checked by fixed safety rules before any AI model is involved."
-    },
-    "feature3": {
-      "title": "Sources you can check",
-      "body": "Advice is grounded in pediatric guidance from WHO, CDC and others, and every answer lists where it came from."
+      "advice": "See a clinician within a few hours."
     },
     "safety": {
       "title": "Safe by design",
@@ -411,14 +411,12 @@
       "disclaimer": "Pedix is an informational tool, not medical advice or a diagnosis. Always follow your clinician's guidance."
     },
     "ontology": {
-      "badge": "Open knowledge graph",
       "title": "See the knowledge behind every answer",
       "body": "Pedix reasons over PedOnto, an ontology of pediatric findings, danger signs, rules and sources built on WHO IMCI. Open the graph, click any node and follow the links from an urgency level down to the page that supports it.",
       "cta": "Explore the knowledge graph",
-      "previewAlt": "Preview of the knowledge graph"
+      "previewAlt": "The knowledge graph around a danger sign"
     },
     "mcp": {
-      "badge": "MCP server",
       "title": "Use Pedix inside your own AI assistant",
       "body": "The same ontology that powers the chat is available as an MCP server. Connect it to Claude Desktop or Claude Code and ask a question; the assistant calls Pedix tools and shows you the rules and WHO sources behind the urgency level.",
       "toolsLabel": "Tools",
@@ -437,6 +435,32 @@
       "ask": "Then try: \"My 2-month-old has a fever of 38.5 and feeds poorly. How urgent is this? Use Pedix.\"",
       "copy": "Copy",
       "copied": "Copied"
+    },
+    "scale": {
+      "title": "Five levels of care"
+    },
+    "banner": "In an emergency, call your local emergency number (115 in Vietnam, 911 in the US).",
+    "how": {
+      "title": "How Pedix decides",
+      "step1": {
+        "title": "Red flags first",
+        "body": "Fixed rules check danger signs, before any AI model."
+      },
+      "step2": {
+        "title": "Matched to WHO guidance",
+        "body": "Your words become WHO IMCI findings."
+      },
+      "step3": {
+        "title": "Checked, then explained",
+        "body": "AI agents review it and cite sources."
+      },
+      "shotAlt": "The agent timeline Pedix shows beside every answer"
+    },
+    "demo": {
+      "title": "See it in action",
+      "body": "A short walkthrough video will go here.",
+      "soon": "Video coming soon",
+      "alt": "Pedix walkthrough video"
     }
   },
   "ontology": {
@@ -493,5 +517,12 @@
       "CareSetting": "Care setting",
       "EvidenceSource": "Source"
     }
+  },
+  "urgencyHint": {
+    "emergency": "Call emergency services now",
+    "urgent": "A clinician today",
+    "soon": "Within about a day",
+    "routine": "A normal appointment",
+    "self_care": "Safe to care for at home"
   }
 }

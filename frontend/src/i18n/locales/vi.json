@@ -20,7 +20,10 @@
     "systemAnalytics": "Thống kê hệ thống",
     "signOut": "Đăng xuất",
     "logIn": "Đăng nhập",
-    "ontology": "Đồ thị tri thức"
+    "ontology": "Đồ thị tri thức",
+    "account": "Tài khoản",
+    "newChat": "Cuộc trò chuyện mới",
+    "trace": "Pedix đã quyết định thế nào"
   },
   "chat": {
     "title": "Hôm nay tôi có thể giúp gì cho bạn?",
@@ -64,12 +67,21 @@
     "clarifySkipMessage": "Tôi chưa chắc về những điều này.",
     "clarifySend": "Gửi câu trả lời",
     "clarifySkip": "Bỏ qua",
-    "clarifyPlaceholder": "Muốn nói thêm gì không? (không bắt buộc)",
+    "clarifyPlaceholder": "Nhập thông tin bổ sung (không bắt buộc)...",
     "clarifyAnswer": {
       "yes": "Có",
       "no": "Không",
-      "unsure": "Chưa chắc"
-    }
+      "unsure": "Chưa rõ"
+    },
+    "clarifyTitle": "Cần thêm một chút thông tin",
+    "clarifyCount_one": "{{count}} câu hỏi",
+    "clarifyCount_other": "{{count}} câu hỏi",
+    "clarifyLead": "Để hiểu rõ hơn tình huống, hãy trả lời các câu hỏi sau:",
+    "clarifyNoteLabel": "Muốn nói thêm gì không?",
+    "demoNote": "Đây là giao diện demo tương tác, không phải công cụ chẩn đoán y khoa.",
+    "_unsure": "Chưa rõ",
+    "emptyLead": "Hãy mô tả những gì bạn thấy ở bé. Pedix đối chiếu với hướng dẫn của WHO và cho bạn thấy cách đi đến kết luận.",
+    "send": "Gửi"
   },
   "careSetting": {
     "Pediatric ED": "Cấp cứu nhi",
@@ -78,11 +90,11 @@
     "Home monitoring": "Theo dõi tại nhà"
   },
   "urgency": {
-    "emergency": "KHẨN CẤP",
-    "urgent": "CẦN GẤP",
-    "soon": "SỚM ĐI KHÁM",
-    "routine": "THƯỜNG QUY",
-    "self_care": "TỰ CHĂM SÓC"
+    "emergency": "Khẩn cấp",
+    "urgent": "Cần gấp",
+    "soon": "Sớm đi khám",
+    "routine": "Thường quy",
+    "self_care": "Tự chăm sóc"
   },
   "checklist": {
     "title": "Trước khi đi khám",
@@ -108,14 +120,14 @@
     "update": "Cập nhật ngay"
   },
   "trace": {
-    "title": "Nhật ký suy luận",
+    "title": "Pedix đã quyết định thế nào",
     "show": "Hiện nhật ký suy luận",
     "collapse": "Thu gọn bảng",
     "resize": "Kéo để đổi kích thước",
-    "vertical": "Suy luận",
-    "live": "Trực tiếp",
-    "waiting": "Đang chờ AI phân tích…",
-    "empty": "Các bước suy luận lâm sàng sẽ hiển thị ở đây.",
+    "vertical": "Pedix đã quyết định thế nào",
+    "live": "Đang xử lý",
+    "waiting": "Đang chờ tin nhắn đầu tiên",
+    "empty": "Các bước phía sau mỗi câu trả lời sẽ hiện ở đây.",
     "iterations_other": "Đã hoàn thành {{count}} vòng lặp",
     "total": "tổng cộng",
     "view": "Xem",
@@ -140,7 +152,7 @@
     "graph": {
       "variant": "Quy trình: {{variant}}",
       "timeline": "Dòng thời gian của các agent",
-      "llm": "LLM",
+      "llm": "Mô hình",
       "rules": "Luật",
       "calls_other": "{{count}} lần gọi mô hình",
       "decidedBy": "Quyết định bởi",
@@ -166,8 +178,12 @@
       "chainClassifications": "Phân loại",
       "openInGraph": "Mở trong đồ thị tri thức",
       "unknownCount_other": "{{count}} dấu hiệu chưa xác nhận có hay không.",
-      "medAlerts_other": "{{count}} lưu ý về thuốc được áp dụng."
-    }
+      "medAlerts_other": "{{count}} lưu ý về thuốc được áp dụng.",
+      "awaiting": "Đang chờ câu trả lời của bạn",
+      "working": "Đang xử lý",
+      "leans": "nghiêng về {{level}}"
+    },
+    "close": "Đóng"
   },
   "stages": {
     "stage0": {
@@ -289,7 +305,8 @@
     "cancel": "Hủy",
     "save": "Lưu hồ sơ",
     "saving": "Đang lưu...",
-    "saveFailed": "Lưu hồ sơ thất bại."
+    "saveFailed": "Lưu hồ sơ thất bại.",
+    "close": "Đóng"
   },
   "age": {
     "unknown": "Chưa rõ tuổi",
@@ -339,7 +356,8 @@
     "signUp": "Đăng ký",
     "logIn": "Đăng nhập",
     "wrongEmail": "Sai email?",
-    "goBack": "Quay lại"
+    "goBack": "Quay lại",
+    "close": "Đóng"
   },
   "profilesPage": {
     "title": "Quản lý hồ sơ",
@@ -359,40 +377,22 @@
   },
   "welcome": {
     "nav": {
-      "features": "Tính năng",
+      "features": "Cách hoạt động",
       "safety": "An toàn",
-      "openChat": "Mở trò chuyện",
+      "openChat": "Mở chat",
       "ontology": "Đồ thị tri thức",
       "mcp": "MCP"
     },
     "hero": {
-      "badge": "Trợ lý phân loại mức độ khẩn cấp cho trẻ · EN / VI",
-      "title": "Biết con cần chăm sóc gấp đến đâu, chỉ sau vài phút",
-      "subtitle": "Mô tả triệu chứng của con. Pedix kiểm tra dấu hiệu nguy hiểm trước, rồi giải thích nên đi khám sớm hay muộn và vì sao, kèm nguồn bạn có thể đọc.",
+      "title": "Biết con cần khám gấp đến đâu",
+      "subtitle": "Mô tả triệu chứng của con để biết nên đi khám sớm đến mức nào.",
       "cta": "Bắt đầu trò chuyện",
-      "ctaSecondary": "Xem Pedix làm được gì",
-      "note": "Pedix chỉ hướng dẫn mức độ chăm sóc phù hợp, không phải chẩn đoán. Trường hợp cấp cứu, hãy gọi số cấp cứu địa phương (115 tại Việt Nam, 911 tại Mỹ)."
+      "ctaSecondary": "Xem cách hoạt động"
     },
     "example": {
       "label": "Ví dụ",
       "query": "Bé 2 tháng tuổi sốt 38,5 °C và bú kém hơn.",
-      "level": "Khẩn",
-      "advice": "Nên cho bé đi khám bác sĩ trong vài giờ tới."
-    },
-    "features": {
-      "title": "Dành cho những phụ huynh đang lo lắng"
-    },
-    "feature1": {
-      "title": "Tiếng Anh và tiếng Việt",
-      "body": "Viết bằng ngôn ngữ nào cũng được, có dấu hoặc không dấu. Câu trả lời theo đúng ngôn ngữ bạn đã chọn."
-    },
-    "feature2": {
-      "title": "Dấu hiệu nguy hiểm được kiểm tra trước",
-      "body": "Các dấu hiệu như co giật hay khó thở được kiểm tra bằng quy tắc an toàn cố định, trước khi có bất kỳ mô hình AI nào tham gia."
-    },
-    "feature3": {
-      "title": "Nguồn có thể kiểm chứng",
-      "body": "Lời khuyên dựa trên hướng dẫn nhi khoa của WHO, CDC và các nguồn khác, và mỗi câu trả lời đều nêu rõ xuất xứ."
+      "advice": "Nên đi khám bác sĩ trong vài giờ tới."
     },
     "safety": {
       "title": "An toàn từ thiết kế",
@@ -402,14 +402,12 @@
       "disclaimer": "Pedix là công cụ cung cấp thông tin, không phải lời khuyên y tế hay chẩn đoán. Hãy luôn làm theo hướng dẫn của bác sĩ."
     },
     "ontology": {
-      "badge": "Đồ thị tri thức mở",
       "title": "Xem tri thức đứng sau mỗi câu trả lời",
       "body": "Pedix suy luận trên PedOnto, một ontology về triệu chứng, dấu hiệu nguy hiểm, rule và nguồn tài liệu nhi khoa xây trên WHO IMCI. Mở đồ thị, bấm vào bất kỳ nút nào và đi theo các liên kết từ một mức khẩn xuống tận trang tài liệu làm căn cứ.",
       "cta": "Khám phá đồ thị tri thức",
-      "previewAlt": "Xem trước đồ thị tri thức"
+      "previewAlt": "Đồ thị tri thức quanh một dấu hiệu nguy hiểm"
     },
     "mcp": {
-      "badge": "Máy chủ MCP",
       "title": "Dùng Pedix ngay trong trợ lý AI của bạn",
       "body": "Chính ontology đứng sau khung chat cũng có sẵn dưới dạng máy chủ MCP. Kết nối với Claude Desktop hoặc Claude Code rồi đặt câu hỏi; trợ lý sẽ gọi công cụ Pedix và cho bạn thấy các luật cùng nguồn WHO đằng sau mức khẩn cấp.",
       "toolsLabel": "Công cụ",
@@ -428,6 +426,32 @@
       "ask": "Sau đó thử: \"Bé 2 tháng tuổi sốt 38.5 và bú kém. Mức khẩn cấp thế nào? Dùng Pedix.\"",
       "copy": "Sao chép",
       "copied": "Đã chép"
+    },
+    "scale": {
+      "title": "Năm mức chăm sóc"
+    },
+    "banner": "Trường hợp cấp cứu, hãy gọi số cấp cứu địa phương (115 tại Việt Nam, 911 tại Mỹ).",
+    "how": {
+      "title": "Pedix quyết định thế nào",
+      "step1": {
+        "title": "Dấu hiệu nguy hiểm trước",
+        "body": "Quy tắc cố định kiểm tra dấu hiệu nguy hiểm, trước mọi mô hình AI."
+      },
+      "step2": {
+        "title": "Đối chiếu hướng dẫn của WHO",
+        "body": "Lời bạn mô tả thành dấu hiệu theo WHO IMCI."
+      },
+      "step3": {
+        "title": "Kiểm tra lại rồi giải thích",
+        "body": "Agent AI rà soát lại và nêu rõ nguồn."
+      },
+      "shotAlt": "Dòng thời gian các agent hiển thị bên cạnh mỗi câu trả lời"
+    },
+    "demo": {
+      "title": "Xem Pedix hoạt động",
+      "body": "Video hướng dẫn ngắn sẽ được đặt ở đây.",
+      "soon": "Video sắp có",
+      "alt": "Video hướng dẫn Pedix"
     }
   },
   "ontology": {
@@ -484,5 +508,12 @@
       "CareSetting": "Nơi chăm sóc",
       "EvidenceSource": "Nguồn"
     }
+  },
+  "urgencyHint": {
+    "emergency": "Gọi cấp cứu ngay",
+    "urgent": "Gặp bác sĩ trong hôm nay",
+    "soon": "Trong khoảng một ngày",
+    "routine": "Lịch khám bình thường",
+    "self_care": "Có thể chăm sóc tại nhà"
   }
 }
