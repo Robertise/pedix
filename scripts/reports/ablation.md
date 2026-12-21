@@ -85,4 +85,4 @@ A difference whose interval includes 0 is **no clear difference**.
 - **Under-triage** (answer less urgent than the label) is the safety-relevant error. Over-triage costs a visit, under-triage can cost harm.
 - **Clean runs** exclude every run in which a model call failed. Compare arms on that table when an arm is flagged above.
 - A pipeline that fails safe turns a quota problem into over-triage, which looks like "low accuracy" but is not a property of the design.
-- Cases and labels: `scripts/eval_data/` (60 cases, English and Vietnamese pairs, labels from WHO IMCI plus decisions D1 to D3 and Q1 to Q6).
+- Cases and labels: `scripts/eval_data/` (90 cases, each in English and Vietnamese, labels from WHO IMCI plus decisions D1 to D3 and Q1 to Q6).
