@@ -2,13 +2,15 @@
 
 # Pedix
 
-**An agentic RAG assistant that helps parents decide how urgently a sick child needs care, in English and Vietnamese.**
+**A multi-agent triage assistant that tells parents how urgently a sick child needs care, in English and Vietnamese. Its clinical rules live in an ontology, so every answer can be traced back to a source.**
 
 ![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/agents-LangGraph-1C3C3C)
 ![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
 ![Bedrock](https://img.shields.io/badge/LLM-Claude%20Haiku%204.5%20on%20Bedrock-FF9900?logo=amazonaws&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/vector%20db-Qdrant-DC244C)
+![MCP](https://img.shields.io/badge/MCP-read--only%20tools-6E56CF)
 ![Languages](https://img.shields.io/badge/languages-EN%20%7C%20VI-2dd4bf)
 
 <br>
@@ -20,16 +22,16 @@
 
 <table>
 <tr>
-<td align="center"><h2>100%</h2>Hit@3<br><sub>25 clinical cases</sub></td>
-<td align="center"><h2>96.7%</h2>Hit@3 in Vietnamese<br><sub>30 paired EN/VI cases</sub></td>
-<td align="center"><h2>0</h2>critical safety misses<br><sub>English and Vietnamese</sub></td>
-<td align="center"><h2>401</h2>guideline chunks<br><sub>WHO · PH DOH · CDC</sub></td>
+<td align="center"><h2>0</h2>missed emergencies<br><sub>every pipeline, 90 cases x EN/VI</sub></td>
+<td align="center"><h2>75%</h2>exact urgency<br><sub>single agent + ontology, 95% CI 67-82</sub></td>
+<td align="center"><h2>$0.002</h2>per case<br><sub>about 4 s median</sub></td>
+<td align="center"><h2>97</h2>findings in the ontology<br><sub>54 rules, 11 age groups</sub></td>
 </tr>
 </table>
 
 <br>
 
-**[Live demo](https://d2bx3usq72976a.cloudfront.net)**  -  [How it works](#how-it-works)  -  [Vietnamese support](#vietnamese-support)  -  [Knowledge base](#knowledge-base)  -  [Results](#results)  -  [Architecture](#architecture)  -  [Run it](#run-it-locally)
+**[Live demo](https://d2bx3usq72976a.cloudfront.net)**  -  [What is new in 2.0](#what-is-new-in-20)  -  [How it works](#how-it-works)  -  [The ontology](#the-ontology-pedonto)  -  [Do the agents earn their cost?](#do-the-agents-earn-their-cost)  -  [MCP](#mcp-server)  -  [Run it](#run-it-locally)
 
 </div>
 
@@ -41,11 +43,12 @@
 
 ## What it does
 
-A parent describes symptoms in plain language. Pedix screens for emergencies first, finds the matching pediatric guidelines, reasons about the right level of care and answers in the parent's language with sources. The reasoning is shown live, step by step, so the answer is never a black box.
+A parent describes symptoms in plain language. Pedix screens for emergencies first, applies WHO IMCI triage rules, finds the matching pediatric guidelines, and answers in the parent's language with sources. If it needs more detail it asks up to three short yes/no questions on a card instead of a wall of text. The reasoning is shown live: an agent timeline and the exact chain *finding, rule, source* behind the urgency.
 
-- **Safety first:** a deterministic screen catches red flags before any model runs.
-- **Grounded:** answers come from WHO, Philippines DOH and CDC guidance, with citations.
-- **Bilingual:** English and Vietnamese end to end, including the safety rules.
+- **Safety first:** a deterministic screen reads the ontology and catches red flags before any model runs. No model call, no network.
+- **Rules are data, not prompts:** triage logic is encoded in a reviewed ontology (YAML, exported to OWL, SKOS and JSON-LD) and checked by tests.
+- **Only escalates:** a model can raise the urgency a rule computed, never lower it.
+- **Bilingual:** English and Vietnamese end to end, including negation ("khong sot", "no fever").
 
 > Pedix is a navigation aid, not a diagnosis. It never replaces a doctor.
 
@@ -55,41 +58,168 @@ A parent describes symptoms in plain language. Pedix screens for emergencies fir
 
 <br>
 
+## What is new in 2.0
+
+| Area | Pedix 1.x | Pedix 2.0 |
+|---|---|---|
+| Clinical backbone | ESI v4 logic written into a prompt | WHO IMCI rules in an ontology, evaluated by a Python rule engine |
+| Pipeline | One linear pipeline of 5 stages | LangGraph with 8 nodes: 4 LLM, 4 deterministic. The expensive nodes run only when needed |
+| Emergency screen | Keyword list plus a Haiku check | Ontology-driven, rule-based, no model call |
+| Questions to the parent | Many questions, free text | One card, at most 3 questions, yes / no / not sure, one Send |
+| Reasoning trace | Stage list | Agent timeline plus the ontology chain; chips open the knowledge-graph page |
+| Knowledge graph | none | `/ontology` explorer built from the same ontology (282 nodes) |
+| Interfaces | Web chat | Web chat and a read-only [MCP server](#mcp-server) with five tools |
+| Evaluation | Retrieval and EN/VI pairs | 90 labelled cases x EN/VI, four-way ablation with bootstrap confidence intervals |
+
+The 1.x pipeline is still there. `PEDIX_PIPELINE=legacy` (the default) keeps the old behaviour, so a deploy never changes anything until you opt in.
+
+<br>
+
+---
+
+<br>
+
 ## How it works
 
-<div align="center">
-<img src="docs/assets/pipeline_flow.svg" alt="Pipeline: safety screen, analysis, retrieval, reasoning, reflection, output" width="100%">
-</div>
+```mermaid
+flowchart LR
+    P([Parent message]) --> SG[Safety gate<br/>ontology, no model]
+    SG -- red flag --> C
+    SG --> IN[Intake<br/>LLM: age, symptoms]
+    IN -- needs detail --> AP[Ask parent<br/>card, max 3 questions]
+    AP --> IN
+    IN --> TR[Triage rules<br/>rule engine]
+    IN --> EV[Evidence<br/>vector + graph + rerank]
+    IN --> MS[Medication safety<br/>ontology]
+    TR --> D{Rule conclusive?}
+    EV --> D
+    MS --> D
+    D -- yes --> C[Communicator<br/>LLM: reply in parent's language]
+    D -- no --> R[Clinical reasoner<br/>LLM]
+    R -- urgent or unsure --> CR[Critic<br/>LLM, independent prompt]
+    R -- clear --> C
+    CR --> C
+```
 
-<br>
-
-<details>
-<summary><b>What each stage does</b></summary>
-
-<br>
-
-| Stage | Job | Technique |
+| Node | Kind | Job |
 |---|---|---|
-| 0 Safety screen | Stop and show an emergency card on red flags | Keyword match in every language, plus a Haiku check for ambiguous cases. Fails safe to *emergency* |
-| 1 Query analysis | Child's age and symptoms as structured data | Bedrock tool use (schema-guaranteed output) |
-| 2 Retrieval | Find the right guideline chunks | Age-filtered Qdrant search, then cross-encoder reranking |
-| 3 Reasoning | Pick a care pathway and urgency | Tool use with the ESI v4 triage logic in the prompt |
-| 4 Reflection | Is the answer complete? | If not, loop back to Stage 2 |
-| 5 Output | Warm, plain-language reply | Free text in the parent's language |
+| Safety gate | deterministic | Ontology danger signs, with negation ("no fever", "khong sot"). Emergency ends the run here |
+| Intake | LLM | Age and symptoms as structured data; pauses to ask the parent when something decisive is missing |
+| Triage rules | deterministic | Three-valued engine (present, absent, unknown) over the IMCI rules. Computes an urgency **floor** with the rule ids and sources behind it |
+| Evidence | deterministic | Age-filtered Qdrant search, expanded through the ontology graph, then cross-encoder reranking |
+| Medication safety | deterministic | Medicines that must not be given at home for this age or finding (never doses) |
+| Clinical reasoner | LLM | Runs only when the rules are not conclusive |
+| Critic | LLM | Second opinion with an independent prompt, runs only for urgent or uncertain cases |
+| Communicator | LLM | Warm, plain-language reply in the parent's language |
 
-</details>
+**Invariants the tests enforce**
 
-<details>
-<summary><b>Why it is built this way</b></summary>
+- The final urgency is never below the rule floor (property tests plus mutants).
+- A failed Reasoner returns at least *urgent*. A failed Critic marks the answer unverified and at least *soon*.
+- Rules are final only for *emergency* and *urgent* floors that a rule or an emergency sign actually produced.
+- A short clarification reply ("No, none of those") stays in the triage flow.
 
 <br>
 
-- **Deterministic first.** The part that must never fail (red flags) does not depend on a model's mood.
-- **Structured outputs.** Tool use means the pipeline gets valid JSON, not text to parse.
-- **Two-pass retrieval.** Fast vector search finds candidates, a slower cross-encoder picks the best.
-- **Reflection loop.** A cheap self-check catches thin answers before the parent sees them.
+---
 
-</details>
+<br>
+
+## The ontology (PedOnto)
+
+The ontology is the main component. The source of truth is hand-reviewed YAML in [`ontology/src/`](ontology/src/); everything else is generated from it.
+
+| Part | Count |
+|---|---|
+| Findings (symptoms and signs, EN and VI labels and synonyms) | 97 |
+| Danger signs | 13 |
+| Classifications (IMCI rows and Pedix-specific ones) | 51 |
+| Triage rules | 54 |
+| Assessment groups and age groups | 14 and 11 |
+| Medication cautions | 11 |
+| Evidence sources, each with a licence | 8 |
+
+```mermaid
+flowchart LR
+    Y[YAML source<br/>ontology/src] --> V[Validate<br/>schema + SHACL]
+    V --> O[OWL / SKOS<br/>JSON-LD / Turtle]
+    V --> G[NetworkX graph]
+    V --> E[Rule engine<br/>pedonto/engine.py]
+    V --> M[Concept matcher<br/>pedonto/matcher.py]
+    G --> UI[Knowledge-graph page]
+    E --> A[Agents]
+    M --> A
+    E --> MCP[MCP server]
+```
+
+What makes it more than a lookup table:
+
+- **Three-valued reasoning.** A rule fires only on what is known. "Not mentioned" is *unknown*, never *absent*, so the engine can say which question would change the answer.
+- **Age-aware thresholds.** One finding, several cut-offs (for example fast breathing at 60, 50 or 40 per minute by age band).
+- **Matcher with negation and tone marks.** 1,100+ phrase forms, Vietnamese tone-aware, hedges ("seems lethargic") stay present for danger signs.
+- **Quality gates.** 32 SPARQL competency questions, about 28 planted faults the SHACL shapes must catch, a differential test between the production engine and a simple reference evaluator, HPO ids verified against the HPO release.
+- **Provenance.** Every rule cites a source. WHO material is CC BY-NC-SA 3.0 IGO, so the ontology data carries that licence; see [`ontology/NOTICE.md`](ontology/NOTICE.md).
+
+Explore it in the app at `/ontology`, or read [`pedonto/README.md`](pedonto/README.md).
+
+<br>
+
+---
+
+<br>
+
+## Do the agents earn their cost?
+
+This project started from one doubt: *a single agent might be enough.* So the four designs were measured on the same 90 labelled cases, each in English and Vietnamese (180 runs per arm, with one follow-up turn when the app asks a question), with bootstrap 95% intervals.
+
+| Arm | Pipeline | What it is |
+|---|---|---|
+| A0 | `legacy` | Pedix 1.x: ESI-style prompt, linear stages |
+| A1 | `single_onto` | One LLM call on top of the ontology rules and evidence |
+| A2 | `graph_no_onto` | Multi-agent graph without the ontology |
+| A3 | `graph` | Multi-agent graph with the ontology (full 2.0) |
+
+**Measured so far** (full report with paired tests: [`scripts/reports/ablation.md`](scripts/reports/ablation.md))
+
+| Arm | Exact urgency | Under-triage | Missed emergencies | Median time | Cost per case | Status |
+|---|---|---|---|---|---|---|
+| A1 | **75.0%** [67, 82] | 9.4% | **0** | **4.1 s** | **$0.0022** | clean run |
+| A3 | 71.2% [62, 80] | 3.8% | **0** | 11.0 s | $0.0101 | preliminary, part of the run hit the model quota |
+| A0, A2 | | | 0 | | | re-run pending (quota) |
+
+Findings that already hold:
+
+- **The ontology matters.** On the cases both graph variants answered cleanly, adding the ontology raised exact urgency by 25 points (95% CI 8 to 46).
+- **A single agent on top of the ontology is very strong.** Its accuracy is statistically the same as the full graph (difference -2.5 points, CI -13 to +8) at about a fifth of the cost and less than half the time.
+- **No pipeline missed an emergency.** The rule floor and the only-escalate invariant hold in every run.
+- **Open question:** the graph may under-triage less (6.9 points lower, CI -13 to -1 over all runs), but the effect is not confirmed on runs free of model-quota failures (CI -15 to +3). It is the one place where multiple agents might pay for themselves, and the clean re-run will decide it.
+
+This table will be updated when the re-run is done. Numbers from runs that hit the model quota are not quoted as results, and the report flags them automatically.
+
+<br>
+
+---
+
+<br>
+
+## MCP server
+
+The deterministic part of Pedix is also available as a [Model Context Protocol](https://modelcontextprotocol.io) server, so any MCP client (Claude Desktop, an IDE, your own agent) can use the rule engine without the web app. It needs no keys, no network and no model, and every tool is read-only.
+
+| Tool | What it returns |
+|---|---|
+| `triage_assess` | Urgency floor, the rules and sources behind it, and the next questions that could change it |
+| `search_concepts` | Ontology concepts matching a phrase, EN or VI |
+| `explain_concept` | A concept with its parents, rules and sources |
+| `medicine_cautions` | Medicines to avoid at home for an age or finding |
+| `ontology_info` | Version, counts, licences |
+
+```bash
+pip install -r mcp_server/requirements.txt
+python -m mcp_server              # stdio
+```
+
+Client configuration snippets are on the welcome page (`/#mcp`) and in [`mcp_server/README.md`](mcp_server/README.md).
 
 <br>
 
@@ -99,25 +229,24 @@ A parent describes symptoms in plain language. Pedix screens for emergencies fir
 
 ## Vietnamese support
 
-Pedix thinks in English and speaks the parent's language. The knowledge base is English, so retrieval and clinical reasoning stay anchored to English evidence, while everything the parent reads is written in Vietnamese or English.
+Pedix thinks in English and speaks the parent's language. The knowledge base is English, so retrieval and clinical reasoning stay anchored to English evidence, while everything the parent reads is Vietnamese or English.
 
 - **Switch or auto-detect:** an EN | VI switcher in the top bar, or detection from the message.
 - **Safety works without accents:** a parent typing `be sot 39 do` is still screened.
 - **Right emergency number:** 115 for Vietnamese, 911 for English.
-- **Whole UI translated,** including the live reasoning trace.
+- **Whole UI translated,** including the reasoning trace.
 
 <details>
 <summary><b>Design decisions and how language drift is prevented</b></summary>
 
 <br>
 
-- Stage 0 runs **every** language pack on every message, so it never depends on language detection being right.
-- Accent-insensitive, whole-word matching; a Haiku check resolves collisions such as *ngất* (fainted) vs *ngạt* (stuffy nose).
-- The English search summary is produced inside the existing Stage 1 call, so there is no extra translation call.
-- Catalog parity tests (backend and frontend) fail if one language gets a key the other lacks.
-- Measured token ratio Vietnamese/English is about 1.36, which led to retuned token budgets.
+- The safety gate runs **every** language on every message, so it never depends on language detection being right.
+- The matcher compares with tone marks when the message has them and folds them only for messages typed without. Without this, *non* (premature) and *nôn* (vomit) collide.
+- The English search summary is produced inside the intake call, so there is no extra translation call.
+- Catalogue parity tests (backend and frontend) fail if one language gets a key the other lacks.
 
-Full design, results and "add a language" guide: [`docs/multilingual.md`](docs/multilingual.md)
+Full design and "add a language" guide: [`docs/multilingual.md`](docs/multilingual.md)
 
 </details>
 
@@ -135,7 +264,7 @@ Full design, results and "add a language" guide: [`docs/multilingual.md`](docs/m
 
 <br>
 
-Every document must be declared in [`ingestion/sources.yaml`](ingestion/sources.yaml) with its license before it can be ingested. The gate is fail-closed: an unknown license blocks any new source. Documents ingested before the gate existed are marked `legacy` and are being reviewed one by one.
+Every document must be declared in [`ingestion/sources.yaml`](ingestion/sources.yaml) with its licence before it can be ingested. The gate fails closed: an unknown licence blocks a new source. Chunks can also carry ontology concept tags (`ingestion/concept_tagger.py`) so the graph retriever can search by concept as well as by vector.
 
 | Source | Chunks | License |
 |---|---|---|
@@ -144,58 +273,7 @@ Every document must be declared in [`ingestion/sources.yaml`](ingestion/sources.
 | CDC (5 pages: hand-foot-mouth, chickenpox, scarlet fever, impetigo) | 24 | public domain with conditions |
 | Short condition summaries | 11 | legacy, provenance under review |
 
-<details>
-<summary><b>Ingestion v2 details</b></summary>
-
-<br>
-
-- **Registry + gate:** `registry.py` reads `sources.yaml` and refuses sources without a verified license and attribution.
-- **Stable ids:** document ids are `uuid5(source_id:version)`, so re-ingesting replaces rather than duplicates.
-- **Dedup:** exact and near-duplicate chunks are removed (`dedup.py`).
-- **Multi-label age groups** let one chunk serve several age filters.
-- **Tools:** `scripts/kb_stats.py` (counts per source) and `scripts/debug_retrieval.py` (why a chunk ranked where it did).
-
-</details>
-
-<br>
-
----
-
-<br>
-
-## Results
-
-All numbers come from the committed result files in [`scripts/eval_results/`](scripts/eval_results/).
-
-**Retrieval on 25 clinical cases**
-
-| Hit@1 | Hit@3 | Age-filter compliance |
-|---|---|---|
-| 84.0% | **100%** | **100%** |
-
-**English vs Vietnamese on 30 paired cases**
-
-| Metric | EN | VI |
-|---|---|---|
-| Critical safety misses | **0** | **0** |
-| Retrieval Hit@3 | 96.6% | **96.7%** |
-| Urgency within one level of expected | 93.1% | **93.3%** |
-| Reply in the right language | 100% | 100% |
-| Output tokens per case (mean) | 698 | 954 |
-
-<details>
-<summary><b>What the evaluation changed</b></summary>
-
-<br>
-
-- Stage 3 token budget raised from 600 to 1000: replies were being cut off.
-- Vietnamese token scale tuned from 1.7 down to 1.5 after measuring.
-- The Haiku context check now retries once before failing safe, after one transient timeout.
-- Two missing keywords found by the paired cases were added after owner review.
-
-Known limits: exact urgency match is about 50% in both languages (the model errs toward over-triage, the safe direction); the admin analytics page and server error strings are still English.
-
-</details>
+Retrieval on 25 clinical cases: Hit@1 84.0%, **Hit@3 100%**, age-filter compliance 100%. Vietnamese Hit@3 on 30 paired cases: 96.7%.
 
 <br>
 
@@ -211,9 +289,9 @@ Known limits: exact urgency match is about 50% in both languages (the model errs
 
 <br>
 
-**Live:** https://d2bx3usq72976a.cloudfront.net · Health check: https://d2bx3usq72976a.cloudfront.net/api/health
+**Live:** https://d2bx3usq72976a.cloudfront.net  -  health check: https://d2bx3usq72976a.cloudfront.net/api/health
 
-Infrastructure details: [`docs/cloud_setup.md`](docs/cloud_setup.md)
+Infrastructure: [`docs/cloud_setup.md`](docs/cloud_setup.md). What to change to turn on 2.0 on the server: [`docs/deploy_v2.md`](docs/deploy_v2.md).
 
 <br>
 
@@ -244,6 +322,7 @@ pip install -r requirements.txt
 python run_ingestion.py --list-sources            # registry + license gate status
 python run_ingestion.py --source-id <source_id> --dry-run   # preview chunks
 python run_ingestion.py --source-id <source_id>             # ingest one source
+python concept_tagger.py                          # optional: dry run of ontology concept tags
 ```
 
 On an empty Qdrant, ingest each listed source. Sources marked `legacy` are already in the author's database and must not be re-ingested there.
@@ -260,10 +339,11 @@ cd backend
 python -m venv venv && venv\Scripts\activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+cd .. && python -m ontology.build                 # generates ontology/dist (git-ignored)
+cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Check `http://localhost:8000/api/health`. Always run **one worker**: the streaming endpoint keeps pending requests in process memory.
+Set `PEDIX_PIPELINE=graph` in `.env` to use the multi-agent pipeline (default `legacy`; `single_onto` is the cheap, fast option). Check `http://localhost:8000/api/health`. Always run **one worker**: the streaming endpoint and the paused clarification card keep state in process memory.
 
 </details>
 
@@ -290,11 +370,13 @@ npm run dev        # http://localhost:5173
 
 | What | Command | Needs |
 |---|---|---|
-| Backend unit tests (about 240) | `cd backend && pytest tests -q` | nothing external |
+| Backend, ontology, agents, MCP (about 1,230 tests) | `PYTHONPATH=.:backend python -m pytest backend/tests -q` | nothing external |
 | Frontend tests | `cd frontend && npm test` | nothing external |
 | Retrieval only | `python scripts/eval_rag.py --retrieval-only` | Qdrant |
-| Full triage evaluation | `python scripts/eval_rag.py` | Qdrant + Bedrock (costs money) |
-| EN vs VI paired evaluation | `python scripts/eval_vi.py` | Qdrant + Bedrock (costs money) |
+| End-to-end triage evaluation of one pipeline | `PEDIX_PIPELINE=graph python scripts/eval_e2e.py` | Qdrant + Bedrock (costs money) |
+| Ablation report from four result files | `python scripts/ablation_report.py A0=<json> A1=<json> A2=<json> A3=<json>` | nothing external |
+
+`eval_e2e.py` checks that Qdrant is reachable before it spends anything, and stops a run early when too many model calls fail, so a quota problem cannot pass as a result.
 
 <br>
 
@@ -305,20 +387,26 @@ npm run dev        # http://localhost:5173
 ## Repository map
 
 ```text
-backend/       FastAPI app: agent stages, guardrails, localization, auth, RAG
-frontend/      React + Vite UI, react-i18next catalogs (EN, VI)
-ingestion/     sources.yaml, license gate, chunking, dedup, embedding
-scripts/       evaluation harnesses, test cases, results, KB tools
+ontology/      PedOnto: YAML source, schema, SHACL shapes, builds (OWL, SKOS, JSON-LD, graph)
+pedonto/       runtime: concept matcher, three-valued rule engine, graph queries
+backend/       FastAPI app, LangGraph workflow (backend/workflow), legacy stages, RAG, localization
+mcp_server/    read-only MCP server over the ontology and rule engine
+frontend/      React + Vite UI: chat, agent timeline, clarification card, ontology explorer, welcome page
+ingestion/     sources.yaml, licence gate, chunking, dedup, embedding, concept tagger
+scripts/       evaluation harnesses, labelled cases, results, ablation report
 common/        shared text normalisation, age parsing, embedder
-docs/          setup, cloud setup, multilingual design, README figures
+docs/          setup, cloud setup, 2.0 deploy notes, multilingual design, README figures
 ```
 
 | Document | What is inside |
 |---|---|
 | [`docs/setup.md`](docs/setup.md) | Local setup and AWS configuration |
+| [`docs/deploy_v2.md`](docs/deploy_v2.md) | Turning on the 2.0 pipeline on the server, rollback |
 | [`docs/multilingual.md`](docs/multilingual.md) | EN + VI design, results, adding a language |
 | [`docs/cloud_setup.md`](docs/cloud_setup.md) | Deployed infrastructure |
+| [`ontology/NOTICE.md`](ontology/NOTICE.md) | Sources and licences of the ontology data |
+| [`scripts/reports/ablation.md`](scripts/reports/ablation.md) | Full four-way comparison |
 
 <br>
 
-<div align="center"><sub>Pedix is a personal project. Licensed under the terms in <a href="LICENSE">LICENSE</a>.</sub></div>
+<div align="center"><sub>Pedix is a personal project. Code is licensed under <a href="LICENSE">LICENSE</a>; ontology data adapted from WHO material is CC BY-NC-SA 3.0 IGO.</sub></div>
