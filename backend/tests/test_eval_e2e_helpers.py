@@ -217,3 +217,9 @@ def test_meter_records_failed_calls(monkeypatch):
 def test_summarize_counts_call_errors():
     s = e2e.summarize([_row(llm_call_errors=2), _row()])
     assert s["llm_call_errors"] == 2
+
+
+def test_throttle_share_counts_runs_with_a_failed_model_call():
+    assert e2e.throttle_share([]) == 0.0
+    rows = [{"llm_call_errors": 0}, {"llm_call_errors": 3}, {}, {"llm_call_errors": 1}]
+    assert e2e.throttle_share(rows) == 0.5

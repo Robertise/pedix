@@ -348,6 +348,26 @@ async def run_one(agent, case, lang: str, meter: UsageMeter, prices, followup: b
     return out
 
 
+THROTTLE_MIN_RUNS = 12
+
+
+def throttle_share(rows: Sequence[Dict[str, Any]]) -> float:
+    """Share of runs in which at least one model call failed (throttling, timeout...)."""
+    return 0.0 if not rows else sum(1 for r in rows if r.get("llm_call_errors")) / len(rows)
+
+
+def qdrant_problem() -> Optional[str]:
+    """None when Qdrant answers and holds the knowledge base; otherwise why not. A graph run with Qdrant down does not
+    fail: the Evidence node falls back to no evidence, so the numbers would silently describe a different system."""
+    try:
+        from rag.qdrant_client import get_qdrant_manager
+        mgr = get_qdrant_manager()
+        count = mgr.client.count(collection_name=mgr.collection_name).count
+    except Exception as exc:  # noqa: BLE001 - any failure means "do not trust this run"
+        return f"Qdrant is not reachable ({type(exc).__name__}: {exc})"
+    return None if count > 0 else f"the Qdrant collection '{mgr.collection_name}' is empty"
+
+
 def build_agent():
     """create_agent() with DynamoDB replaced by in-memory fakes."""
     from agent.orchestrator import create_agent
@@ -471,6 +491,13 @@ async def main_async(args) -> int:
         print(f"STOP: expected {expected_class}.")
         return 1
 
+    if not args.no_qdrant_check:
+        problem = qdrant_problem()
+        if problem:
+            print(f"STOP: {problem}\n      Start it with `docker compose up -d qdrant` (or pass --no-qdrant-check to run "
+                  "without guideline retrieval on purpose; the report then says so).")
+            return 1
+
     rows: List[Dict[str, Any]] = []
     spent = 0.0
     for i, case in enumerate(cases, 1):
@@ -480,6 +507,12 @@ async def main_async(args) -> int:
                       "split": case.split, "tags": list(case.tags)})
             rows.append(r)
             spent += r["cost_usd"]
+            failed_share = throttle_share(rows)
+            if args.max_failed_share and len(rows) >= THROTTLE_MIN_RUNS and failed_share > args.max_failed_share:
+                print(f"STOP: {100 * failed_share:.0f}% of the first {len(rows)} runs had failed model calls (limit "
+                      f"{100 * args.max_failed_share:.0f}%). The numbers would measure the Bedrock quota, not the pipeline. "
+                      "Raise the Haiku quota or use a larger --delay-s, then start again. (--max-failed-share 0 disables this check.)")
+                return 1
             if args.delay_s:
                 await asyncio.sleep(args.delay_s)
             if r.get("error"):
@@ -502,6 +535,7 @@ async def main_async(args) -> int:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "label": args.label,
         "pipeline": pipeline,
+        "qdrant_checked": not args.no_qdrant_check,
         "stage0": stage0_class,
         "git": git_info(),
         "prices_usd_per_1m": {"input": args.price_in, "output": args.price_out, "verified": False},
@@ -526,6 +560,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--label", default="A0", help="config label stored in the report (A0, A1, ...)")
     p.add_argument("--stage0", choices=["legacy", "ontology"], default=None,
                    help="Stage 0 implementation (sets PEDIX_STAGE0 for this run; default: the environment, then ontology). Use legacy to reproduce A0")
+    p.add_argument("--max-failed-share", type=float, default=0.25,
+                   help="stop when more than this share of runs (after the first 12) had a failed model call; 0 = never stop")
+    p.add_argument("--no-qdrant-check", action="store_true",
+                   help="run even if Qdrant is down (no guideline retrieval: only for deliberate no-evidence runs)")
     p.add_argument("--pipeline", choices=["legacy", "single_onto", "graph_no_onto", "graph"], default=None,
                    help="answering pipeline (sets PEDIX_PIPELINE for this run): legacy A0, single_onto A1, "
                         "graph_no_onto A2, graph A3")
