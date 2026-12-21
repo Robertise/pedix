@@ -179,22 +179,25 @@ This project started from one doubt: *a single agent might be enough.* So the fo
 | A2 | `graph_no_onto` | Multi-agent graph without the ontology |
 | A3 | `graph` | Multi-agent graph with the ontology (full 2.0) |
 
-**Measured so far** (full report with paired tests: [`scripts/reports/ablation.md`](scripts/reports/ablation.md))
+**Measured so far** (full report with per-language metrics and paired tests: [`scripts/reports/ablation.md`](scripts/reports/ablation.md))
 
-| Arm | Exact urgency | Under-triage | Missed emergencies | Median time | Cost per case | Status |
-|---|---|---|---|---|---|---|
-| A1 | **75.0%** [67, 82] | 9.4% | **0** | **4.1 s** | **$0.0022** | clean run |
-| A3 | 71.2% [62, 80] | 3.8% | **0** | 11.0 s | $0.0101 | preliminary, part of the run hit the model quota |
-| A0, A2 | | | 0 | | | re-run pending (quota) |
+| Arm | Answered | Exact (all cases) | Exact (answered only) | Under-triage | Missed emergencies | Median time (first reply) | Cost per case | Status |
+|---|---|---|---|---|---|---|---|---|
+| A0 | 77/180 | 27.8% [19, 37] | 64.9% [51, 77] | 0 | **0** | 6.8 s (3.2 s) | $0.0128 | clean run (`d8fa9eb`) |
+| A1 | — | — | — | — | — | — | — | pending (`A1` later; prior clean run was 75.0% [67, 82], $0.0022, 4.1 s) |
+| A2 | 174/180 | 38.3% [29, 48] | 39.7% [30, 49] | 5 | **0** | 9.5 s (1.7 s) | $0.0096 | clean run (`d8fa9eb`) |
+| A3 | 167/180 | 60.0% [51, 69] | 64.7% [55, 74] | 8 | **0** | 8.0 s (6.8 s) | $0.0111 | **provisional** (27 `llm_call_errors` in 13 runs; git `098ce95` != `d8fa9eb`) |
+
+On the **74 shared `(case, lang)` runs answered by A0, A2, and A3** (47 EN, 27 VI): exact urgency is A0 **67.6%** [54, 80], A2 **59.5%** [45, 72], and A3 **73.0%** [60, 85] (**provisional**; 72 of the 74 have zero `llm_call_errors` in all three arms).
 
 Findings that already hold:
 
-- **The ontology matters.** On the cases both graph variants answered cleanly, adding the ontology raised exact urgency by 25 points (95% CI 8 to 46).
-- **A single agent on top of the ontology is very strong.** Its accuracy is statistically the same as the full graph (difference -2.5 points, CI -13 to +8) at about a fifth of the cost and less than half the time.
-- **No pipeline missed an emergency.** The rule floor and the only-escalate invariant hold in every run.
-- **Open question:** the graph may under-triage less (6.9 points lower, CI -13 to -1 over all runs), but the effect is not confirmed on runs free of model-quota failures (CI -15 to +3). It is the one place where multiple agents might pay for themselves, and the clean re-run will decide it.
+- **The ontology matters (even provisionally).** Comparing A2 to A3 (provisional), adding the ontology raised exact urgency by **+24.7 points** (95% CI 14 to 35, 166 shared answered runs; **+25.8 points**, CI 14 to 37 on the 155 runs clean in both).
+- **No pipeline missed an emergency.** The rule floor and the only-escalate invariant hold in every run across A0, A2, and A3 (and the prior A1 run).
+- **Answering rate changes headline accuracy.** A0 answers only 77/180 cases (leaving 103 clarifications), so its answered-only exact rate (64.9%) looks high while exact-on-all is 27.8%. Use the paired view in [`scripts/reports/ablation.md`](scripts/reports/ablation.md) to compare arms on identical cases.
+- **Open question:** comparing the full multi-agent graph (A3) against the single agent + ontology (A1) awaits the clean A3 rerun (13 Bedrock-throttled pairs) and the A1 run on the same commit (`d8fa9eb`).
 
-This table will be updated when the re-run is done. Numbers from runs that hit the model quota are not quoted as results, and the report flags them automatically.
+A3 numbers above are marked **provisional** and will be updated once the 13 throttled A3 case/lang pairs and A1 are re-run on the same commit.
 
 <br>
 

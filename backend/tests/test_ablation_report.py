@@ -8,14 +8,17 @@ import pytest
 from scripts import ablation_report as ab
 
 
-def row(case, lang="en", exact=True, under=False, over=False, errors=0, answered=True, lat=5.0):
+def row(case, lang="en", exact=True, under=False, over=False, errors=0, answered=True, lat=5.0, first_lat=2.0, critical=False, cost=0.002):
     return {"id": case, "lang": lang, "answered": answered, "error": None, "urgency_exact": exact, "urgency_adjacent": True,
-            "under_triage": under, "over_triage": over, "critical_miss": False, "latency_s": lat, "llm_calls": 1,
-            "llm_call_errors": errors, "cost_usd": 0.002}
+            "under_triage": under, "over_triage": over, "critical_miss": critical, "latency_s": lat, "latency_first_s": first_lat,
+            "llm_calls": 1, "llm_call_errors": errors, "cost_usd": cost}
 
 
-def arm(rows, name="X", pipeline="graph"):
-    return {"meta": {"label": name, "pipeline": pipeline, "stage0": "OntologyScreen", "total_cost_usd": 1.0}, "rows": rows, "path": f"{name}.json"}
+def arm(rows, name="X", pipeline="graph", git=None):
+    meta = {"label": name, "pipeline": pipeline, "stage0": "OntologyScreen", "total_cost_usd": 1.0}
+    if git is not None:
+        meta["git"] = git
+    return {"meta": meta, "rows": rows, "path": f"{name}.json"}
 
 
 def cases(n, **kw):
@@ -107,3 +110,88 @@ def test_main_writes_the_report(tmp_path):
     assert ab.main([f"A={tmp_path / 'a.json'}", f"B={tmp_path / 'b.json'}", "--out", str(out), "--boot", "100"]) == 0
     assert out.read_text(encoding="utf-8").startswith("# Ablation")
     assert ab.main(["nolabel"]) == 2
+
+
+def test_summarise_reports_answered_vs_all_and_all_row_latencies():
+    rows = [
+        row("c1", exact=True, answered=True, lat=1.0, first_lat=0.5, cost=0.01),
+        row("c2", exact=False, under=True, answered=True, lat=3.0, first_lat=1.5, cost=0.02),
+        row("c3", exact=False, answered=False, lat=9.0, first_lat=4.5, cost=0.03),
+        row("c4", exact=False, answered=False, lat=11.0, first_lat=5.5, cost=0.04),
+    ]
+    s = ab.summarise(rows, boot=200, seed=1)
+    assert s["runs"] == 4 and s["answered"] == 2
+    assert s["exact"] == pytest.approx(50.0)          # 1 / 2 answered
+    assert s["exact_all"] == pytest.approx(25.0)      # 1 / 4 all cases
+    assert s["under_pct"] == pytest.approx(50.0)      # 1 / 2 answered
+    assert s["under_all_pct"] == pytest.approx(25.0)  # 1 / 4 all cases
+    assert s["over"] == 0 and s["under"] == 1 and s["critical"] == 0
+    # Latencies and cost are computed across ALL rows (1, 3, 9, 11), not just answered (1, 3)
+    assert s["p50"] == pytest.approx(6.0)
+    assert s["p95"] == pytest.approx(ab.percentile([1.0, 3.0, 9.0, 11.0], 0.95))
+    assert s["first_p50"] == pytest.approx(3.0)
+    assert s["cost"] == pytest.approx(0.025)
+
+
+def test_summarise_handles_zero_answered_runs():
+    rows = [row("c1", answered=False, exact=False, lat=8.0, first_lat=4.0)]
+    s = ab.summarise(rows, boot=100, seed=1)
+    assert s["runs"] == 1 and s["answered"] == 0
+    assert s["exact"] is None and s["exact_all"] == pytest.approx(0.0)
+    assert s["p50"] == pytest.approx(8.0) and s["first_p50"] == pytest.approx(4.0)
+
+
+def test_shared_answered_keys_and_paired_subset_use_identical_cases():
+    a0 = arm([row("c1", "en", exact=True), row("c1", "vi", exact=False), row("c2", "en", answered=False), row("c3", "en", exact=True)], "A0")
+    a2 = arm([row("c1", "en", exact=False, over=True), row("c1", "vi", exact=True), row("c2", "en", exact=True), row("c3", "en", exact=True)], "A2")
+    a3 = arm([row("c1", "en", exact=True), row("c1", "vi", exact=True, errors=1), row("c2", "en", exact=True), row("c3", "en", answered=False)], "A3")
+
+    keys = ab.shared_answered_keys({"A0": a0["rows"], "A2": a2["rows"], "A3": a3["rows"]}, require_clean=False)
+    assert keys == [("c1", "en"), ("c1", "vi")]
+
+    clean_keys = ab.shared_answered_keys({"A0": a0["rows"], "A2": a2["rows"], "A3": a3["rows"]}, require_clean=True)
+    assert clean_keys == [("c1", "en")]
+
+    shared, summaries = ab.paired_subset({"A0": a0, "A2": a2, "A3": a3}, boot=100, seed=1, require_clean=False)
+    assert shared == [("c1", "en"), ("c1", "vi")]
+    assert summaries["A0"]["runs"] == 2 and summaries["A0"]["exact"] == pytest.approx(50.0)
+    assert summaries["A2"]["runs"] == 2 and summaries["A2"]["exact"] == pytest.approx(50.0) and summaries["A2"]["over"] == 1
+    assert summaries["A3"]["runs"] == 2 and summaries["A3"]["exact"] == pytest.approx(100.0)
+
+
+def test_arm_statuses_marks_provisional_for_errors_and_git_sha_mismatch():
+    # Minority sha + llm_call_errors > 0 (even below THROTTLED_SHARE=10%)
+    a0 = arm(cases(10), "A0", git={"sha": "aaa1111", "dirty": False})
+    a2 = arm(cases(10), "A2", git={"sha": "aaa1111", "dirty": False})
+    a3_rows = cases(10)
+    a3_rows[0]["llm_call_errors"] = 2  # 1/20 = 5% (< 10% THROTTLED_SHARE)
+    a3 = arm(a3_rows, "A3", git={"sha": "bbb2222", "dirty": True})
+
+    st = ab.arm_statuses({"A0": a0, "A2": a2, "A3": a3})
+    assert st["A0"]["provisional"] is False and st["A0"]["label"] == "clean"
+    assert st["A2"]["provisional"] is False and st["A2"]["label"] == "clean"
+    assert st["A3"]["provisional"] is True and st["A3"]["label"] == "provisional"
+    assert st["A3"]["llm_call_errors"] == 2 and st["A3"]["sha_mismatch"] is True
+
+    # Two-arm SHA tie marks both provisional
+    tied = ab.arm_statuses({"A": arm(cases(2), "A", git={"sha": "111"}), "B": arm(cases(2), "B", git={"sha": "222"})})
+    assert tied["A"]["provisional"] is True and tied["B"]["provisional"] is True
+
+
+def test_build_report_includes_per_language_paired_view_and_provisional_marker():
+    a0 = arm([row("c1", "en", exact=True), row("c1", "vi", answered=False, exact=False)], "A0", git={"sha": "aaa"})
+    a2 = arm([row("c1", "en", exact=False, over=True), row("c1", "vi", exact=True)], "A2", git={"sha": "aaa"})
+    a3 = arm([row("c1", "en", exact=True), row("c1", "vi", exact=True, errors=1)], "A3", git={"sha": "bbb"})
+
+    text = ab.build_report({"A0": a0, "A2": a2, "A3": a3}, boot=100, seed=1)
+    assert "## Per language (all cases per language)" in text
+    assert "Exact (all) %" in text and "Exact (ans) %" in text and "First-reply p50 s" in text
+    assert "## Paired view: cases answered by all arms (1 shared runs (1 EN, 0 VI))" in text
+    assert "| A3 | provisional |" in text
+    assert "| A0 | clean |" in text
+
+
+def test_load_preserves_git_metadata(tmp_path):
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps({"label": "A0", "pipeline": "legacy", "git": {"sha": "d8fa9eb", "dirty": True}, "details": [row("a")]}), encoding="utf-8")
+    assert ab.load(p)["meta"]["git"] == {"sha": "d8fa9eb", "dirty": True}
