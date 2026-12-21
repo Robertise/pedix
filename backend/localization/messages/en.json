@@ -46,7 +46,7 @@
   "flag_not_feeding_newborn_action": "Seek emergency paediatric care immediately.",
   "flag_ontology_emergency_reason": "Emergency warning sign reported: {sign}",
   "flag_ontology_emergency_action": "Go to the nearest Pediatric Emergency Department immediately, or call emergency services ({emergency_number}).",
-  "clarify_item_question": "Does your child have {symptom}?",
+  "clarify_item_question": "Does your child have this sign: {symptom}?",
   "clarify_item_options": [
     "Yes",
     "No",

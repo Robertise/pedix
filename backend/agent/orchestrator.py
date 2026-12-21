@@ -955,3 +955,14 @@ def create_agent() -> PedixAgent:
     from workflow.factory import wrap_for_pipeline
 
     return wrap_for_pipeline(legacy, qdrant=qdrant_mgr, bedrock=bedrock)
+
+
+_agent_singleton = None
+
+
+def get_agent():
+    """Return the process-wide agent singleton so /chat and /chat/stream share one MemorySaver."""
+    global _agent_singleton
+    if _agent_singleton is None:
+        _agent_singleton = create_agent()
+    return _agent_singleton

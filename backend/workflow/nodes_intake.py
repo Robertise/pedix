@@ -32,7 +32,20 @@ logger = logging.getLogger(__name__)
 
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 SEVERITY = {PRESENT: 0, UNKNOWN: 1, ABSENT: 2}
-MAX_LLM_QUESTIONS = 3   # only the no-ontology variant (A2): its questions come from the model, not from the rule engine
+MAX_QUESTIONS = 3       # ontology clarification card cap: concise, parent-friendly screen
+MAX_LLM_QUESTIONS = 3   # no-ontology variant (A2): questions come from the model, not the rule engine
+FONTANELLE_CLOSED_DAYS = 540  # ~18 months: do not ask toddler/preschool parents about a bulging soft spot
+REDUNDANT_WITH = {
+    "PO:ds_unconscious": "PO:ds_lethargic",
+    "PO:ds_not_breathing": "PO:ds_severe_respiratory_distress",
+    "PO:fd_not_eating": "PO:ds_unable_to_feed",
+}
+GDS_PRIORITY = {
+    "PO:ds_unable_to_feed": 0,
+    "PO:ds_lethargic": 1,
+    "PO:ds_vomits_everything": 2,
+    "PO:ds_convulsions": 3,
+}
 INTAKE_MAX_TOKENS = 700
 
 INTAKE_SYSTEM = """You are the intake step of a pediatric triage assistant. A parent describes a sick child, in English or Vietnamese.
@@ -135,18 +148,109 @@ def clean_llm_findings(raw: Any, valid: set[str]) -> dict[str, str]:
     return out
 
 
-def pick_questions(assessment, onto, lang: str) -> list[dict[str, Any]]:
-    """Every finding whose answer could raise the urgency, most serious first.
+def _symptom_linked_findings(onto, findings: dict[str, str] | None) -> set[str]:
+    """Unknown findings directly tied to an already-present symptom (more specific sub-finding or co-required rule)."""
+    present = {k for k, v in (findings or {}).items() if v == PRESENT and k in onto}
+    if not present:
+        return set()
+    expanded = set(present)
+    for k in list(present):
+        expanded |= set(onto.ancestors(k))
+    linked: set[str] = set()
+    for rec in onto.by_type("Finding", "DangerSign"):
+        if set(rec.subClassOf) & present:
+            linked.add(rec.id)
+    for rule in onto.by_type("TriageRule"):
+        req_all = set(rule.requiresAll)
+        if req_all & expanded and len(req_all) > 1:
+            linked |= (req_all - expanded)
+    return linked
 
-    There is no cap: the parent may answer any of them, none are required, and an unanswered one stays "unknown"
-    for the rule engine (the card in the UI scrolls and lets the parent skip)."""
-    template = get_locale(lang).t
-    chosen = sorted(assessment.questions, key=lambda q: (routing.rank(q.raises_to), q.finding))
+
+def pick_questions(
+    assessment,
+    onto,
+    lang: str,
+    *,
+    findings: dict[str, str] | None = None,
+    max_questions: int = MAX_QUESTIONS,
+) -> list[dict[str, Any]]:
+    """Select at most `max_questions` high-impact, non-redundant findings, ordered most serious first.
+
+    Prioritizes:
+      1. Direct follow-ups to symptoms the parent already reported (up to 1 slot when available),
+      2. Standalone, parent-reported WHO IMCI general danger signs over exam-guided / multi-finding items,
+      3. Age appropriateness (skips bulging fontanelle once the anterior fontanelle has closed, >=18m)
+         and avoids asking near-duplicate pairs on the same short card.
+    """
+    if not assessment.questions or max_questions <= 0:
+        return []
+    linked = _symptom_linked_findings(onto, findings)
+
+    def sort_key(q):
+        rec = onto.get(q.finding)
+        is_gds = bool(getattr(rec, "generalDangerSign", False))
+        return (
+            routing.rank(q.raises_to),
+            0 if q.finding in linked else 1,
+            1 if q.needs_others else 0,
+            0 if is_gds else 1,
+            0 if q.observability == "reported" else 1,
+            GDS_PRIORITY.get(q.finding, 9),
+            -len(q.because),
+            q.finding,
+        )
+
+    ranked = sorted(assessment.questions, key=sort_key)
+    chosen = []
+    chosen_ids: set[str] = set()
+    deferred = []
+
+    def eligible(q) -> bool:
+        if q.finding == "PO:ds_bulging_fontanelle" and getattr(assessment, "age_days", 0) >= FONTANELLE_CLOSED_DAYS:
+            return False
+        twin = REDUNDANT_WITH.get(q.finding)
+        if twin and twin in chosen_ids:
+            return False
+        return True
+
+    # Reserve 1 slot for a symptom-specific follow-up if one exists (even if its urgency rank is urgent/soon)
+    linked_candidates = [q for q in ranked if q.finding in linked and not q.needs_others and eligible(q)]
+    reserved = linked_candidates[0] if linked_candidates and max_questions >= 2 else None
+    top_cap = max_questions - (1 if reserved else 0)
+
+    for q in ranked:
+        if reserved and q.finding == reserved.finding:
+            continue
+        if not eligible(q):
+            deferred.append(q)
+            continue
+        chosen.append(q)
+        chosen_ids.add(q.finding)
+        if len(chosen) >= top_cap:
+            break
+
+    if reserved and reserved.finding not in chosen_ids:
+        chosen.append(reserved)
+        chosen_ids.add(reserved.finding)
+
+    for q in deferred:
+        if len(chosen) >= max_questions:
+            break
+        if q.finding not in chosen_ids:
+            chosen.append(q)
+            chosen_ids.add(q.finding)
+
+    chosen.sort(key=lambda q: (routing.rank(q.raises_to), GDS_PRIORITY.get(q.finding, 9), q.finding))
+
+    locale = get_locale(lang)
+    template = locale.t
+    options = locale.tl("clarify_item_options")
     items = []
     for q in chosen:
         label = onto.label(q.finding, lang if lang in ("en", "vi") else "en")
         items.append({"id": q.finding, "question": template("clarify_item_question", symptom=label), "symptom": label,
-                      "options": get_locale(lang).tl("clarify_item_options"), "raises_to": q.raises_to})
+                      "options": options, "raises_to": q.raises_to})
     return items
 
 
@@ -283,7 +387,7 @@ def make_intake(deps: Deps, *, use_llm: bool = True):
             else:
                 assessment = deps.engine.assess(age, findings, measurements)
                 if assessment.urgency is None and assessment.questions:
-                    items = pick_questions(assessment, deps.onto, lang)
+                    items = pick_questions(assessment, deps.onto, lang, findings=findings)
                     out.update(needs_clarification=True, clarification_items=items,
                                clarification={"intro": locale.t("clarify_intro"),
                                               "questions": [i["question"] for i in items],

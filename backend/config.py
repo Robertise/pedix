@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     # ── App ───────────────────────────────────────────────────────────────────
     frontend_url: str = "http://localhost:5173"
 
+    # ── Pipeline (Pedix 2.0) ──────────────────────────────────────────────────
+    pedix_pipeline: Optional[str] = None
+    pedix_stage0: Optional[str] = None
+
     class Config:
         env_file = (".env", "../.env")
         env_file_encoding = "utf-8"

@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { ANSWERS, composeReply, hasAnswer } from './graphTrace'
 
 /**
- * Follow-up questions from the assistant: numbered, each answered Yes / No / Not sure, plus one optional note.
- * There is no cap on the number of questions and none of them is required: whatever stays unanswered is "unknown"
+ * Follow-up questions from the assistant: up to 3 high-impact items, each answered Yes / No / Not sure, plus one optional note.
+ * None of the questions is required: whatever stays unanswered is "unknown"
  * for the rule engine, and the answers only serve as extra reference. Nothing is sent until the parent presses
  * Send (or Skip), so a mis-tap never fires a reply.
  */

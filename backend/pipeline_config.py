@@ -28,10 +28,22 @@ DEFAULT_PIPELINE = "legacy"
 ENV_VAR = "PEDIX_PIPELINE"
 
 
+def _from_settings(attr: str) -> str:
+    try:
+        from config import settings
+        return (getattr(settings, attr, None) or "").strip()
+    except Exception:
+        return ""
+
+
 def selected_pipeline(env: Optional[Mapping[str, str]] = None) -> str:
     """Return the configured pipeline name. An unknown value is an error, never a silent fallback:
     a typo in the deploy environment must not quietly benchmark the wrong system."""
-    value = (env if env is not None else os.environ).get(ENV_VAR, "").strip().lower() or DEFAULT_PIPELINE
+    if env is not None:
+        raw = env.get(ENV_VAR, "")
+    else:
+        raw = os.environ.get(ENV_VAR, "") or _from_settings("pedix_pipeline")
+    value = raw.strip().lower() or DEFAULT_PIPELINE
     if value not in PIPELINES:
         raise ValueError(f"{ENV_VAR}={value!r} is not one of {sorted(PIPELINES)}")
     return value
@@ -52,7 +64,11 @@ STAGE0_ENV_VAR = "PEDIX_STAGE0"
 
 def selected_stage0(env: Optional[Mapping[str, str]] = None) -> str:
     """Return the configured Stage 0 implementation. An unknown value is an error, never a silent fallback."""
-    value = (env if env is not None else os.environ).get(STAGE0_ENV_VAR, "").strip().lower() or DEFAULT_STAGE0
+    if env is not None:
+        raw = env.get(STAGE0_ENV_VAR, "")
+    else:
+        raw = os.environ.get(STAGE0_ENV_VAR, "") or _from_settings("pedix_stage0")
+    value = raw.strip().lower() or DEFAULT_STAGE0
     if value not in STAGE0_IMPLEMENTATIONS:
         raise ValueError(f"{STAGE0_ENV_VAR}={value!r} is not one of {list(STAGE0_IMPLEMENTATIONS)}")
     return value

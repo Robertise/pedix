@@ -23,10 +23,10 @@ from typing import Optional
 
 from fastapi import APIRouter, Query, Depends
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agent.models import SSEStageEvent, SSEEventType
-from agent.orchestrator import create_agent
+from agent.orchestrator import get_agent
 from agent.pending_requests import pending_requests
 from api.middleware.auth_middleware import get_optional_user, get_optional_user_from_query_token
 from db.dynamodb_client import get_dynamodb_client
@@ -35,7 +35,7 @@ from db.profile_store import ProfileStore
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-_agent = create_agent()
+_agent = get_agent()
 _db = get_dynamodb_client()
 _profile_store = ProfileStore(db_client=_db)
 
@@ -44,7 +44,7 @@ _profile_store = ProfileStore(db_client=_db)
 
 class RegisterRequest(BaseModel):
     session_id: str
-    message:    str
+    message:    str = Field(min_length=1, max_length=4000)
     profile_id: Optional[str] = None
     lang:       Optional[str] = None   # "en" | "vi" | "auto"/omitted = detect
 

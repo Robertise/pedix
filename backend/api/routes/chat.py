@@ -10,11 +10,11 @@ import uuid
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 from api.middleware.auth_middleware import get_optional_user
-from agent.orchestrator import create_agent
+from agent.orchestrator import get_agent
 from db.session_store import SessionStore
 from db.profile_store import ProfileStore
 from db.dynamodb_client import get_dynamodb_client
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 # ── Singletons — instantiated once at module load ─────────────────────────────
 # create_agent() wires up all dependencies (Bedrock, Qdrant, reranker, etc.)
-agent = create_agent()
+agent = get_agent()
 _db = get_dynamodb_client()
 session_store = SessionStore(db_client=_db)
 profile_store = ProfileStore(db_client=_db)
@@ -38,7 +38,7 @@ class SessionCreateRequest(BaseModel):
 
 class MessageRequest(BaseModel):
     session_id: str
-    message: str
+    message: str = Field(min_length=1, max_length=4000)
     profile_id: Optional[str] = None
     # Response language chosen in the UI: "en", "vi", or "auto"/omitted to detect.
     lang: Optional[str] = None

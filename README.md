@@ -65,7 +65,7 @@ A parent describes symptoms in plain language. Pedix screens for emergencies fir
 | Clinical backbone | ESI v4 logic written into a prompt | WHO IMCI rules in an ontology, evaluated by a Python rule engine |
 | Pipeline | One linear pipeline of 5 stages | LangGraph with 8 nodes: 4 LLM, 4 deterministic. The expensive nodes run only when needed |
 | Emergency screen | Keyword list plus a Haiku check | Ontology-driven, rule-based, no model call |
-| Questions to the parent | Many questions, free text | One card, yes / no / not sure (no cap; optional to answer), one Send |
+| Questions to the parent | Many questions, free text | One card, up to 3 yes / no / not sure questions (optional to answer), one Send |
 | Reasoning trace | Stage list | Agent timeline plus the ontology chain; chips open the knowledge-graph page |
 | Knowledge graph | none | `/ontology` explorer built from the same ontology (282 nodes) |
 | Interfaces | Web chat | Web chat and a read-only [MCP server](#mcp-server) with five tools |

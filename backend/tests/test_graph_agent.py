@@ -277,22 +277,35 @@ def test_clarification_questions_come_from_the_rule_engine_and_are_asked_once(st
     if first.type != "clarification":
         pytest.skip("the engine already has an answer for this wording")
     items = first.clarification_items
-    assert items and all(i["id"].startswith("PO:") and i["options"] for i in items)     # no cap: every question that could matter
+    assert 1 <= len(items) <= 3 and all(i["id"].startswith("PO:") and i["options"] for i in items)
     assert first.clarification_questions == [i["question"] for i in items]
     second = run(agent, "No, none of those.")
     assert second.type != "clarification"                      # never a second round
 
 
-def test_the_clarification_card_is_not_capped_and_lists_the_most_serious_first(stack):
-    from workflow.nodes_intake import pick_questions
+def test_the_clarification_card_is_capped_and_prioritizes_age_appropriate_relevant_signs(stack):
+    from workflow.nodes_intake import MAX_QUESTIONS, pick_questions
     from workflow import routing as r
 
     _, onto, engine = stack
-    assessment = engine.assess(age_days=240, statuses={"PO:fd_fever": "present"}, measurements={})
-    items = pick_questions(assessment, onto, "en")
-    assert len(items) == len(assessment.questions) and len(items) > 3
+    # 3-year-old with outside-IMCI complaint (e.g. HFMD blisters -> findings={}): capped at 3, no infant fontanelle, no duplicate alertness pair
+    toddler = engine.assess(age_days=3 * 365, statuses={}, measurements={})
+    items = pick_questions(toddler, onto, "en")
+    assert 1 <= len(items) <= MAX_QUESTIONS
+    ids = {i["id"] for i in items}
+    assert "PO:ds_bulging_fontanelle" not in ids
+    assert not ({"PO:ds_lethargic", "PO:ds_unconscious"} <= ids)
     ranks = [r.rank(i["raises_to"]) for i in items]
     assert ranks == sorted(ranks)
+
+    # Symptom-specific follow-up: parent reports pallor -> card includes severe palmar pallor alongside danger signs
+    pallor_findings = {"PO:fd_pallor": "present"}
+    pallor = engine.assess(age_days=365, statuses=pallor_findings, measurements={})
+    pallor_items = pick_questions(pallor, onto, "en", findings=pallor_findings)
+    assert 1 <= len(pallor_items) <= MAX_QUESTIONS
+    assert "PO:fd_severe_palmar_pallor" in {i["id"] for i in pallor_items}
+    pallor_ranks = [r.rank(i["raises_to"]) for i in pallor_items]
+    assert pallor_ranks == sorted(pallor_ranks)
 
 
 def test_the_reasoning_line_is_written_in_the_parents_language(stack):
