@@ -1,0 +1,6 @@
+# Everything the Pedix MCP server needs (no torch, no AWS, no database):
+#   pip install -r mcp_server/requirements.txt
+mcp>=2.4,<3
+pydantic>=2.12
+pyyaml>=6
+networkx>=3
