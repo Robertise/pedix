@@ -438,7 +438,7 @@ async def main_async(args) -> int:
         print("No cases selected.")
         return 1
     print(f"Selected {len(cases)} cases x {len(langs)} language(s) = {n_runs} runs "
-          f"(label={args.label}, pipeline={os.environ.get('PEDIX_PIPELINE', 'legacy')}).")
+          f"(label={args.label}, pipeline={args.pipeline or os.environ.get('PEDIX_PIPELINE', 'legacy')}).")
     if args.dry_run:
         print(f"Dry run: estimated cost ~${estimate_run_cost(n_runs, args.est_per_run):.2f}. Nothing executed.")
         return 0
@@ -451,13 +451,22 @@ async def main_async(args) -> int:
     meter.install()
     if args.stage0:
         os.environ["PEDIX_STAGE0"] = args.stage0    # set here so a forgotten shell variable cannot skip it
+    if args.pipeline:
+        os.environ["PEDIX_PIPELINE"] = args.pipeline
     print("Initialising agent (Qdrant, reranker, Bedrock)...")
     agent = build_agent()
     stage0_class = type(agent.safety_screen).__name__
-    from pipeline_config import selected_stage0
+    from pipeline_config import selected_pipeline, selected_stage0
+    pipeline = selected_pipeline()
     chosen = selected_stage0()
     expected_class = {"ontology": "OntologyScreen"}.get(chosen, "PediatricEmergencyScreen")
-    print(f"Stage 0: {chosen} -> {stage0_class}")
+    if pipeline == "graph_no_onto":
+        expected_class = "PediatricEmergencyScreen"          # the no-ontology variant has no PedOnto Stage 0
+    expected_agent = "PedixAgent" if pipeline == "legacy" else "GraphAgent"
+    print(f"Pipeline: {pipeline} -> {type(agent).__name__}; Stage 0: {chosen} -> {stage0_class}")
+    if type(agent).__name__ != expected_agent:
+        print(f"STOP: expected {expected_agent}.")
+        return 1
     if stage0_class != expected_class:
         print(f"STOP: expected {expected_class}.")
         return 1
@@ -492,7 +501,7 @@ async def main_async(args) -> int:
     payload = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "label": args.label,
-        "pipeline": os.environ.get("PEDIX_PIPELINE", "legacy"),
+        "pipeline": pipeline,
         "stage0": stage0_class,
         "git": git_info(),
         "prices_usd_per_1m": {"input": args.price_in, "output": args.price_out, "verified": False},
@@ -517,6 +526,9 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--label", default="A0", help="config label stored in the report (A0, A1, ...)")
     p.add_argument("--stage0", choices=["legacy", "ontology"], default=None,
                    help="Stage 0 implementation (sets PEDIX_STAGE0 for this run; default: the environment, then ontology). Use legacy to reproduce A0")
+    p.add_argument("--pipeline", choices=["legacy", "single_onto", "graph_no_onto", "graph"], default=None,
+                   help="answering pipeline (sets PEDIX_PIPELINE for this run): legacy A0, single_onto A1, "
+                        "graph_no_onto A2, graph A3")
     p.add_argument("--delay-s", type=float, default=0.0,
                    help="pause after every run; use it when Bedrock answers ThrottlingException")
     p.add_argument("--cases", nargs="*",
