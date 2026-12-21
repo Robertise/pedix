@@ -3,7 +3,6 @@
 import asyncio
 
 import pytest
-
 from pipeline_config import PIPELINES, ablation_label, selected_pipeline
 from workflow import build_graph, node_names_for
 from workflow import routing as r
@@ -80,9 +79,28 @@ def test_red_flag_skips_everything_and_goes_to_communicator():
     assert order(res) == ["safety_gate", "communicator"]
 
 
-def test_clarification_goes_straight_to_communicator():
-    res = run("graph", {"intake": const(needs_clarification=True)})
+def test_clarification_pauses_at_ask_parent_then_reads_the_reply():
+    async def intake(state):                       # asks once, accepts the second turn
+        return {"needs_clarification": state.get("turn", 1) == 1}
+
+    async def ask_parent(state):
+        return {"turn": 2, "needs_clarification": False}
+
+    res = run("graph", {"intake": intake, "ask_parent": ask_parent})
+    assert order(res)[:4] == ["safety_gate", "intake", "ask_parent", "intake"]
+    assert order(res)[-1] == "communicator"
+
+
+def test_general_question_goes_straight_to_communicator():
+    res = run("graph", {"intake": const(intent="general")})
     assert order(res) == ["safety_gate", "intake", "communicator"]
+
+
+def test_single_variant_has_rules_but_no_critic():
+    names = node_names_for("single_onto")
+    assert "triage_rules" in names and "critic" not in names
+    res = run("single_onto", {"reasoner": const(reasoner={"urgency": "soon", "confidence": "low"})})
+    assert "critic" not in order(res) and order(res)[-2:] == ["reasoner", "communicator"]
 
 
 def test_conclusive_rule_skips_the_llm_reasoner():
@@ -90,6 +108,11 @@ def test_conclusive_rule_skips_the_llm_reasoner():
     res = run("graph", {"triage_rules": rule})
     assert "reasoner" not in order(res) and "critic" not in order(res)
     assert order(res)[-1] == "communicator"
+
+
+def test_mild_rule_answer_is_not_conclusive_the_reasoner_may_still_raise_it():
+    rule = const(rule_result={"fired": ["PO:rule_x"], "classification": "PO:cls_x", "floor_urgency": "soon"})
+    assert "reasoner" in order(run("graph", {"triage_rules": rule}))
 
 
 def test_no_onto_variant_has_no_rules_and_always_critic():
@@ -100,19 +123,18 @@ def test_no_onto_variant_has_no_rules_and_always_critic():
 
 
 def test_confident_reasoner_with_rule_floor_met_skips_critic():
-    # a rule fired but was not conclusive in routing terms (no classification) -> reasoner runs;
-    # confident and at/above the floor -> no critic
+    # a mild rule answer is not conclusive -> the reasoner runs; confident and at/above the floor -> no critic
     nodes = {
-        "triage_rules": const(rule_result={"fired": ["PO:r"], "classification": None, "floor_urgency": "urgent"}),
-        "reasoner": const(reasoner={"urgency": "urgent", "confidence": "high"}),
+        "triage_rules": const(rule_result={"fired": ["PO:r"], "classification": None, "floor_urgency": "soon"}),
+        "reasoner": const(reasoner={"urgency": "soon", "confidence": "high"}),
     }
     assert "critic" not in order(run("graph", nodes))
 
 
 def test_reasoner_below_floor_triggers_critic():
     nodes = {
-        "triage_rules": const(rule_result={"fired": ["PO:r"], "classification": None, "floor_urgency": "urgent"}),
-        "reasoner": const(reasoner={"urgency": "soon", "confidence": "high"}),
+        "triage_rules": const(rule_result={"fired": ["PO:r"], "classification": None, "floor_urgency": "soon"}),
+        "reasoner": const(reasoner={"urgency": "routine", "confidence": "high"}),
     }
     assert "critic" in order(run("graph", nodes))
 
