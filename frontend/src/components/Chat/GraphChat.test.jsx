@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { setLang } from '../../i18n'
 import ClarificationCard from './ClarificationCard'
-import GraphTrace from './GraphTrace'
+import GraphTrace from './GraphTrace.jsx'
 import MessageBubble from './MessageBubble'
 import ReasoningTrace from './ReasoningTrace'
 

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import GraphTrace from './GraphTrace'
+import GraphTrace from './GraphTrace.jsx'
 import { isGraphTrace, formatMs } from './graphTrace'
 
 // Label and description text come from the i18n catalog: stages.<key>.label / .description

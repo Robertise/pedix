@@ -2,14 +2,15 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from '../Layout/LanguageSwitcher'
 import ThemeToggle from '../Layout/ThemeToggle'
+import { ScrollProgressBar } from './ScrollMotion'
 
 const LINK = 'whitespace-nowrap rounded-md px-1 py-1 text-label-md text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 /** Top bar of the welcome page: logo, section anchors, language, theme, and the chat CTA. */
-export default function WelcomeNav() {
+export default function WelcomeNav({ scrollRef }) {
   const { t } = useTranslation()
   return (
-    <header className="sticky top-0 z-40 border-b border-outline-variant bg-background">
+    <header className="sticky top-0 z-40 border-b border-outline-variant/80 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="Pedix">
           <img src="/logo_light.png" alt="" width="32" height="32" className="block size-8 object-contain dark:hidden" />
@@ -35,6 +36,7 @@ export default function WelcomeNav() {
           </Link>
         </div>
       </div>
+      {scrollRef && <ScrollProgressBar containerRef={scrollRef} />}
     </header>
   )
 }
