@@ -937,7 +937,7 @@ def create_agent() -> PedixAgent:
     analytics_store = AnalyticsStore(db_client=db_client)
     output_validator = OutputValidator()
 
-    return PedixAgent(
+    legacy = PedixAgent(
         safety_screen=build_safety_screen(bedrock),
         intent_detector=IntentDetector(bedrock),
         general_rag_handler=GeneralRAGHandler(retriever=retriever, bedrock_client=bedrock),
@@ -950,3 +950,8 @@ def create_agent() -> PedixAgent:
         analytics_store=analytics_store,
         output_validator=output_validator,
     )
+
+    # PEDIX_PIPELINE: legacy (default) returns the agent above; graph variants wrap it (see workflow/factory.py)
+    from workflow.factory import wrap_for_pipeline
+
+    return wrap_for_pipeline(legacy, qdrant=qdrant_mgr, bedrock=bedrock)
