@@ -277,10 +277,33 @@ def test_clarification_questions_come_from_the_rule_engine_and_are_asked_once(st
     if first.type != "clarification":
         pytest.skip("the engine already has an answer for this wording")
     items = first.clarification_items
-    assert 1 <= len(items) <= 3 and all(i["id"].startswith("PO:") and i["options"] for i in items)
+    assert items and all(i["id"].startswith("PO:") and i["options"] for i in items)     # no cap: every question that could matter
     assert first.clarification_questions == [i["question"] for i in items]
     second = run(agent, "No, none of those.")
     assert second.type != "clarification"                      # never a second round
+
+
+def test_the_clarification_card_is_not_capped_and_lists_the_most_serious_first(stack):
+    from workflow.nodes_intake import pick_questions
+    from workflow import routing as r
+
+    _, onto, engine = stack
+    assessment = engine.assess(age_days=240, statuses={"PO:fd_fever": "present"}, measurements={})
+    items = pick_questions(assessment, onto, "en")
+    assert len(items) == len(assessment.questions) and len(items) > 3
+    ranks = [r.rank(i["raises_to"]) for i in items]
+    assert ranks == sorted(ranks)
+
+
+def test_the_reasoning_line_is_written_in_the_parents_language(stack):
+    from workflow.nodes_output import reasoning_text
+
+    deps = make_agent(stack, ScriptedLLM())[0].deps
+    state = {"rule_result": {"classifications": ["PO:cls_pedix_fever_under_3_months"]}, "lang": "vi"}
+    vi, en = reasoning_text(state, deps), reasoning_text({**state, "lang": "en"}, deps)
+    assert vi.startswith("Khớp hướng dẫn:") and "sốt" in vi.lower() and "Rules" not in vi
+    assert en.startswith("Guideline match:") and "fever" in en.lower()
+    assert reasoning_text({"lang": "vi"}, deps) == "Được quyết định từ các triệu chứng đã mô tả."
 
 
 def test_clarification_text_is_saved_in_the_session(stack):

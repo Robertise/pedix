@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 SEVERITY = {PRESENT: 0, UNKNOWN: 1, ABSENT: 2}
-MAX_QUESTIONS = 3
+MAX_LLM_QUESTIONS = 3   # only the no-ontology variant (A2): its questions come from the model, not from the rule engine
 INTAKE_MAX_TOKENS = 700
 
 INTAKE_SYSTEM = """You are the intake step of a pediatric triage assistant. A parent describes a sick child, in English or Vietnamese.
@@ -117,7 +117,7 @@ def no_onto_tool() -> dict:
                 "summary_en": {"type": "string"},
                 "age_days": {"type": ["integer", "null"], "minimum": 0},
                 "needs_clarification": {"type": "boolean"},
-                "questions": {"type": "array", "items": {"type": "string"}, "maxItems": MAX_QUESTIONS},
+                "questions": {"type": "array", "items": {"type": "string"}, "maxItems": MAX_LLM_QUESTIONS},
                 "options": {"type": "array", "items": {"type": "string"}, "maxItems": 4},
             },
             "required": ["intent", "summary_en", "needs_clarification"],
@@ -136,9 +136,12 @@ def clean_llm_findings(raw: Any, valid: set[str]) -> dict[str, str]:
 
 
 def pick_questions(assessment, onto, lang: str) -> list[dict[str, Any]]:
-    """At most MAX_QUESTIONS findings whose answer could raise the urgency the most."""
+    """Every finding whose answer could raise the urgency, most serious first.
+
+    There is no cap: the parent may answer any of them, none are required, and an unanswered one stays "unknown"
+    for the rule engine (the card in the UI scrolls and lets the parent skip)."""
     template = get_locale(lang).t
-    chosen = sorted(assessment.questions, key=lambda q: (routing.rank(q.raises_to), q.finding))[:MAX_QUESTIONS]
+    chosen = sorted(assessment.questions, key=lambda q: (routing.rank(q.raises_to), q.finding))
     items = []
     for q in chosen:
         label = onto.label(q.finding, lang if lang in ("en", "vi") else "en")
@@ -222,7 +225,7 @@ def make_intake(deps: Deps, *, use_llm: bool = True):
                 if age is None:
                     questions, options = [locale.t("age_question_short")], locale.tl("age_options")
                 else:
-                    questions = list(data.get("questions") or [locale.t("clarify_default_question")])[:MAX_QUESTIONS]
+                    questions = list(data.get("questions") or [locale.t("clarify_default_question")])[:MAX_LLM_QUESTIONS]
                     options = list(data.get("options") or locale.tl("clarify_default_options"))[:4]
                 out.update(needs_clarification=True, clarification_items=[],
                            clarification={"intro": locale.t("age_question") if age is None else locale.t("clarify_intro"),

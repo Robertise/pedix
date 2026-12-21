@@ -74,15 +74,19 @@ def guideline_refs(state: dict[str, Any]) -> list[str]:
 
 
 def reasoning_text(state: dict[str, Any], deps: Deps) -> str:
+    """The short "why" shown under the answer, in the parent's language (labels, prefixes and the model's own text)."""
+    lang = state.get("lang") if state.get("lang") in ("en", "vi") else "en"
+    locale = get_locale(lang)
     rules = state.get("rule_result") or {}
     parts = []
     if rules.get("classifications") and deps.has_ontology:
-        parts.append("Rules: " + "; ".join(deps.onto.label(c, "en") for c in rules["classifications"][:3]) + ".")
+        labels = "; ".join(deps.onto.label(c, lang) for c in rules["classifications"][:3])
+        parts.append(f"{locale.t('graph_rules_prefix')}: {labels}.")
     if (state.get("reasoner") or {}).get("rationale"):
         parts.append(state["reasoner"]["rationale"])
     if (state.get("critic") or {}).get("reason") and state["critic"].get("verdict") == "raise":
-        parts.append("Review: " + state["critic"]["reason"])
-    return " ".join(parts) or "Decided from the reported symptoms."
+        parts.append(f"{locale.t('graph_review_prefix')}: {state['critic']['reason']}")
+    return " ".join(parts) or locale.t("graph_reasoning_default")
 
 
 def template_text(urgency: str, setting: str, actions: list[str], locale: Locale, unverified: bool,
