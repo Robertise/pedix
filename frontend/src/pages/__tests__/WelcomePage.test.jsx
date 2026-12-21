@@ -37,3 +37,34 @@ describe('WelcomePage', () => {
     expect(render()).toContain('Pedix is an informational tool, not medical advice or a diagnosis.')
   })
 })
+
+describe('WelcomePage MCP section', () => {
+  beforeEach(() => setLang('en'))
+
+  it('shows how to connect the MCP server, with the exact commands and all five tools', () => {
+    const html = render()
+    expect(html).toContain('id="mcp"')
+    expect(html).toContain('claude_desktop_config.json')
+    expect(html).toContain('mcp_server')
+    expect(html).toContain('pip install -r mcp_server/requirements.txt')
+    for (const tool of ['triage_assess', 'search_concepts', 'explain_concept', 'medicine_cautions', 'ontology_info']) {
+      expect(html).toContain(tool)
+    }
+    expect(html).toContain('href="#mcp"')
+  })
+
+  it('is translated', () => {
+    setLang('vi')
+    const html = render()
+    expect(html).toContain(i18n.t('welcome.mcp.title', { lng: 'vi' }))
+  })
+
+  it('the tools listed on the page are the tools the server really has', async () => {
+    const { MCP_TOOLS } = await import('../../components/Welcome/mcpConfig.js')
+    const { readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const server = readFileSync(resolve(globalThis.process.cwd(), '../mcp_server/server.py'), 'utf8')
+    const defined = [...server.matchAll(/^ {4}def (\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== 'main')
+    expect([...MCP_TOOLS].sort()).toEqual(defined.sort())
+  })
+})

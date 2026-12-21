@@ -4,6 +4,7 @@ import WelcomeNav from '../components/Welcome/WelcomeNav'
 import Hero from '../components/Welcome/Hero'
 import FeatureGrid from '../components/Welcome/FeatureGrid'
 import OntologySection from '../components/Welcome/OntologySection'
+import McpSection from '../components/Welcome/McpSection'
 
 /**
  * Landing page at "/". The chat stays reachable directly at "/chat".
@@ -19,6 +20,7 @@ export default function WelcomePage() {
         <Hero />
         <FeatureGrid />
         <OntologySection />
+        <McpSection />
         <section id="safety" className="mx-auto max-w-3xl px-4 md:px-6 pb-20 scroll-mt-20 text-center">
           <h2 className="font-headline-lg text-[24px] md:text-[30px] font-bold text-on-surface">{t('welcome.safety.title')}</h2>
           <p className="mt-3 text-body-lg text-on-surface-variant">{t('welcome.safety.body')}</p>

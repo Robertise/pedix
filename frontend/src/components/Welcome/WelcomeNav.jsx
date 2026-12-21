@@ -21,6 +21,7 @@ export default function WelcomeNav() {
           <a href="#features" className="hover:text-on-surface transition-colors">{t('welcome.nav.features')}</a>
           <a href="#safety" className="hover:text-on-surface transition-colors">{t('welcome.nav.safety')}</a>
           <Link to="/ontology" className="hover:text-on-surface transition-colors">{t('welcome.nav.ontology')}</Link>
+          <a href="#mcp" className="hover:text-on-surface transition-colors">{t('welcome.nav.mcp')}</a>
         </nav>
 
         <div className="flex items-center gap-xs sm:gap-sm">
