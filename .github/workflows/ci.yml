@@ -1,5 +1,6 @@
 # Continuous integration for Pedix (task T6.4).
-# - backend: pytest (no AWS, no Qdrant: tests mock them; see backend/tests/conftest.py)
+# - backend: lint of the new packages, ontology build, pytest (no AWS, no Qdrant: tests mock them;
+#   see backend/tests/conftest.py). The tests include the MCP server started over stdio.
 # - frontend: vitest + production build
 # Nothing here deploys anything and no secrets are used. Paid services (Bedrock) are
 # NEVER called from CI; the LLM evals are run by hand (scripts/eval_e2e.py).
@@ -35,6 +36,13 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           grep -v '^torch' backend/requirements.txt > /tmp/requirements-ci.txt
           pip install -r /tmp/requirements-ci.txt
+      - name: Lint the ontology, matcher, MCP server and graph workflow (blocking)
+        run: |
+          pip install ruff
+          ruff check --isolated --select E9,F ontology pedonto mcp_server backend/workflow
+      # ontology/dist is generated and git-ignored; the tests check that it matches the YAML sources.
+      - name: Build the ontology (RDF, JSON-LD, graph, SHACL, competency questions)
+        run: python -m ontology.build
       - name: Run backend tests
         run: python -m pytest backend/tests -q
 
