@@ -43,7 +43,7 @@
 
 ## What it does
 
-A parent describes symptoms in plain language. Pedix screens for emergencies first, applies WHO IMCI triage rules, finds the matching pediatric guidelines, and answers in the parent's language with sources. If it needs more detail it asks up to three short yes/no questions on a card instead of a wall of text. The reasoning is shown live: an agent timeline and the exact chain *finding, rule, source* behind the urgency.
+A parent describes symptoms in plain language. Pedix screens for emergencies first, applies WHO IMCI triage rules, finds the matching pediatric guidelines, and answers in the parent's language with sources. If it needs more detail it asks short yes/no/not-sure questions on a single card instead of a wall of text, ordered by urgency impact (any unanswered question can be skipped). The reasoning is shown live: an agent timeline and the exact chain *finding, rule, source* behind the urgency.
 
 - **Safety first:** a deterministic screen reads the ontology and catches red flags before any model runs. No model call, no network.
 - **Rules are data, not prompts:** triage logic is encoded in a reviewed ontology (YAML, exported to OWL, SKOS and JSON-LD) and checked by tests.
@@ -65,7 +65,7 @@ A parent describes symptoms in plain language. Pedix screens for emergencies fir
 | Clinical backbone | ESI v4 logic written into a prompt | WHO IMCI rules in an ontology, evaluated by a Python rule engine |
 | Pipeline | One linear pipeline of 5 stages | LangGraph with 8 nodes: 4 LLM, 4 deterministic. The expensive nodes run only when needed |
 | Emergency screen | Keyword list plus a Haiku check | Ontology-driven, rule-based, no model call |
-| Questions to the parent | Many questions, free text | One card, at most 3 questions, yes / no / not sure, one Send |
+| Questions to the parent | Many questions, free text | One card, yes / no / not sure (no cap; optional to answer), one Send |
 | Reasoning trace | Stage list | Agent timeline plus the ontology chain; chips open the knowledge-graph page |
 | Knowledge graph | none | `/ontology` explorer built from the same ontology (282 nodes) |
 | Interfaces | Web chat | Web chat and a read-only [MCP server](#mcp-server) with five tools |
@@ -86,7 +86,7 @@ flowchart LR
     P([Parent message]) --> SG[Safety gate<br/>ontology, no model]
     SG -- red flag --> C
     SG --> IN[Intake<br/>LLM: age, symptoms]
-    IN -- needs detail --> AP[Ask parent<br/>card, max 3 questions]
+    IN -- needs detail --> AP[Ask parent<br/>card, yes / no / not sure]
     AP --> IN
     IN --> TR[Triage rules<br/>rule engine]
     IN --> EV[Evidence<br/>vector + graph + rerank]
@@ -186,18 +186,18 @@ This project started from one doubt: *a single agent might be enough.* So the fo
 | A0 | 77/180 | 27.8% [19, 37] | 64.9% [51, 77] | 0 | **0** | 6.8 s (3.2 s) | $0.0128 | clean run (`d8fa9eb`) |
 | A1 | — | — | — | — | — | — | — | pending (`A1` later; prior clean run was 75.0% [67, 82], $0.0022, 4.1 s) |
 | A2 | 174/180 | 38.3% [29, 48] | 39.7% [30, 49] | 5 | **0** | 9.5 s (1.7 s) | $0.0096 | clean run (`d8fa9eb`) |
-| A3 | 167/180 | 60.0% [51, 69] | 64.7% [55, 74] | 8 | **0** | 8.0 s (6.8 s) | $0.0111 | **provisional** (27 `llm_call_errors` in 13 runs; git `098ce95` != `d8fa9eb`) |
+| A3 | 166/180 | 59.4% [50, 69] | 64.5% [55, 74] | 8 | **0** | 8.0 s (6.8 s) | $0.0111 | **provisional** (0 `llm_call_errors` after 13-pair rerun merge; base git `098ce95` != `d8fa9eb`) |
 
-On the **74 shared `(case, lang)` runs answered by A0, A2, and A3** (47 EN, 27 VI): exact urgency is A0 **67.6%** [54, 80], A2 **59.5%** [45, 72], and A3 **73.0%** [60, 85] (**provisional**; 72 of the 74 have zero `llm_call_errors` in all three arms).
+On the **74 shared `(case, lang)` runs answered by A0, A2, and A3** (47 EN, 27 VI, **0 `llm_call_errors` across all three arms**): exact urgency is A0 **67.6%** [54, 80], A2 **59.5%** [45, 72], and A3 **73.0%** [60, 85] (**provisional**, mixed git SHA).
 
 Findings that already hold:
 
-- **The ontology matters (even provisionally).** Comparing A2 to A3 (provisional), adding the ontology raised exact urgency by **+24.7 points** (95% CI 14 to 35, 166 shared answered runs; **+25.8 points**, CI 14 to 37 on the 155 runs clean in both).
+- **The ontology matters (even provisionally).** Comparing A2 to A3 (0 `llm_call_errors` in both), adding the ontology raised exact urgency by **+24.2 points** (95% CI 14 to 35, 165 shared answered runs).
 - **No pipeline missed an emergency.** The rule floor and the only-escalate invariant hold in every run across A0, A2, and A3 (and the prior A1 run).
 - **Answering rate changes headline accuracy.** A0 answers only 77/180 cases (leaving 103 clarifications), so its answered-only exact rate (64.9%) looks high while exact-on-all is 27.8%. Use the paired view in [`scripts/reports/ablation.md`](scripts/reports/ablation.md) to compare arms on identical cases.
-- **Open question:** comparing the full multi-agent graph (A3) against the single agent + ontology (A1) awaits the clean A3 rerun (13 Bedrock-throttled pairs) and the A1 run on the same commit (`d8fa9eb`).
+- **Open question:** comparing the full multi-agent graph (A3) against the single agent + ontology (A1) awaits the A1 run on the same commit.
 
-A3 numbers above are marked **provisional** and will be updated once the 13 throttled A3 case/lang pairs and A1 are re-run on the same commit.
+A3 has **0 `llm_call_errors`** after merging the 13 clean rerun pairs, and remains marked **provisional** only because its 167 base runs came from commit `098ce95` (while the 13 rerun pairs came from `da6cfda` and A0/A2 from `d8fa9eb`).
 
 <br>
 

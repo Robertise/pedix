@@ -274,7 +274,7 @@ def build_report(arms: dict[str, dict[str, Any]], boot: int = 5000, seed: int = 
     out.append("")
 
     out += ["## Is each arm a fair measurement?", "",
-            "| Arm | Runs hit by a failed model call | Total llm_call_errors | Runs with an error | Git SHA | Status | Verdict |",
+            "| Arm | Runs hit by a failed model call | Total llm_call_errors | Runs with an exception | Git SHA | Status | Verdict |",
             "|---|---|---|---|---|---|---|"]
     flagged = []
     provisional_arms = []
@@ -290,7 +290,9 @@ def build_report(arms: dict[str, dict[str, Any]], boot: int = 5000, seed: int = 
         out.append(f"| {name} | {h['failed']} of {h['n']} ({100 * h['failed_share']:.0f}%) | {h['llm_call_errors']} | {h['errors']} | "
                    f"{sha_cell} | {st['label']} | "
                    f"{'NOT clean: failed calls fall back to the fail-safe urgency, so the numbers measure the quota' if bad else ('provisional' if st['provisional'] else 'clean')} |")
-    out.append("")
+    out += ["",
+            "_`Runs hit by a failed model call` counts runs with `llm_call_errors > 0` (e.g. Bedrock throttles); "
+            "`Runs with an exception` counts runs that terminated with an uncaught `error`._", ""]
     if flagged:
         out += [f"> **Do not quote the all-runs numbers of {', '.join(flagged)}.** Re-run them with the Haiku quota raised "
                 "(or `--delay-s 5`) and Qdrant up, then regenerate this report.", ""]
