@@ -129,6 +129,8 @@ class ReasoningTrace(BaseModel):
     openfda_lookup: Optional[dict[str, Any]] = None
     stage4: Optional[dict[str, Any]] = None
     iterations: int = 0
+    # Multi-agent pipelines (PEDIX_PIPELINE=graph*): per-agent timeline, rule result and the final decision.
+    graph: Optional[dict[str, Any]] = None
 
 
 class AgentResponse(BaseModel):
@@ -139,6 +141,8 @@ class AgentResponse(BaseModel):
     care_pathway: Optional[CarePathway] = None
     clarification_questions: Optional[list[str]] = None
     clarification_options: Optional[list[str]] = None
+    # Structured questions (multi-agent pipelines): [{"id", "question", "options", "raises_to"}], at most 3.
+    clarification_items: Optional[list[dict[str, Any]]] = None
     parent_message: str = Field(
         ..., description="Parent-facing prose response from Stage 5"
     )

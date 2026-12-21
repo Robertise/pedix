@@ -21,22 +21,32 @@ class TraceEntry(TypedDict, total=False):
     ms: float            # wall-clock time of the node
     kind: Literal["llm", "deterministic"]
     stub: bool           # True while the node is still a placeholder
-    note: str
+    note: str            # "timeout", "error: ...", "fallback", ...
+    llm_calls: int       # LLM calls made by the node (tokens come from the Bedrock usage meter)
 
 
 class PedixState(TypedDict, total=False):
     # ---- input -------------------------------------------------------------
-    message: str
-    history: list[dict[str, str]]
+    message: str                                # the newest parent message
+    history: list[dict[str, str]]               # earlier turns [{"role", "content"}]
+    user_text: str                              # every parent message of this conversation, joined
+    profile_dob: Optional[str]
+    turn: int                                   # 1 = first message, 2 = after a clarification
     lang: str                                   # "en" | "vi"
     age_days: Optional[int]
     # ---- Safety Gate (deterministic) ---------------------------------------
-    safety: dict[str, Any]                      # {"triggered": bool, "pattern": str | None}
+    safety: dict[str, Any]                      # {"triggered", "pattern", "reason", "action"}
+    content_check: dict[str, Any]               # {"passed", "reason"}: greeting / too vague / fine
     # ---- Intake (LLM): free text -> ontology concepts -------------------------
+    intent: str                                 # "triage" | "general" | "high_stakes_general" | "greeting"
     findings: dict[str, FindingState]           # concept id -> state
+    measurements: dict[str, float]              # temperature, respiratory_rate, ...
+    medications: list[str]                      # Medication ids the parent mentioned
     symptom_summary_en: str
     needs_clarification: bool
-    clarification_items: list[dict[str, Any]]
+    clarification_items: list[dict[str, Any]]   # [{"id", "question", "options", "raises_to"}]
+    clarification: dict[str, Any]               # {"intro", "questions", "options"} shown to the parent
+    delegate: bool                              # not a triage question: the legacy handlers answer it
     # ---- parallel deterministic nodes ----------------------------------------
     rule_result: dict[str, Any]                 # {"fired": [...], "classification": id|None, "floor_urgency": str|None}
     evidence: list[dict[str, Any]]
@@ -45,8 +55,8 @@ class PedixState(TypedDict, total=False):
     reasoner: dict[str, Any]                    # {"urgency", "confidence", "rationale"}
     critic: dict[str, Any]                      # {"verdict": "agree"|"revise", "urgency"}
     # ---- outcome -------------------------------------------------------------------
-    final: dict[str, Any]                       # {"urgency", "decided_by"}
-    response: dict[str, Any]
+    final: dict[str, Any]                       # {"urgency", "decided_by", "unverified"}
+    response: dict[str, Any]                    # parent message, pathway, checklist, citations
     # ---- bookkeeping ---------------------------------------------------------------
     variant: str
     trace: Annotated[list[TraceEntry], operator.add]

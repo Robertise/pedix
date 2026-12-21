@@ -6,7 +6,7 @@ a different function through build_graph(nodes=...)).
 
 from __future__ import annotations
 
-from typing import Any, Callable, Awaitable
+from typing import Any, Awaitable, Callable
 
 NodeFn = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 
@@ -18,6 +18,10 @@ async def safety_gate(state):          # T2.6: generated from the ontology dange
 async def intake(state):               # T3.2: LLM maps free text to ontology concepts
     return {"findings": {}, "needs_clarification": False,
             "symptom_summary_en": state.get("message", "")}
+
+
+async def ask_parent(state):           # T3.6: LangGraph interrupt for a clarification
+    return {"needs_clarification": False}
 
 
 async def triage_rules(state):         # T2.2: three-valued rule engine
@@ -51,6 +55,7 @@ async def communicator(state):         # T3.5
 STUBS: dict[str, tuple[NodeFn, str]] = {
     "safety_gate": (safety_gate, "deterministic"),
     "intake": (intake, "llm"),
+    "ask_parent": (ask_parent, "deterministic"),
     "triage_rules": (triage_rules, "deterministic"),
     "evidence": (evidence, "deterministic"),
     "med_safety": (med_safety, "deterministic"),
