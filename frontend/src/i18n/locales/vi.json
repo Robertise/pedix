@@ -58,7 +58,18 @@
     "warningSigns": "Dấu hiệu nguy hiểm — hãy đưa bé đi khám ngay:",
     "notDiagnosis": "Đây không phải chẩn đoán y khoa. Hãy tin vào trực giác của bạn và tìm sự trợ giúp y tế nếu lo lắng.",
     "fdaDisclaimer": "Dữ liệu OpenFDA lấy từ các báo cáo biến cố bất lợi tự nguyện sau khi thuốc lưu hành (FAERS). Các báo cáo này không chứng minh mối quan hệ nhân quả giữa thuốc và biến cố.",
-    "fdaError": "Hiện chưa có dữ liệu an toàn thuốc."
+    "fdaError": "Hiện chưa có dữ liệu an toàn thuốc.",
+    "clarifyYes": "Bé có {{symptom}}.",
+    "clarifyNo": "Bé không có {{symptom}}.",
+    "clarifySkipMessage": "Tôi chưa chắc về những điều này.",
+    "clarifySend": "Gửi câu trả lời",
+    "clarifySkip": "Bỏ qua",
+    "clarifyPlaceholder": "Muốn nói thêm gì không? (không bắt buộc)",
+    "clarifyAnswer": {
+      "yes": "Có",
+      "no": "Không",
+      "unsure": "Chưa chắc"
+    }
   },
   "careSetting": {
     "Pediatric ED": "Cấp cứu nhi",
@@ -123,7 +134,39 @@
       "retrievedN": "truy xuất {{count}} hướng dẫn",
       "reasoned": "suy luận lộ trình chăm sóc",
       "and": " và ",
-      "andLast": ", và "
+      "andLast": ", và ",
+      "graph": "Đã gọi mô hình {{count}} lần trong {{seconds}} giây, có luật ontology"
+    },
+    "graph": {
+      "variant": "Quy trình: {{variant}}",
+      "timeline": "Dòng thời gian của các agent",
+      "llm": "LLM",
+      "rules": "Luật",
+      "calls_other": "{{count}} lần gọi mô hình",
+      "decidedBy": "Quyết định bởi",
+      "floor": "Mức tối thiểu của luật",
+      "unverified": "Chưa được kiểm tra lại: mức khẩn cấp được nâng lên để phòng ngừa.",
+      "by": {
+        "rules": "luật phân loại",
+        "safety_gate": "cổng an toàn",
+        "reasoner": "suy luận lâm sàng",
+        "critic": "phản biện",
+        "floor": "mức tối thiểu của luật",
+        "fail_safe": "chế độ an toàn dự phòng"
+      },
+      "variants": {
+        "graph": "đa agent + ontology",
+        "graph_no_onto": "đa agent, không ontology",
+        "single_onto": "một agent + ontology"
+      },
+      "chain": "Vì sao ra mức này",
+      "chainFindings": "Dấu hiệu rút ra từ tin nhắn",
+      "chainSigns": "Dấu hiệu cấp cứu",
+      "chainRules": "Luật đã kích hoạt",
+      "chainClassifications": "Phân loại",
+      "openInGraph": "Mở trong đồ thị tri thức",
+      "unknownCount_other": "{{count}} dấu hiệu chưa xác nhận có hay không.",
+      "medAlerts_other": "{{count}} lưu ý về thuốc được áp dụng."
     }
   },
   "stages": {
@@ -171,7 +214,58 @@
       "label": "Tạo câu trả lời",
       "running": "Đang viết câu trả lời...",
       "description": ""
-    }
+    },
+    "safety_gate": {
+      "label": "Cổng an toàn",
+      "running": "Đang kiểm tra dấu hiệu cấp cứu...",
+      "description": "Sàng lọc dấu hiệu nguy hiểm bằng ontology và kiểm tra nội dung. Không dùng mô hình ngôn ngữ."
+    },
+    "intake": {
+      "label": "Tiếp nhận",
+      "running": "Đang đọc triệu chứng...",
+      "description": "Bộ khớp từ và mô hình ngôn ngữ chuyển tin nhắn thành các dấu hiệu trong ontology (có, không, chưa rõ)."
+    },
+    "ask_parent": {
+      "label": "Hỏi thêm",
+      "running": "Đang hỏi thêm vài câu...",
+      "description": "Tối đa 3 câu hỏi mà câu trả lời có thể làm tăng mức khẩn cấp nhiều nhất."
+    },
+    "triage_rules": {
+      "label": "Luật phân loại",
+      "running": "Đang áp dụng luật WHO IMCI...",
+      "description": "Bộ luật ba trị trên PedOnto. Đặt mức khẩn cấp tối thiểu."
+    },
+    "evidence": {
+      "label": "Bằng chứng",
+      "running": "Đang tìm hướng dẫn...",
+      "description": "Truy xuất theo khái niệm và xếp hạng lại trong kho hướng dẫn."
+    },
+    "med_safety": {
+      "label": "An toàn thuốc",
+      "running": "Đang kiểm tra lưu ý về thuốc...",
+      "description": "Lưu ý về thuốc từ ontology theo tuổi và triệu chứng của trẻ."
+    },
+    "decide": {
+      "label": "Quyết định",
+      "running": "Đang quyết định...",
+      "description": "Luật đã đủ kết luận chưa? Nếu chưa, chuyển sang bộ suy luận và bộ phản biện."
+    },
+    "reasoner": {
+      "label": "Suy luận lâm sàng",
+      "running": "Đang suy luận mức khẩn cấp...",
+      "description": "Mô hình ngôn ngữ cân nhắc dấu hiệu, luật và bằng chứng. Không bao giờ thấp hơn mức tối thiểu của luật."
+    },
+    "critic": {
+      "label": "Phản biện",
+      "running": "Đang kiểm tra lại...",
+      "description": "Ý kiến thứ hai độc lập. Chỉ được phép nâng mức khẩn cấp."
+    },
+    "communicator": {
+      "label": "Trình bày",
+      "running": "Đang soạn câu trả lời...",
+      "description": "Chuyển quyết định thành lộ trình chăm sóc bằng ngôn ngữ của phụ huynh."
+    },
+    "graphThinking": "Đang xử lý đánh giá..."
   },
   "profile": {
     "guest": "Chế độ khách",
@@ -268,7 +362,8 @@
       "features": "Tính năng",
       "safety": "An toàn",
       "openChat": "Mở trò chuyện",
-      "ontology": "Đồ thị tri thức"
+      "ontology": "Đồ thị tri thức",
+      "mcp": "MCP"
     },
     "hero": {
       "badge": "Trợ lý phân loại mức độ khẩn cấp cho trẻ · EN / VI",
@@ -312,6 +407,27 @@
       "body": "Pedix suy luận trên PedOnto, một ontology về triệu chứng, dấu hiệu nguy hiểm, rule và nguồn tài liệu nhi khoa xây trên WHO IMCI. Mở đồ thị, bấm vào bất kỳ nút nào và đi theo các liên kết từ một mức khẩn xuống tận trang tài liệu làm căn cứ.",
       "cta": "Khám phá đồ thị tri thức",
       "previewAlt": "Xem trước đồ thị tri thức"
+    },
+    "mcp": {
+      "badge": "Máy chủ MCP",
+      "title": "Dùng Pedix ngay trong trợ lý AI của bạn",
+      "body": "Chính ontology đứng sau khung chat cũng có sẵn dưới dạng máy chủ MCP. Kết nối với Claude Desktop hoặc Claude Code rồi đặt câu hỏi; trợ lý sẽ gọi công cụ Pedix và cho bạn thấy các luật cùng nguồn WHO đằng sau mức khẩn cấp.",
+      "toolsLabel": "Công cụ",
+      "tools": {
+        "triage_assess": "Mức khẩn cấp tối thiểu, luật và nguồn từ tin nhắn của phụ huynh",
+        "search_concepts": "Tìm dấu hiệu, dấu hiệu nguy hiểm, thuốc bằng tiếng Anh hoặc tiếng Việt",
+        "explain_concept": "Định nghĩa, khái niệm cha, luật và nguồn của một khái niệm",
+        "medicine_cautions": "Vì sao không nên tự cho uống thuốc tại nhà (không bao giờ đưa liều)",
+        "ontology_info": "Phiên bản, quy mô và giấy phép của ontology"
+      },
+      "safe": "Mọi công cụ chỉ đọc và chạy trên máy của bạn. Không dùng mô hình, cơ sở dữ liệu hay mạng, và không lưu gì cả.",
+      "step1": "1. Cài vài thư viện nhỏ (không cần torch, không cần AWS)",
+      "step2": "2. Kết nối",
+      "desktopStep": "Thêm đoạn này vào claude_desktop_config.json rồi khởi động lại (đặt cwd là thư mục Pedix của bạn)",
+      "codeStep": "Chạy lệnh này trong terminal, ở thư mục Pedix",
+      "ask": "Sau đó thử: \"Bé 2 tháng tuổi sốt 38.5 và bú kém. Mức khẩn cấp thế nào? Dùng Pedix.\"",
+      "copy": "Sao chép",
+      "copied": "Đã chép"
     }
   },
   "ontology": {

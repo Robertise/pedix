@@ -1,0 +1,166 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { setLang } from '../../i18n'
+import ClarificationCard from './ClarificationCard'
+import GraphTrace from './GraphTrace'
+import MessageBubble from './MessageBubble'
+import ReasoningTrace from './ReasoningTrace'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+const ITEMS = [
+  { id: 'PO:fd_fever', question: 'Does your child have fever?', symptom: 'Fever', options: ['Yes', 'No', 'Not sure'] },
+  { id: 'PO:fd_cough', question: 'Does your child have cough?', symptom: 'Cough', options: ['Yes', 'No', 'Not sure'] },
+]
+
+function mount(element) {
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const root = createRoot(host)
+  act(() => root.render(<MemoryRouter>{element}</MemoryRouter>))
+  return host
+}
+const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+const buttons = (host) => [...host.querySelectorAll('button')]
+const byText = (host, text) => buttons(host).find((b) => b.textContent.trim() === text)
+
+describe('ClarificationCard', () => {
+  beforeEach(() => { setLang('en'); document.body.innerHTML = '' })
+
+  it('sends nothing until Send is pressed, then sends one combined reply', () => {
+    const onSubmit = vi.fn()
+    const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)
+    const send = byText(host, 'Send answers')
+    expect(send.disabled).toBe(true)
+
+    click(buttons(host).filter((b) => b.textContent === 'Yes')[0])     // fever: yes
+    click(buttons(host).filter((b) => b.textContent === 'No')[1])      // cough: no
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(byText(host, 'Send answers').disabled).toBe(false)
+
+    click(byText(host, 'Send answers'))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledWith('My child has fever. My child does not have cough.')
+  })
+
+  it('toggles an answer off when it is tapped twice', () => {
+    const onSubmit = vi.fn()
+    const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)
+    const yes = buttons(host).filter((b) => b.textContent === 'Yes')[0]
+    click(yes); click(yes)
+    expect(byText(host, 'Send answers').disabled).toBe(true)
+  })
+
+  it('does not send twice when the card becomes disabled after an answer', () => {
+    const onSubmit = vi.fn()
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const root = createRoot(host)
+    act(() => root.render(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />))
+    click(buttons(host).filter((b) => b.textContent === 'Yes')[0])
+    act(() => root.render(<ClarificationCard items={ITEMS} disabled onSubmit={onSubmit} />))
+    click(byText(host, 'Send answers'))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('Skip sends the "not sure" message', () => {
+    const onSubmit = vi.fn()
+    const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)
+    click(byText(host, 'Skip'))
+    expect(onSubmit).toHaveBeenCalledWith("I'm not sure about these.")
+  })
+
+  it('is inert while disabled (a reply is already being written)', () => {
+    const onSubmit = vi.fn()
+    const host = mount(<ClarificationCard items={ITEMS} disabled onSubmit={onSubmit} />)
+    click(byText(host, 'Skip'))
+    click(buttons(host).filter((b) => b.textContent === 'Yes')[0])
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('MessageBubble clarification', () => {
+  beforeEach(() => { setLang('en'); document.body.innerHTML = '' })
+  const base = { type: 'clarification', clarification_questions: ['Q1', 'Q2'], clarification_options: ['Option A', 'Option B'] }
+
+  it('shows the card when the graph pipeline sends clarification_items', () => {
+    const host = mount(<MessageBubble role="agent" content={{ ...base, clarification_items: ITEMS }} isLastMessage loading={false} onQuickReply={() => {}} />)
+    expect(host.querySelector('[data-testid="clarification-card"]')).not.toBeNull()
+    expect(host.textContent).not.toContain('Option A')
+  })
+
+  it('keeps the old question list and quick replies without items (legacy and no-ontology variants)', () => {
+    const onQuickReply = vi.fn()
+    const host = mount(<MessageBubble role="agent" content={base} isLastMessage loading={false} onQuickReply={onQuickReply} />)
+    expect(host.querySelector('[data-testid="clarification-card"]')).toBeNull()
+    click(byText(host, 'Option A'))
+    expect(onQuickReply).toHaveBeenCalledWith('Option A')
+  })
+
+  it('routes the combined answer through onQuickReply', () => {
+    const onQuickReply = vi.fn()
+    const host = mount(<MessageBubble role="agent" content={{ ...base, clarification_items: ITEMS }} isLastMessage loading={false} onQuickReply={onQuickReply} />)
+    click(buttons(host).filter((b) => b.textContent === 'Yes')[0])
+    click(byText(host, 'Send answers'))
+    expect(onQuickReply).toHaveBeenCalledWith('My child has fever.')
+  })
+
+  it('shows graph stages while streaming', () => {
+    const host = mount(<MessageBubble role="agent" content={{ type: 'streaming', trace: { safety_gate: { kind: 'deterministic' }, intake: { kind: 'llm' } }, latencies: { safety_gate: 12 } }} />)
+    expect(host.textContent).toContain('Safety Gate')
+    expect(host.textContent).toContain('Intake')
+    expect(host.textContent).toContain('Working on the assessment')
+  })
+})
+
+const FINAL = {
+  graph: {
+    variant: 'graph', total_ms: 2400, llm_calls: 2,
+    nodes: [{ node: 'safety_gate', ms: 12, kind: 'deterministic' }, { node: 'intake', ms: 900, kind: 'llm', llm_calls: 1 },
+      { node: 'critic', ms: 700, kind: 'llm', llm_calls: 1, note: 'timeout' }],
+    findings: { 'PO:fd_fever': 'present', 'PO:fd_cough': 'unknown' },
+    rules: { fired: ['PO:rule_x'], classifications: ['PO:cls_x'], floor_urgency: 'urgent', emergency_signs: [] },
+    final: { urgency: 'urgent', decided_by: 'rules', unverified: true }, med_alerts: [],
+  },
+}
+
+describe('GraphTrace', () => {
+  beforeEach(() => setLang('en'))
+  const render = (trace) => renderToString(<MemoryRouter><GraphTrace trace={trace} /></MemoryRouter>)
+
+  it('renders the agent timeline, the summary and links into the ontology graph', () => {
+    const html = render(FINAL)
+    expect(html).toContain('Agent timeline')
+    expect(html).toContain('Safety Gate')
+    expect(html).toContain('Critic')
+    expect(html).toContain('timeout')
+    expect(html).toContain('Not double-checked')
+    expect(html).toContain('Why this urgency')
+    expect(html).toContain('href="/ontology?focus=PO%3Arule_x"')
+  })
+
+  it('is used by the reasoning panel for graph traces and not for legacy ones', () => {
+    const open = (trace) => renderToString(<MemoryRouter><ReasoningTrace trace={trace} isOpen onToggle={() => {}} width={360} onWidthChange={() => {}} /></MemoryRouter>)
+    expect(open(FINAL)).toContain('data-testid="agent-timeline"')
+    expect(open({ stage0: { checked: true }, stage1: { age_days: 10 } })).not.toContain('data-testid="agent-timeline"')
+  })
+
+  it('has no ontology chain on a live stream (no graph block yet)', () => {
+    const html = render({ safety_gate: { kind: 'deterministic' }, latencies: { safety_gate: 5 } })
+    expect(html).toContain('Safety Gate')
+    expect(html).not.toContain('Why this urgency')
+  })
+})
+
+describe('Vietnamese', () => {
+  it('labels nodes and the card in Vietnamese', () => {
+    setLang('vi')
+    const html = renderToString(<MemoryRouter><GraphTrace trace={FINAL} /></MemoryRouter>)
+    expect(html).toContain('Cổng an toàn')
+    expect(html).toContain('Vì sao ra mức này')
+    setLang('en')
+  })
+})

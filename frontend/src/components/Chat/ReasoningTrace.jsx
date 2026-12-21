@@ -1,6 +1,8 @@
 import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import GraphTrace from './GraphTrace'
+import { isGraphTrace } from './graphTrace'
 
 // Label and description text come from the i18n catalog: stages.<key>.label / .description
 const STAGE_ICONS = {
@@ -135,7 +137,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
       {trace ? (
         <div className="px-4 py-2 border-b border-black/5 dark:border-white/5 bg-surface-container/30 shrink-0">
           <p className="text-body-sm font-body-sm text-on-surface-variant">
-            {t('trace.iterations', { count: trace.iterations || 1 })}
+            {trace.graph ? t('trace.graph.variant', { variant: t(`trace.graph.variants.${trace.graph.variant}`, { defaultValue: trace.graph.variant }) }) : t('trace.iterations', { count: trace.iterations || 1 })}
             {trace.latencies && Object.keys(trace.latencies).length > 0 && ` · ${Object.values(trace.latencies).reduce((a, b) => a + b, 0) < 1000 ? `${Object.values(trace.latencies).reduce((a, b) => a + b, 0)}ms` : `${(Object.values(trace.latencies).reduce((a, b) => a + b, 0) / 1000).toFixed(1)}s`} ${t('trace.total')}`}
           </p>
         </div>
@@ -154,6 +156,8 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
             <span className="material-symbols-outlined text-[48px]">troubleshoot</span>
             <p className="text-body-md font-body-md">{t('trace.empty')}</p>
           </div>
+        ) : isGraphTrace(trace) ? (
+          <GraphTrace trace={trace} />
         ) : (
           Object.keys(STAGE_ICONS)
             .filter((key) => trace[key])

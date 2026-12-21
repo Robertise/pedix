@@ -58,7 +58,18 @@
     "warningSigns": "Warning Signs — Seek Care Immediately:",
     "notDiagnosis": "This is not a medical diagnosis. Trust your instincts and seek medical help if concerned.",
     "fdaDisclaimer": "OpenFDA data is sourced from post-marketing voluntary adverse event reports (FAERS). Reports do not establish a causal relationship between the drug and the event.",
-    "fdaError": "Medication safety data is unavailable right now."
+    "fdaError": "Medication safety data is unavailable right now.",
+    "clarifyYes": "My child has {{symptom}}.",
+    "clarifyNo": "My child does not have {{symptom}}.",
+    "clarifySkipMessage": "I'm not sure about these.",
+    "clarifySend": "Send answers",
+    "clarifySkip": "Skip",
+    "clarifyPlaceholder": "Anything else to add? (optional)",
+    "clarifyAnswer": {
+      "yes": "Yes",
+      "no": "No",
+      "unsure": "Not sure"
+    }
   },
   "careSetting": {
     "Pediatric ED": "Pediatric ED",
@@ -124,7 +135,42 @@
       "retrievedN": "retrieved {{count}} guidelines",
       "reasoned": "reasoned clinical pathway",
       "and": " and ",
-      "andLast": ", and "
+      "andLast": ", and ",
+      "graph": "Ran {{count}} model calls in {{seconds}}s with ontology rules"
+    },
+    "graph": {
+      "variant": "Pipeline: {{variant}}",
+      "timeline": "Agent timeline",
+      "llm": "LLM",
+      "rules": "Rules",
+      "calls_one": "{{count}} model call",
+      "calls_other": "{{count}} model calls",
+      "decidedBy": "Decided by",
+      "floor": "Rule floor",
+      "unverified": "Not double-checked: urgency was raised as a precaution.",
+      "by": {
+        "rules": "triage rules",
+        "safety_gate": "safety gate",
+        "reasoner": "clinical reasoner",
+        "critic": "critic",
+        "floor": "rule floor",
+        "fail_safe": "fail-safe"
+      },
+      "variants": {
+        "graph": "multi-agent + ontology",
+        "graph_no_onto": "multi-agent, no ontology",
+        "single_onto": "single agent + ontology"
+      },
+      "chain": "Why this urgency",
+      "chainFindings": "Findings from the message",
+      "chainSigns": "Emergency signs",
+      "chainRules": "Rules that fired",
+      "chainClassifications": "Classification",
+      "openInGraph": "Open in the knowledge graph",
+      "unknownCount_one": "{{count}} finding was not confirmed either way.",
+      "unknownCount_other": "{{count}} findings were not confirmed either way.",
+      "medAlerts_one": "{{count}} medicine caution applies.",
+      "medAlerts_other": "{{count}} medicine cautions apply."
     }
   },
   "stages": {
@@ -172,7 +218,58 @@
       "label": "Generating response",
       "running": "Writing the response...",
       "description": ""
-    }
+    },
+    "safety_gate": {
+      "label": "Safety Gate",
+      "running": "Checking for emergency red flags...",
+      "description": "Ontology danger-sign screen and content check. No language model."
+    },
+    "intake": {
+      "label": "Intake",
+      "running": "Reading the symptoms...",
+      "description": "Matcher plus language model turn the message into ontology findings (present, absent, unknown)."
+    },
+    "ask_parent": {
+      "label": "Clarification",
+      "running": "Asking a few questions...",
+      "description": "Up to 3 questions whose answer could raise the urgency the most."
+    },
+    "triage_rules": {
+      "label": "Triage Rules",
+      "running": "Applying WHO IMCI rules...",
+      "description": "Three-valued rule engine over PedOnto. Sets the urgency floor."
+    },
+    "evidence": {
+      "label": "Evidence",
+      "running": "Retrieving guidelines...",
+      "description": "Concept-aware retrieval and reranking over the guideline base."
+    },
+    "med_safety": {
+      "label": "Medication Safety",
+      "running": "Checking medicine cautions...",
+      "description": "Ontology medicine cautions for the child age and findings."
+    },
+    "decide": {
+      "label": "Decision",
+      "running": "Deciding...",
+      "description": "Rules conclusive? If not, the reasoner and critic run."
+    },
+    "reasoner": {
+      "label": "Clinical Reasoner",
+      "running": "Reasoning about urgency...",
+      "description": "Language model weighs the findings, rules and evidence. Never below the rule floor."
+    },
+    "critic": {
+      "label": "Critic",
+      "running": "Double-checking...",
+      "description": "Independent second opinion. It may only raise the urgency."
+    },
+    "communicator": {
+      "label": "Communicator",
+      "running": "Writing the answer...",
+      "description": "Turns the decision into a care pathway in the parent language."
+    },
+    "graphThinking": "Working on the assessment..."
   },
   "profile": {
     "guest": "Guest Mode",
@@ -274,7 +371,8 @@
       "features": "Features",
       "safety": "Safety",
       "openChat": "Open chat",
-      "ontology": "Knowledge graph"
+      "ontology": "Knowledge graph",
+      "mcp": "MCP"
     },
     "hero": {
       "badge": "Pediatric triage assistant · EN / VI",
@@ -318,6 +416,27 @@
       "body": "Pedix reasons over PedOnto, an ontology of pediatric findings, danger signs, rules and sources built on WHO IMCI. Open the graph, click any node and follow the links from an urgency level down to the page that supports it.",
       "cta": "Explore the knowledge graph",
       "previewAlt": "Preview of the knowledge graph"
+    },
+    "mcp": {
+      "badge": "MCP server",
+      "title": "Use Pedix inside your own AI assistant",
+      "body": "The same ontology that powers the chat is available as an MCP server. Connect it to Claude Desktop or Claude Code and ask a question; the assistant calls Pedix tools and shows you the rules and WHO sources behind the urgency level.",
+      "toolsLabel": "Tools",
+      "tools": {
+        "triage_assess": "Urgency floor, rules and sources from a parent's message",
+        "search_concepts": "Find findings, danger signs, medicines in English or Vietnamese",
+        "explain_concept": "Definition, parents, rules and sources of one concept",
+        "medicine_cautions": "Why a medicine should not be given at home (never doses)",
+        "ontology_info": "Version, size and licence of the ontology"
+      },
+      "safe": "Every tool is read-only and runs on your own computer. No model, no database and no network are used, and nothing is stored.",
+      "step1": "1. Install the few small dependencies (no torch, no AWS)",
+      "step2": "2. Connect it",
+      "desktopStep": "Add this to claude_desktop_config.json and restart (set cwd to your Pedix folder)",
+      "codeStep": "Run this in a terminal inside the Pedix folder",
+      "ask": "Then try: \"My 2-month-old has a fever of 38.5 and feeds poorly. How urgent is this? Use Pedix.\"",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "ontology": {

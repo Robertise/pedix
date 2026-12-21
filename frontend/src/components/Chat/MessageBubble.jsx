@@ -3,6 +3,8 @@ import ReactMarkdown from 'react-markdown'
 import UrgencyBadge from './UrgencyBadge'
 import CitedSources from './CitedSources'
 import PreVisitChecklist from './PreVisitChecklist'
+import ClarificationCard from './ClarificationCard'
+import { GRAPH_NODE_ICONS, GRAPH_NODE_ORDER } from './graphTrace'
 import { useTranslation } from 'react-i18next'
 import { reactionLabel } from '../../i18n/meddra'
 
@@ -27,8 +29,11 @@ const STAGE_ICONS = {
 // from the i18n catalog so it follows the UI language.
 function StreamingPlaceholder({ trace = {}, latencies = {} }) {
   const { t } = useTranslation()
-  const completedStages = STAGE_ORDER.filter(s => s in trace)
-  const nextStage = STAGE_ORDER.find(s => !(s in trace))
+  // Graph pipeline: node names arrive in the order they finish; legacy pipeline: fixed stage order.
+  const graphStages = GRAPH_NODE_ORDER.filter(s => s in trace)
+  const isGraph = graphStages.length > 0
+  const completedStages = isGraph ? graphStages : STAGE_ORDER.filter(s => s in trace)
+  const nextStage = isGraph ? null : STAGE_ORDER.find(s => !(s in trace))
 
   return (
     <div className="flex flex-col gap-1.5 py-1">
@@ -46,6 +51,12 @@ function StreamingPlaceholder({ trace = {}, latencies = {} }) {
           </div>
         )
       })}
+      {isGraph && (
+        <div className="flex items-center gap-2 text-sm text-on-surface-variant mt-0.5">
+          <span className="material-symbols-outlined text-primary text-[15px]">{GRAPH_NODE_ICONS.reasoner}</span>
+          <span className="flex-1 animate-pulse">{t('stages.graphThinking')}</span>
+        </div>
+      )}
       {nextStage && (
         <div className="flex items-center gap-2 text-sm text-on-surface-variant mt-0.5">
           <span className="material-symbols-outlined text-primary text-[15px]">
@@ -69,6 +80,10 @@ function generateTraceSummary(content, t) {
   const type = content.type
   if (['greeting', 'error', 'emergency', 'general', 'confirmation', 'clarification'].includes(type)) {
     return t(`trace.summary.${type}`)
+  }
+  if (type === 'recommendation' && content.reasoning_trace?.graph) {
+    const g = content.reasoning_trace.graph
+    return t('trace.summary.graph', { count: g.llm_calls ?? 0, seconds: ((g.total_ms ?? 0) / 1000).toFixed(1) })
   }
   if (type === 'recommendation') {
     const trace = content.reasoning_trace || {}
@@ -282,6 +297,14 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
         <p className="text-xs sm:text-sm md:text-body-md text-on-surface">
           {t('chat.clarifyIntro')}
         </p>
+        {response.clarification_items?.length > 0 ? (
+          <ClarificationCard
+            key={response.clarification_items.map((i) => i.id).join('|')}
+            items={response.clarification_items}
+            disabled={buttonsDisabled}
+            onSubmit={(text) => onQuickReply?.(text)}
+          />
+        ) : (<>
         {response.clarification_questions?.length > 0 && (
           <div className="flex flex-col gap-sm">
             {response.clarification_questions.map((q, i) => (
@@ -318,6 +341,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
             </div>
           </div>
         )}
+        </>)}
       </div>
     )
   }
