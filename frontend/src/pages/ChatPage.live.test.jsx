@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { setLang } from '../i18n'
 import { chatApi } from '../api/client'
 import { useAuthStore } from '../store/authStore'
+import { useChatStore } from '../store/chatStore'
 import ChatPage from './ChatPage'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -21,6 +22,7 @@ describe('the reasoning panel while the agents run', () => {
   let host, root, source
   beforeEach(async () => {
     setLang('en')
+    useChatStore.getState().clear()
     globalThis.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ nodes: [] }) }))
     useAuthStore.setState({ user: { email: 'a' }, token: 'x' })
     vi.spyOn(chatApi, 'createSession').mockResolvedValue({ data: { session_id: 's' } })
@@ -70,7 +72,7 @@ describe('the reasoning panel while the agents run', () => {
     expect(rows()).toHaveLength(2)
     expect(panel().textContent).toContain('Why this urgency')
     expect(host.textContent).toContain('See a doctor within a day.')
-    expect(host.textContent).toContain('Ran 1 model calls')
+    expect(host.textContent).toContain('Pedix took 2 steps')
   })
 
   it('gives every round of questions its own rows, in the order they happened', () => {

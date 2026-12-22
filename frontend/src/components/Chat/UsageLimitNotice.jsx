@@ -13,7 +13,7 @@ export default function UsageLimitNotice({ limit }) {
   const daily = limit.scope === 'user_day' || limit.scope === 'global_day'
 
   return (
-    <div role="alert" className="flex w-full items-start gap-3 rounded-xl border border-outline-variant bg-soon-container p-4 text-left text-on-surface">
+    <div role="alert" className="flex w-full items-start gap-3 rounded-2xl border border-outline-variant bg-soon-container p-4 text-left text-on-surface">
       <span className="material-symbols-outlined text-[22px] text-soon" aria-hidden="true">schedule</span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-label-md text-on-surface">{t(`chat.limit.${limit.scope}.title`)}</p>

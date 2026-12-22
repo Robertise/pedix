@@ -1,22 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import GraphTrace from './GraphTrace.jsx'
-import Rise from './Rise'
+import GraphTrace, { StepRow } from './GraphTrace.jsx'
+import StatusRing from './StatusRing'
 import { isGraphTrace, formatMs } from './graphTrace'
-import { currentStage } from './liveTrace'
+import { currentStage, turnTotals } from './liveTrace'
 
-// Label and description text come from the i18n catalog: stages.<key>.label / .description
-const STAGE_ICONS = {
-  stage0: 'health_and_safety',
-  content_check: 'filter_alt',
-  intent: 'psychology_alt',
-  stage1: 'analytics',
-  stage2: 'database',
-  stage3: 'psychology',
-  openfda_lookup: 'medication',
-  stage4: 'published_with_changes',
-}
+// The legacy pipeline's stages, in order. Labels and descriptions come from the i18n catalog: stages.<key>
+const LEGACY_STAGES = ['stage0', 'content_check', 'intent', 'stage1', 'stage2', 'stage3', 'openfda_lookup', 'stage4']
+const LEGACY_MODEL_STAGES = ['intent', 'stage1', 'stage3']
+const PANEL_BTN = 'flex size-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 const MIN_WIDTH = 300
 const MAX_WIDTH = 600
@@ -69,8 +61,9 @@ function useFollowNewest(live) {
  *   onToggle     callback to toggle open/closed (controlled by ChatPage)
  *   width        controlled width in px
  *   onWidthChange callback(newWidth) from drag-to-resize
+ *   isSheet      shown over the chat on smaller screens: fills its container and closes instead of collapsing
  */
-export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, width, onWidthChange, isMobile = false }) {
+export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, width, onWidthChange, isSheet = false }) {
   const { t } = useTranslation()
   const dragStartX = useRef(null)
   const dragStartWidth = useRef(null)
@@ -96,23 +89,16 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
     document.addEventListener('mouseup', onMouseUp)
   }, [width, onWidthChange])
 
-  // The legacy pipeline reports a latency per stage; their sum is its total. The graph pipeline reports its own total.
-  const legacyTotal = trace?.latencies ? Object.values(trace.latencies).reduce((a, b) => a + b, 0) : 0
+  const { ms } = turnTotals(trace)
 
-  if (!isOpen && !isMobile) {
+  if (!isOpen) {
     return (
-      <aside className="bg-surface-container-low h-full border-l border-outline-variant flex flex-col items-center py-3 gap-3 shrink-0" style={{ width: 48 }}>
-        <button
-          type="button"
-          onClick={onToggle}
-          title={t('trace.show')}
-          aria-label={t('trace.show')}
-          className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
-        >
+      <aside className="flex h-full shrink-0 flex-col items-center gap-3 border-l border-outline-variant bg-surface py-3" style={{ width: 48 }}>
+        <button type="button" onClick={onToggle} title={t('trace.show')} aria-label={t('trace.show')} className={PANEL_BTN}>
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">left_panel_open</span>
         </button>
         <span
-          className="text-label-sm text-on-surface-variant select-none"
+          className="select-none text-label-sm text-on-surface-variant"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)' }}
         >
           {t('trace.vertical')}
@@ -121,135 +107,99 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
     )
   }
 
+  const status = isStreaming
+    ? (stage ? t(`stages.${stage}.running`, { defaultValue: t('stages.graphThinking') }) : t('stages.graphThinking'))
+    : trace?.graph
+      ? t(`trace.graph.variants.${trace.graph.variant}`, { defaultValue: trace.graph.variant })
+      : null
+
   return (
     <aside
-      className={`bg-surface-container-low h-full flex flex-col shrink-0 relative ${isMobile ? 'w-full' : 'border-l border-outline-variant'}`}
-      style={isMobile ? undefined : { width }}
+      className={`relative flex h-full shrink-0 flex-col bg-surface ${isSheet ? 'w-full' : 'border-l border-outline-variant'}`}
+      style={isSheet ? undefined : { width }}
       aria-label={t('trace.title')}
     >
-      {!isMobile && (
+      {!isSheet && (
         <div
           onMouseDown={handleDragMouseDown}
-          className="absolute left-0 top-0 bottom-0 w-1.5 -ml-[3px] cursor-col-resize hover:bg-primary/25 transition-colors z-20"
+          className="absolute bottom-0 left-0 top-0 z-20 -ml-[3px] w-1.5 cursor-col-resize transition-colors hover:bg-primary-fixed"
           title={t('trace.resize')}
         />
       )}
 
-      <div className="pl-4 pr-2 h-12 border-b border-outline-variant flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 text-on-surface min-w-0">
-          <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">account_tree</span>
-          <h3 className="text-label-md font-semibold truncate">{t('trace.title')}</h3>
-          {isStreaming && (
-            <span className="flex shrink-0 text-primary" title={t('trace.live')}>
-              <span className="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
-              <span className="sr-only">{t('trace.live')}</span>
-            </span>
+      <div className="flex h-16 shrink-0 items-center gap-2 border-b border-outline-variant pl-5 pr-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[16px] font-semibold leading-snug text-on-surface">{t('trace.title')}</h3>
+          {status && (
+            <p className="flex items-center gap-1.5 text-label-sm font-normal text-on-surface-variant">
+              {isStreaming && <span className="material-symbols-outlined shrink-0 animate-spin text-[14px] text-primary" aria-hidden="true">progress_activity</span>}
+              <span className="truncate first-letter:uppercase">{status}</span>
+            </p>
           )}
         </div>
-        {!isMobile && (
-          <button
-            type="button"
-            onClick={onToggle}
-            title={t('trace.collapse')}
-            aria-label={t('trace.collapse')}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">left_panel_close</span>
-          </button>
-        )}
+        {!isStreaming && ms != null && <span className="shrink-0 font-mono text-[12.5px] tabular text-on-surface-variant">{formatMs(ms)}</span>}
+        <button
+          type="button"
+          onClick={onToggle}
+          title={isSheet ? t('trace.close') : t('trace.collapse')}
+          aria-label={isSheet ? t('trace.close') : t('trace.collapse')}
+          className={PANEL_BTN}
+        >
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{isSheet ? 'close' : 'left_panel_close'}</span>
+        </button>
       </div>
 
-      <div className="px-4 py-2 border-b border-outline-variant shrink-0">
-        <p className="text-body-sm text-on-surface-variant">
-          {isStreaming
-            ? (stage ? t(`stages.${stage}.running`, { defaultValue: t('stages.graphThinking') }) : t('stages.graphThinking'))
-            : !trace
-            ? t('trace.waiting')
-            : trace.graph
-              ? t('trace.graph.variant', { variant: t(`trace.graph.variants.${trace.graph.variant}`, { defaultValue: trace.graph.variant }) })
-              : <>
-                  {t('trace.iterations', { count: trace.iterations || 1 })}
-                  {legacyTotal > 0 && <span className="tabular">, {formatMs(legacyTotal)} {t('trace.total')}</span>}
-                </>}
-        </p>
-      </div>
-
-      <div {...scrollProps} className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div {...scrollProps} className="scroll-thin flex-1 overflow-y-auto p-5">
         {isStreaming && !trace?.live?.rows.length ? null /* empty until the first agent is done */ : !trace ? (
-          <div className="flex flex-col items-center gap-3 text-center text-on-surface-variant mt-10">
-            <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">troubleshoot</span>
-            <p className="text-body-sm max-w-[26ch]">{t('trace.empty')}</p>
+          <div className="mt-14 flex flex-col items-center gap-4 text-center text-on-surface-variant">
+            <StatusRing size={56} />
+            <p className="max-w-[28ch] text-body-sm">{t('trace.empty')}</p>
           </div>
         ) : isGraphTrace(trace) ? (
           <GraphTrace trace={trace} />
         ) : (
-          Object.keys(STAGE_ICONS)
-            .filter((key) => trace[key])
-            .map((stageKey, index, arr) => (
-              <TraceStageRow
-                key={stageKey}
-                meta={{ icon: STAGE_ICONS[stageKey], label: t(`stages.${stageKey}.label`), description: t(`stages.${stageKey}.description`) }}
-                data={trace[stageKey]}
-                latency_ms={trace.latencies?.[stageKey] ?? null}
-                row={trace.live?.rows.find((r) => r.node === stageKey)}
-                isLast={index === arr.length - 1}
+          <ol>
+            {LEGACY_STAGES.filter((key) => trace[key]).map((key, index, all) => (
+              <LegacyStage
+                key={key}
+                name={key}
+                data={trace[key]}
+                row={{ ms: trace.latencies?.[key], ...trace.live?.rows.find((r) => r.node === key) }}
+                last={index === all.length - 1}
               />
-            ))
+            ))}
+          </ol>
         )}
       </div>
     </aside>
   )
 }
 
-function TraceStageRow({ meta, data, isLast, latency_ms, row }) {
+/** A stage of the legacy pipeline: the same row, plus its raw result on request. */
+function LegacyStage({ name, data, row, last }) {
   const { t } = useTranslation()
-  const [detailOpen, setDetailOpen] = useState(false)
-
+  const [open, setOpen] = useState(false)
   return (
-    <Rise at={row?.at} delay={row?.delay} className="flex gap-3">
-      <div className="flex flex-col items-center">
-        <div className="w-8 h-8 rounded-full bg-surface flex items-center justify-center shrink-0 z-10 border border-outline-variant">
-          <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">{meta.icon}</span>
-        </div>
-        {!isLast && <div className="w-px h-full bg-outline-variant my-1" />}
-      </div>
-      <div className="flex flex-col gap-1 pb-3 w-full min-w-0">
-        <div className="flex justify-between items-start gap-2">
-          <div className="flex flex-col min-w-0">
-            <span className="text-label-md text-on-surface">{meta.label}</span>
-            <span className="text-body-sm text-on-surface-variant leading-snug">{meta.description}</span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {latency_ms != null && <span className="text-label-sm font-mono tabular text-on-surface-variant">{formatMs(latency_ms)}</span>}
-            {data && (
-              <button
-                type="button"
-                onClick={() => setDetailOpen(!detailOpen)}
-                aria-expanded={detailOpen}
-                className="text-label-sm text-primary hover:bg-primary-container px-2 py-1 rounded-md transition-colors"
-              >
-                {detailOpen ? t('trace.hide') : t('trace.view')}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <AnimatePresence>
-          {detailOpen && data && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="overflow-hidden"
-            >
-              <pre className="mt-2 p-3 bg-surface-container rounded-lg text-[12px] font-mono text-on-surface-variant overflow-x-auto whitespace-pre-wrap break-words max-h-[250px] overflow-y-auto">
-                {JSON.stringify(data, null, 2)}
-              </pre>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </Rise>
+    <StepRow
+      row={row}
+      name={t(`stages.${name}.label`)}
+      text={t(`stages.${name}.description`)}
+      model={LEGACY_MODEL_STAGES.includes(name)}
+      last={last}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="-ml-2 mt-1 rounded-full px-2 py-1 text-label-sm text-primary transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        {open ? t('trace.hide') : t('trace.view')}
+      </button>
+      {open && (
+        <pre className="mt-1 max-h-[250px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-container-low p-3 font-mono text-[12px] text-on-surface-variant">
+          {JSON.stringify(data, null, 2)}
+        </pre>
+      )}
+    </StepRow>
   )
 }

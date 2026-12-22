@@ -6,6 +6,7 @@ import { setLang } from '../../i18n'
 import { chatApi } from '../../api/client'
 import { useAppStore } from '../../store/appStore'
 import { useAuthStore } from '../../store/authStore'
+import { useChatStore } from '../../store/chatStore'
 import ChatPage from '../../pages/ChatPage'
 import { formatReset, usageLimitOf } from './usageLimit'
 
@@ -44,6 +45,7 @@ describe('a refused message in the chat', () => {
   let host, root, source
   beforeEach(async () => {
     setLang('en')
+    useChatStore.getState().clear()
     globalThis.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ nodes: [] }) }))
     useAuthStore.setState({ user: { email: 'a' }, token: 'x' })
     vi.spyOn(chatApi, 'createSession').mockResolvedValue({ data: { session_id: 's' } })

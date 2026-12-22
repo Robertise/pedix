@@ -1,10 +1,13 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AGE_UNITS, ANSWERS, composeReply, hasAnswer, isIncomplete, kindOf, structuredAnswers, toggleMulti, toggleNone } from './graphTrace'
+import { BTN_GHOST, BTN_PRIMARY } from '../ui/classes'
 
-/** One answer: a round mark for "pick one", a square one with a tick for "pick any". */
+const CHIP = 'inline-flex min-h-10 items-center gap-2 rounded-[20px] border px-4 py-2 text-left text-body-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed'
+const FIELD = 'border border-outline-soft bg-surface-container-low text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus-visible:shadow-ring disabled:opacity-60'
+
+/** One answer as a chip. A tick marks the chosen ones, so the choice never depends on colour alone. */
 function Option({ role, active, disabled, onClick, children }) {
-  const round = role === 'radio'
   return (
     <button
       type="button"
@@ -12,33 +15,24 @@ function Option({ role, active, disabled, onClick, children }) {
       aria-checked={active}
       disabled={disabled}
       onClick={onClick}
-      className="group inline-flex min-h-8 items-center gap-2 rounded-lg text-left text-body-sm text-on-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+      className={`${CHIP} ${active
+        ? 'border-primary bg-primary-container font-medium text-on-primary-container'
+        : 'border-outline-soft bg-surface text-on-surface enabled:hover:border-primary enabled:hover:bg-accent-wash disabled:opacity-55'}`}
     >
-      <span
-        aria-hidden="true"
-        className={`flex size-[18px] shrink-0 items-center justify-center border transition-colors ${round ? 'rounded-full' : 'rounded-[5px]'} ${
-          active ? 'border-primary' : 'border-outline group-hover:border-primary'
-        } ${active && !round ? 'bg-primary text-on-primary' : ''}`}
-      >
-        {round ? (
-          <span className={`size-2.5 rounded-full bg-primary transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`} />
-        ) : (
-          active && (
-            <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M2.5 6.5 5 9l4.5-6" />
-            </svg>
-          )
-        )}
-      </span>
+      {active && (
+        <svg viewBox="0 0 12 12" className="-ml-0.5 size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2.5 6.5 5 9l4.5-6" />
+        </svg>
+      )}
       {children}
     </button>
   )
 }
 
-/** One row of radio buttons. Tapping the selected option again clears it. */
+/** Pick one. Tapping the selected option again clears it. */
 function RadioRow({ labelId, options, value, disabled, onChange }) {
   return (
-    <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-x-5 gap-y-1.5">
+    <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-2">
       {options.map((option) => {
         const active = value === option.value
         return (
@@ -55,9 +49,9 @@ function RadioRow({ labelId, options, value, disabled, onChange }) {
 function MultiField({ labelId, item, value, disabled, onChange }) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-label-sm font-normal text-on-surface-variant">{t('chat.clarifyMultiHint')}</p>
-      <div role="group" aria-labelledby={labelId} className="flex flex-col items-start gap-1">
+    <div className="flex flex-col gap-2.5">
+      <p className="text-label-sm font-normal leading-5 text-on-surface-variant">{t('chat.clarifyMultiHint')}</p>
+      <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">
         {(item.options || []).map((option) => (
           <Option
             key={option.id}
@@ -69,11 +63,9 @@ function MultiField({ labelId, item, value, disabled, onChange }) {
             <span className="first-letter:uppercase">{option.label}</span>
           </Option>
         ))}
-        <div className="mt-1 w-full border-t border-outline-variant pt-1.5">
-          <Option role="checkbox" active={Boolean(value?.none)} disabled={disabled} onClick={() => onChange(toggleNone(value))}>
-            {item.none_label || t('chat.clarifyNone')}
-          </Option>
-        </div>
+        <Option role="checkbox" active={Boolean(value?.none)} disabled={disabled} onClick={() => onChange(toggleNone(value))}>
+          {item.none_label || t('chat.clarifyNone')}
+        </Option>
       </div>
     </div>
   )
@@ -84,7 +76,7 @@ function AgeField({ labelId, value, disabled, onChange }) {
   const { t } = useTranslation()
   const age = value || { value: '', unit: null }
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div className="flex flex-wrap items-center gap-2">
       <input
         type="text"
         inputMode="decimal"
@@ -94,7 +86,7 @@ function AgeField({ labelId, value, disabled, onChange }) {
         onChange={(e) => onChange({ ...age, value: e.target.value.replace(/[^\d.,]/g, '') })}
         disabled={disabled}
         placeholder={t('chat.clarifyAgePlaceholder')}
-        className="w-20 rounded-xl border border-outline bg-surface px-3 py-2 text-body-sm text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:opacity-50"
+        className={`h-10 w-24 rounded-full px-3 text-center ${FIELD}`}
       />
       <RadioRow
         labelId={labelId}
@@ -119,19 +111,32 @@ function AgeField({ labelId, value, disabled, onChange }) {
  *
  * onSubmit(text, { answers, note }, shortText): readable sentences, the same answers as data (plus the typed note,
  * when there is one), and the shorter wording for the parent's own chat bubble.
+ *
+ * Once `answered`, the card folds into one line, because the parent's reply right below repeats what was said.
+ * `saved` and `onSave` keep half-filled answers while the parent looks at another page.
  */
-export default function ClarificationCard({ items, disabled, onSubmit }) {
+export default function ClarificationCard({ items, disabled, answered = false, saved, onSave, onSubmit }) {
   const { t } = useTranslation()
   const uid = useId()
-  const [answers, setAnswers] = useState(() => items.map(() => null))
-  const [freeText, setFreeText] = useState('')
+  const [answers, setAnswers] = useState(() => saved?.answers ?? items.map(() => null))
+  const [freeText, setFreeText] = useState(saved?.note ?? '')
+  const [unfolded, setUnfolded] = useState(false)
+  const done = structuredAnswers(items, answers).length
   const canSend = !disabled && hasAnswer(items, answers, freeText) && !isIncomplete(items, answers)
 
   const optionsOf = (item) =>
     kindOf(item) === 'choice'
       ? (item.options || []).map((label) => ({ value: label, label }))
       : ANSWERS.map((value, k) => ({ value, label: item.options?.[k] || t(`chat.clarifyAnswer.${value}`) }))
-  const pick = (i, value) => setAnswers((prev) => prev.map((a, j) => (j === i ? value : a)))
+  const pick = (i, value) => {
+    const next = answers.map((a, j) => (j === i ? value : a))
+    setAnswers(next)
+    onSave?.({ answers: next, note: freeText })
+  }
+  const writeNote = (note) => {
+    setFreeText(note)
+    onSave?.({ answers, note })
+  }
   const send = () => {
     if (!canSend) return
     const note = freeText.trim()
@@ -142,92 +147,79 @@ export default function ClarificationCard({ items, disabled, onSubmit }) {
     if (!disabled) onSubmit(t('chat.clarifySkipMessage'), { answers: [] }, t('chat.clarifySkipMessage'))
   }
 
+  const questions = (
+    <ol className="flex flex-col gap-6">
+      {items.map((item, i) => {
+        const labelId = `${uid}-q${i}`
+        const field = { labelId, value: answers[i], disabled: disabled || answered, onChange: (value) => pick(i, value) }
+        return (
+          <li key={item.id || i} className="flex flex-col gap-2.5">
+            <p id={labelId} className="text-[15px] font-medium leading-snug text-on-surface">{item.question}</p>
+            {kindOf(item) === 'age' ? <AgeField {...field} />
+              : kindOf(item) === 'multi' ? <MultiField {...field} item={item} />
+                : <RadioRow {...field} options={optionsOf(item)} />}
+          </li>
+        )
+      })}
+    </ol>
+  )
+
+  if (answered) {
+    return (
+      <section className="rounded-2xl border border-outline-variant bg-surface" data-testid="clarification-card" aria-label={t('chat.clarifyTitle')}>
+        <button
+          type="button"
+          onClick={() => setUnfolded((open) => !open)}
+          aria-expanded={unfolded}
+          className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-4 py-2 text-left text-body-sm text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">task_alt</span>
+          <span className="flex-1">{t('chat.clarifyAnswered', { done, count: items.length })}</span>
+          <span className={`material-symbols-outlined text-[20px] transition-transform ${unfolded ? 'rotate-180' : ''}`} aria-hidden="true">expand_more</span>
+        </button>
+        {unfolded && <div className="px-4 pb-4 pt-2">{questions}</div>}
+      </section>
+    )
+  }
+
   return (
     <section
-      className="w-full max-w-[34rem] overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-soft"
+      className="flex flex-col gap-6 rounded-3xl border border-outline-variant bg-surface p-5 shadow-soft sm:p-6"
       data-testid="clarification-card"
       aria-label={t('chat.clarifyTitle')}
     >
-      <header className="flex items-center gap-2.5 border-b border-outline-variant px-4 py-3">
-        <span className="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">stethoscope</span>
-        <h3 className="min-w-0 flex-1 text-body-md font-semibold text-on-surface">{t('chat.clarifyTitle')}</h3>
-        <span className="rounded-full bg-accent-wash px-2.5 py-0.5 text-label-sm text-primary">
-          {t('chat.clarifyCount', { count: items.length })}
+      <header className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[18px] font-semibold leading-snug text-on-surface">{t('chat.clarifyTitle')}</h3>
+          <p className="mt-1 text-body-sm text-on-surface-variant">{t('chat.clarifyLead', { count: items.length })}</p>
+        </div>
+        <span
+          className="shrink-0 rounded-full bg-surface-container px-3 py-1 text-label-sm font-normal tabular text-on-surface-variant"
+          title={t('chat.clarifyAnswered', { done, count: items.length })}
+        >
+          {done}/{items.length}
         </span>
       </header>
 
-      <div className="flex max-h-[52vh] flex-col gap-4 overflow-y-auto px-4 py-4">
-        <p className="text-body-sm text-on-surface-variant">{t('chat.clarifyLead', { count: items.length })}</p>
+      {questions}
 
-        <ol className="flex flex-col gap-4">
-          {items.map((item, i) => {
-            const labelId = `${uid}-q${i}`
-            return (
-              <li key={item.id || i} className="flex flex-col gap-2">
-                <p id={labelId} className="text-body-sm font-semibold text-on-surface">
-                  {items.length > 1 && `${i + 1}. `}{item.question}
-                </p>
-                {kindOf(item) === 'age' ? (
-                  <AgeField labelId={labelId} value={answers[i]} disabled={disabled} onChange={(value) => pick(i, value)} />
-                ) : kindOf(item) === 'multi' ? (
-                  <MultiField labelId={labelId} item={item} value={answers[i]} disabled={disabled} onChange={(value) => pick(i, value)} />
-                ) : (
-                  <RadioRow labelId={labelId} options={optionsOf(item)} value={answers[i]} disabled={disabled} onChange={(value) => pick(i, value)} />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${uid}-note`} className="text-body-sm font-semibold text-on-surface">
-            {t('chat.clarifyNoteLabel')}
-          </label>
-          <textarea
-            id={`${uid}-note`}
-            value={freeText}
-            onChange={(e) => setFreeText(e.target.value)}
-            disabled={disabled}
-            rows={2}
-            placeholder={t('chat.clarifyPlaceholder')}
-            className="w-full resize-none rounded-xl border border-outline bg-surface px-3 py-2.5 text-body-sm text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:opacity-50"
-          />
-        </div>
-      </div>
-
-      {/* Outside the scroll area, so Send stays visible under a long list of questions. */}
-      <div className="flex items-center gap-4 border-t border-outline-variant px-4 py-3">
-        <button
-          type="button"
-          onClick={send}
-          disabled={!canSend}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-label-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-            canSend
-              ? 'bg-primary text-on-primary hover:bg-surface-tint'
-              : 'cursor-not-allowed bg-surface-container-high text-on-surface-variant/60'
-          }`}
-        >
-          {t('chat.clarifySend')}
-          <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M17.5 2.5 9 11M17.5 2.5l-5.5 15-3-6.5L2.5 8z" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          onClick={skip}
+      <div className="flex flex-col gap-2.5">
+        <label htmlFor={`${uid}-note`} className="text-[15px] font-medium leading-snug text-on-surface">{t('chat.clarifyNoteLabel')}</label>
+        <textarea
+          id={`${uid}-note`}
+          value={freeText}
+          onChange={(e) => writeNote(e.target.value)}
           disabled={disabled}
-          className="rounded-lg px-1 py-1 text-body-sm text-on-surface-variant underline-offset-4 hover:text-on-surface hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
-        >
-          {t('chat.clarifySkip')}
-        </button>
+          rows={2}
+          placeholder={t('chat.clarifyPlaceholder')}
+          className={`w-full resize-none rounded-[20px] px-4 py-2.5 ${FIELD}`}
+        />
       </div>
 
-      <footer className="border-t border-outline-variant bg-surface-container-low px-4 py-2.5">
-        <p className="flex items-start gap-2 text-label-sm text-on-surface-variant">
-          <span className="material-symbols-outlined text-[16px] leading-4" aria-hidden="true">info</span>
-          {t('chat.demoNote')}
-        </p>
-      </footer>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={send} disabled={!canSend} className={BTN_PRIMARY}>{t('chat.clarifySend')}</button>
+        <button type="button" onClick={skip} disabled={disabled} className={BTN_GHOST}>{t('chat.clarifySkip')}</button>
+      </div>
     </section>
   )
 }

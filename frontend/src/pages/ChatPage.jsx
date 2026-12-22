@@ -1,61 +1,41 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import ChatWindow from '../components/Chat/ChatWindow'
 import ReasoningTrace from '../components/Chat/ReasoningTrace'
-import { useAppStore } from '../store/appStore'
+import TraceSheet from '../components/Chat/TraceSheet'
+import { useChatStore, useSelectedTrace } from '../store/chatStore'
 
 const DEFAULT_TRACE_WIDTH = 380
+const WIDE = '(min-width: 1280px)'   // Tailwind's xl, where the panel stands beside the chat
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState([])
-  const [selectedMessageIndex, setSelectedMessageIndex] = useState(null)
+  const selectMessage = useChatStore((s) => s.selectMessage)
+  const { trace, isStreaming } = useSelectedTrace()
   const [isTraceOpen, setIsTraceOpen] = useState(true)
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [traceWidth, setTraceWidth] = useState(DEFAULT_TRACE_WIDTH)
-  const { setActiveTrace, setIsStreaming } = useAppStore()
 
-  // Auto-select the latest agent message that has a trace (reasoning_trace or is streaming).
-  useEffect(() => {
-    const lastAgentIdx = messages.reduce(
-      (acc, m, i) =>
-        m.role === 'agent' &&
-        (m.content?.reasoning_trace || m.content?.type === 'streaming')
-          ? i
-          : acc,
-      -1
-    )
-    if (lastAgentIdx !== -1) setSelectedMessageIndex(lastAgentIdx)
-  }, [messages.length])
-
-  const selectedMsg = selectedMessageIndex !== null ? messages[selectedMessageIndex] : null
-  const isStreaming = selectedMsg?.content?.type === 'streaming'
-  // While the agents run the trace lives in `trace`; the finished answer carries it as `reasoning_trace`.
-  const activeTrace = (isStreaming ? selectedMsg.content.trace : selectedMsg?.content?.reasoning_trace) ?? null
-
-  // Sync trace state to global store for mobile drawer consumption
-  useEffect(() => {
-    setActiveTrace(activeTrace)
-    setIsStreaming(isStreaming)
-  }, [activeTrace, isStreaming, setActiveTrace, setIsStreaming])
+  const showTrace = (index) => {
+    selectMessage(index)
+    if (window.matchMedia?.(WIDE).matches) setIsTraceOpen(true)
+    else setIsSheetOpen(true)
+  }
 
   return (
     <>
-      <ChatWindow
-        messages={messages}
-        setMessages={setMessages}
-        selectedMessageIndex={selectedMessageIndex}
-        onSelectMessage={setSelectedMessageIndex}
-      />
+      <ChatWindow onShowTrace={showTrace} />
 
-      {/* Reasoning trace panel: always present on wide screens, so the working is never hidden. Mobile uses the drawer. */}
+      {/* Always present on wide screens, so the working is never hidden. Smaller screens open it over the chat. */}
       <div className="hidden h-full shrink-0 xl:block" style={{ width: isTraceOpen ? traceWidth : 48 }}>
         <ReasoningTrace
-          trace={activeTrace}
+          trace={trace}
           isStreaming={isStreaming}
           isOpen={isTraceOpen}
-          onToggle={() => setIsTraceOpen(prev => !prev)}
+          onToggle={() => setIsTraceOpen((open) => !open)}
           width={traceWidth}
           onWidthChange={setTraceWidth}
         />
       </div>
+      <TraceSheet open={isSheetOpen} onClose={() => setIsSheetOpen(false)} trace={trace} isStreaming={isStreaming} />
     </>
   )
 }

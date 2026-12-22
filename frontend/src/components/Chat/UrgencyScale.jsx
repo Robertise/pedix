@@ -91,7 +91,7 @@ export default function UrgencyScale({
                           ? 'font-medium text-on-surface-variant'
                           : 'font-normal text-on-surface-variant/65'
                     }`
-                  : `text-label-sm leading-tight ${visualActive ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`
+                  : `text-[11px] leading-tight min-[430px]:text-label-sm min-[430px]:leading-tight ${visualActive ? 'font-semibold text-on-surface' : 'text-on-surface-variant'}`
               }`}
             >
               {t(`urgency.${level}`)}

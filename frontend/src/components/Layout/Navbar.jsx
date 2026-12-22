@@ -8,7 +8,6 @@ import ProfileSelector from '../Profiles/ProfileSelector'
 import AppHeader, { Brand, HEADER_CTA, HEADER_LINK, HEADER_ROUND } from './AppHeader'
 import ThemeToggle from './ThemeToggle'
 import LanguageSwitcher from './LanguageSwitcher'
-import ReasoningTrace from '../Chat/ReasoningTrace'
 import { useThemeStore } from '../../store/themeStore'
 
 /** Secondary destinations: an icon on medium screens, a text link once there is room for the words. */
@@ -16,12 +15,10 @@ const ICON_LINK = `${HEADER_ROUND} hidden md:inline-flex xl:hidden`
 const TEXT_LINK = `${HEADER_LINK} hidden xl:inline-flex`
 const MENU_ITEM = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-body-sm text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
 
-export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStreaming }) {
+export default function Navbar() {
   const { t } = useTranslation()
   const { user, logout } = useAuthStore()
-  const { setShowAuthModal, triggerChatReset, activeTrace: storeTrace, isStreaming: storeStreaming } = useAppStore()
-  const activeTrace = propsTrace ?? storeTrace
-  const isStreaming = propsStreaming ?? storeStreaming
+  const { setShowAuthModal, triggerChatReset } = useAppStore()
   const { theme, toggleTheme } = useThemeStore()
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -118,7 +115,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
           )}
       </AppHeader>
 
-      {/* Mobile slide-over: the menu and the reasoning trace (on desktop the trace is always open beside the chat) */}
+      {/* Mobile slide-over menu */}
       <AnimatePresence>
         {isMobileDrawerOpen && (
           <>
@@ -148,7 +145,7 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                 </button>
               </div>
 
-              <nav className="flex shrink-0 flex-col gap-0.5 border-b border-outline-variant p-2" aria-label={t('nav.openMenu')}>
+              <nav className="flex shrink-0 flex-col gap-0.5 p-2" aria-label={t('nav.openMenu')}>
                 <Link to="/chat" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false) }} className={MENU_ITEM}>
                   <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">add_comment</span>{t('nav.newChat')}
                 </Link>
@@ -163,16 +160,6 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                   {theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
                 </button>
               </nav>
-
-              <div className="flex-1 overflow-y-auto">
-                <ReasoningTrace
-                  trace={activeTrace}
-                  isStreaming={isStreaming}
-                  isOpen={true}
-                  onToggle={() => setIsMobileDrawerOpen(false)}
-                  isMobile={true}
-                />
-              </div>
             </motion.div>
           </>
         )}

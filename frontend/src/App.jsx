@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { useAuthStore } from './store/authStore'
 import { useAppStore } from './store/appStore'
+import { clearOnAccountChange } from './store/chatStore'
 import Navbar from './components/Layout/Navbar'
 import ChatPage from './pages/ChatPage'
 import ProfilesPage from './pages/ProfilesPage'
@@ -107,6 +108,7 @@ export function AppRoutes() {
 }
 
 export default function App() {
+  useEffect(() => clearOnAccountChange(), [])
   return (
     <BrowserRouter>
       <ThemeSync />

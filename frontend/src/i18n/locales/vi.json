@@ -27,13 +27,7 @@
     "trace": "Pedix đã quyết định thế nào"
   },
   "chat": {
-    "title": "Hôm nay tôi có thể giúp gì cho bạn?",
-    "thinking": "Đang suy nghĩ...",
-    "privacy": "Thông tin của bạn được bảo mật. Đây không phải chẩn đoán y khoa.",
-    "placeholderShort": "Đặt câu hỏi...",
-    "placeholderShortNoProfile": "Mô tả triệu chứng...",
-    "placeholderLong": "Đặt câu hỏi tiếp theo hoặc mô tả triệu chứng...",
-    "placeholderLongNoProfile": "Mô tả triệu chứng của bé (hãy chọn hồ sơ ở phía trên)...",
+    "title": "Hôm nay bé thế nào?",
     "errConnect": "Không thể kết nối tới máy chủ.",
     "errSend": "Gửi tin nhắn thất bại. Vui lòng thử lại.",
     "errLost": "Mất kết nối. Vui lòng thử lại.",
@@ -66,25 +60,17 @@
       },
       "resetsAt": "Bạn có thể nhắn tiếp từ {{time}}."
     },
-    "starterSymptomsLabel": "Hỏi về triệu chứng của bé",
-    "starterSymptomsMessage": "Tôi muốn hỏi về triệu chứng của con tôi.",
-    "starterSymptomsDesc": "Nhận hướng dẫn chăm sóc phù hợp với độ tuổi",
     "starterGeneralLabel": "Tìm hiểu về sức khỏe trẻ em",
     "starterGeneralMessage": "Tôi có một câu hỏi chung về sức khỏe trẻ em.",
-    "starterGeneralDesc": "Khám phá các chủ đề sức khỏe nhi khoa",
-    "generalKnowledge": "Kiến thức chung",
     "generalDisclaimer": "Chỉ là thông tin sức khỏe chung, không thay thế tư vấn của chuyên gia y tế.",
-    "emergency": "KHẨN CẤP",
-    "callEmergency": "Gọi cấp cứu ngay",
-    "doRightNow": "Việc cần làm NGAY BÂY GIỜ:",
-    "careSetting": "Nơi chăm sóc đề xuất",
-    "timeframe": "Thời gian",
-    "timeframeValue": "Tùy theo nơi chăm sóc",
-    "fdaTitle": "An toàn thuốc cho trẻ em (OpenFDA) — {{drug}}",
+    "callEmergency": "Gọi cấp cứu ngay bây giờ",
+    "doRightNow": "Việc cần làm ngay bây giờ",
+    "careSetting": "Nơi nên đến",
+    "fdaTitle": "An toàn thuốc cho trẻ em: {{drug}}",
     "fdaTop": "Các phản ứng có hại thường được báo cáo ở trẻ em (tổng {{total}} báo cáo):",
     "fdaNone": "Không tìm thấy nhóm phản ứng có hại nào cho trẻ 0–5 tuổi trong cơ sở dữ liệu FAERS.",
-    "whatYouCanDo": "Việc bạn có thể làm ngay:",
-    "warningSigns": "Dấu hiệu nguy hiểm — hãy đưa bé đi khám ngay:",
+    "whatYouCanDo": "Việc bạn có thể làm ngay",
+    "warningSigns": "Dấu hiệu nguy hiểm: đưa bé đi khám ngay",
     "notDiagnosis": "Đây không phải chẩn đoán y khoa. Hãy tin vào trực giác của bạn và tìm sự trợ giúp y tế nếu lo lắng.",
     "fdaDisclaimer": "Dữ liệu OpenFDA lấy từ các báo cáo biến cố bất lợi tự nguyện sau khi thuốc lưu hành (FAERS). Các báo cáo này không chứng minh mối quan hệ nhân quả giữa thuốc và biến cố.",
     "fdaError": "Hiện chưa có dữ liệu an toàn thuốc.",
@@ -103,8 +89,6 @@
       "unsure": "Chưa rõ"
     },
     "clarifyTitle": "Cần thêm một chút thông tin",
-    "clarifyCount_one": "{{count}} câu hỏi",
-    "clarifyCount_other": "{{count}} câu hỏi",
     "clarifyLead_other": "Để hiểu rõ hơn tình huống, bạn trả lời giúp phần dưới đây nhé:",
     "clarifyAgePlaceholder": "Số",
     "clarifyAgeUnit": {
@@ -120,10 +104,18 @@
       "year": "Bé {{count}} tuổi."
     },
     "clarifyNoteLabel": "Muốn nói thêm gì không?",
-    "demoNote": "Đây là giao diện demo tương tác, không phải công cụ chẩn đoán y khoa.",
     "_unsure": "Chưa rõ",
     "emptyLead": "Hãy mô tả những gì bạn thấy ở bé. Pedix đối chiếu với hướng dẫn của WHO và cho bạn thấy cách đi đến kết luận.",
-    "send": "Gửi"
+    "send": "Gửi",
+    "placeholder": "Mô tả những gì bạn thấy ở bé...",
+    "placeholderNext": "Bổ sung chi tiết hoặc hỏi thêm...",
+    "example1": "Bé bị ho và sốt từ hôm qua",
+    "example2": "Bé tiêu chảy, bú ít hơn mọi khi",
+    "example3": "Khi nào sốt cần đi khám?",
+    "safetyLine": "Không phải chẩn đoán y khoa. Trường hợp cấp cứu, gọi",
+    "or": "hoặc",
+    "call": "Gọi {{number}}",
+    "clarifyAnswered_other": "Đã trả lời {{done}}/{{count}} câu hỏi"
   },
   "careSetting": {
     "Pediatric ED": "Cấp cứu nhi",
@@ -146,57 +138,42 @@
     "copied": "Đã sao chép!",
     "downloadTitle": "Tải danh sách (.txt)",
     "export": "Xuất",
-    "docTitle": "Pedix — Danh sách chuẩn bị trước khi khám",
+    "docTitle": "Pedix: danh sách chuẩn bị trước khi khám",
     "docDate": "Ngày",
     "fileName": "Pedix_DanhSach_TruocKhiKham"
   },
   "sources": {
-    "title": "Hướng dẫn được tham khảo",
+    "title": "Nguồn",
     "fallback": "Hướng dẫn lâm sàng"
   },
   "stale": {
-    "title": "Cân nặng của {{name}} có thay đổi không?",
-    "daysAgo": "{{count}} ngày trước",
-    "body": "Hồ sơ này được cập nhật lần cuối hơn 30 ngày trước. Cập nhật cân nặng giúp hướng dẫn phân loại chính xác hơn theo tuổi và cân nặng.",
     "later": "Nhắc lại sau",
-    "update": "Cập nhật ngay"
+    "update": "Cập nhật",
+    "line_other": "Hồ sơ của {{name}} cập nhật {{count}} ngày trước. Cân nặng có thay đổi không?"
   },
   "trace": {
     "title": "Pedix đã quyết định thế nào",
-    "show": "Hiện nhật ký suy luận",
+    "show": "Xem Pedix đã quyết định thế nào",
     "collapse": "Thu gọn bảng",
     "resize": "Kéo để đổi kích thước",
     "vertical": "Pedix đã quyết định thế nào",
-    "live": "Đang xử lý",
-    "waiting": "Đang chờ tin nhắn đầu tiên",
     "empty": "Các bước phía sau mỗi câu trả lời sẽ hiện ở đây.",
-    "iterations_other": "Đã hoàn thành {{count}} vòng lặp",
-    "total": "tổng cộng",
     "view": "Xem",
     "hide": "Ẩn",
     "summary": {
-      "greeting": "Đã kiểm tra tin nhắn và đáp lại lời chào",
-      "error": "Gặp lỗi xử lý nội bộ",
-      "emergency": "Phát hiện dấu hiệu cấp cứu trong bước kiểm tra an toàn",
-      "general": "Nhận diện câu hỏi chung và truy xuất cơ sở kiến thức",
-      "confirmation": "Ý định chưa rõ, đã yêu cầu xác nhận",
-      "clarification": "Đã phân tích tin nhắn và hỏi thêm thông tin lâm sàng còn thiếu",
-      "default": "Đã xử lý nhật ký suy luận lâm sàng",
-      "recDefault": "Đã phân tích biểu hiện lâm sàng và đưa ra khuyến nghị",
-      "analyzed": "phân tích triệu chứng",
-      "retrieved": "truy xuất hướng dẫn",
-      "retrievedN": "truy xuất {{count}} hướng dẫn",
-      "reasoned": "suy luận lộ trình chăm sóc",
-      "and": " và ",
-      "andLast": ", và ",
-      "graph": "Đã gọi mô hình {{count}} lần trong {{seconds}} giây, có luật ontology"
+      "greeting": "Pedix đã đọc tin nhắn của bạn",
+      "error": "Bị dừng giữa chừng",
+      "emergency": "Phát hiện dấu hiệu cấp cứu",
+      "general": "Đã tra cứu kiến thức chung",
+      "confirmation": "Pedix cần bạn xác nhận một điều",
+      "default": "Xem các bước",
+      "clarification_other": "Pedix cần hỏi thêm {{count}} câu",
+      "recommendation_other": "Pedix đã xem {{count}} bước trong {{time}}"
     },
     "graph": {
-      "variant": "Quy trình: {{variant}}",
       "timeline": "Dòng thời gian của các agent",
       "llm": "Mô hình",
       "rules": "Luật",
-      "calls_other": "{{count}} lần gọi mô hình",
       "decidedBy": "Quyết định bởi",
       "floor": "Mức tối thiểu của luật",
       "unverified": "Chưa được kiểm tra lại: mức khẩn cấp được nâng lên để phòng ngừa.",
@@ -222,7 +199,9 @@
       "unknownCount_other": "{{count}} dấu hiệu chưa xác nhận có hay không.",
       "medAlerts_other": "{{count}} lưu ý về thuốc được áp dụng.",
       "awaiting": "Đang chờ câu trả lời của bạn",
-      "working": "Đang xử lý"
+      "working": "Đang xử lý",
+      "time": "Thời gian",
+      "modelCalls": "Số lần gọi mô hình"
     },
     "close": "Đóng",
     "result": {
@@ -233,7 +212,8 @@
       "intake": {
         "present": "Có: {{list}}",
         "absent": "Không: {{list}}",
-        "none": "Chưa rút ra dấu hiệu nào"
+        "none": "Chưa rút ra dấu hiệu nào",
+        "absentMore_other": "{{list}} và {{count}} dấu hiệu khác"
       },
       "interview": {
         "asking_other": "Cần hỏi thêm {{count}} câu",

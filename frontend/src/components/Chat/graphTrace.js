@@ -6,20 +6,6 @@ export const GRAPH_NODE_ORDER = [
   'decide', 'reasoner', 'critic', 'communicator',
 ]
 
-export const GRAPH_NODE_ICONS = {
-  safety_gate: 'health_and_safety',
-  intake: 'psychology_alt',
-  interview: 'forum',
-  ask_parent: 'help',
-  triage_rules: 'rule',
-  evidence: 'menu_book',
-  med_safety: 'medication',
-  decide: 'alt_route',
-  reasoner: 'psychology',
-  critic: 'fact_check',
-  communicator: 'edit_note',
-}
-
 export const URGENCY_RANK = ['self_care', 'routine', 'soon', 'urgent', 'emergency']
 
 export const isGraphNode = (key) => GRAPH_NODE_ORDER.includes(key)

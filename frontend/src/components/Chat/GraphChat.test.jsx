@@ -75,7 +75,7 @@ describe('ClarificationCard', () => {
     const many = Array.from({ length: 6 }, (_, i) => ({ id: `PO:fd_${i}`, question: `Question ${i + 1}?`, symptom: `Sign ${i + 1}`, options: ['Yes', 'No', 'Not sure'] }))
     const host = mount(<ClarificationCard items={many} onSubmit={() => {}} />)
     expect(host.querySelectorAll('[role="radiogroup"]').length).toBe(6)
-    expect(host.textContent).toContain('6 questions')
+    expect(host.textContent).toContain('0/6')
   })
 
   it('exposes each answer as a radio and lets the parent send only a note', () => {
@@ -101,6 +101,41 @@ describe('ClarificationCard', () => {
     click(byText(host, 'Skip'))
     click(buttons(host).filter((b) => b.textContent === 'Yes')[0])
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('answer cards', () => {
+  beforeEach(() => { document.body.innerHTML = '' })
+  const show = (content) => mount(<MessageBubble role="agent" content={content} isLastMessage loading={false} />)
+
+  it('leads an emergency with a call button for the reader of each language', () => {
+    const content = { type: 'emergency', parent_message: '**Emergency sign found: convulsions**\n\nGo to the nearest emergency room.' }
+    const numbers = (lang) => { setLang(lang); return [...show(content).querySelectorAll('a[href^="tel:"]')].map((a) => a.getAttribute('href')) }
+    expect(numbers('vi')).toEqual(['tel:115'])
+    expect(numbers('en')).toEqual(['tel:115', 'tel:911'])
+    expect(document.body.textContent).toContain('Emergency sign found: convulsions')
+    expect(document.body.textContent).toContain('Go to the nearest emergency room.')
+  })
+
+  it('titles the conclusion with the opening bold sentence, or with the place of care', () => {
+    setLang('en')
+    const graph = { graph: { nodes: [] } }
+    const base = { type: 'recommendation', urgency_level: 'soon', care_pathway: { care_setting: 'Pediatrician' }, reasoning_trace: graph }
+    expect(show({ ...base, parent_message: '**See a doctor today.** Then rest.' }).querySelector('h3').textContent).toBe('See a doctor today')
+    const plain = show({ ...base, parent_message: 'See a **doctor** today.' })
+    expect(plain.querySelector('h3').textContent).toBe('Pediatrician')
+    expect(plain.textContent).toContain('See a doctor today.')
+    expect(plain.querySelector('[aria-current="true"]').textContent).toContain('See soon')
+  })
+
+  it('folds an answered question card into one line that opens again, without buttons that send', () => {
+    setLang('en')
+    const host = mount(<ClarificationCard items={ITEMS} answered disabled saved={{ answers: ['yes', null], note: '' }} onSubmit={() => {}} />)
+    expect(host.textContent).toContain('1 of 2 questions answered')
+    expect(host.querySelector('[role="radio"]')).toBeNull()
+    click(buttons(host)[0])
+    expect(host.querySelector('[role="radio"]').getAttribute('aria-checked')).toBe('true')
+    expect(byText(host, 'Send answers')).toBeUndefined()
   })
 })
 

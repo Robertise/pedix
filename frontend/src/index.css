@@ -34,6 +34,7 @@
     --color-on-surface-variant: oklch(43% 0.035 256);
     --color-outline: oklch(60% 0.03 252);
     --color-outline-variant: oklch(90.5% 0.014 248);
+    --color-outline-soft: oklch(80% 0.022 250);   /* edge of things you press or type in */
 
     /* The one accent: a clean, steady blue. */
     --color-primary: oklch(50% 0.17 255);
@@ -107,6 +108,7 @@
     --color-on-surface-variant: oklch(76% 0.025 252);
     --color-outline: oklch(58% 0.03 254);
     --color-outline-variant: oklch(31% 0.032 258);
+    --color-outline-soft: oklch(44% 0.035 256);
 
     --color-primary: oklch(74% 0.12 250);
     --color-primary-fixed-variant: oklch(82% 0.09 250);
@@ -135,7 +137,7 @@
     --color-error-container: oklch(32% 0.09 27);
     --color-on-error-container: oklch(92% 0.05 25);
 
-    --color-emergency: oklch(76% 0.14 25);     --color-emergency-container: oklch(32% 0.09 27);
+    --color-emergency: oklch(76% 0.14 25);     --color-emergency-container: oklch(28% 0.075 27);
     --color-urgent: oklch(78% 0.13 58);        --color-urgent-container: oklch(32% 0.07 55);
     --color-soon: oklch(82% 0.12 92);          --color-soon-container: oklch(32% 0.06 90);
     --color-routine: oklch(80% 0.08 235);      --color-routine-container: oklch(30% 0.05 235);
@@ -190,6 +192,11 @@
   .scrim { background: var(--scrim); }
   .tabular { font-variant-numeric: tabular-nums; }
   .scroll-thin { scrollbar-width: thin; }
+  /* The logo in a thin ring (components/Chat/StatusRing.jsx). --ring is its colour; while working it turns instead. */
+  .status-ring { position: relative; display: grid; flex: none; place-items: center; border-radius: 9999px; background: var(--color-surface); }
+  .status-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--ring, var(--color-outline-variant)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: background 500ms; }
+  .status-ring.is-working::before { background: conic-gradient(transparent 10%, var(--color-primary) 70%, var(--color-tertiary)); animation: status-ring 1.1s linear infinite; }
+  @keyframes status-ring { to { transform: rotate(1turn); } }
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }

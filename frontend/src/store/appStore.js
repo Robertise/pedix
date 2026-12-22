@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useChatStore } from './chatStore'
 
 /**
  * Sentinel value that means "user has explicitly chosen Guest Mode".
@@ -30,22 +31,16 @@ export const useAppStore = create(
       setSelectedProfileId: (id) => set({ selectedProfileId: id }),
 
       chatResetKey: 0,
-      triggerChatReset: () => set((state) => ({ chatResetKey: state.chatResetKey + 1 })),
-
-      isChatActive: false,
-      setIsChatActive: (active) => set({ isChatActive: active }),
+      triggerChatReset: () => {
+        useChatStore.getState().clear()
+        set((state) => ({ chatResetKey: state.chatResetKey + 1 }))
+      },
 
       dismissedStaleReminders: {},
       dismissStaleReminder: (profileId) =>
         set((state) => ({
           dismissedStaleReminders: { ...state.dismissedStaleReminders, [profileId]: true },
         })),
-
-      activeTrace: null,
-      setActiveTrace: (trace) => set({ activeTrace: trace }),
-
-      isStreaming: false,
-      setIsStreaming: (streaming) => set({ isStreaming: streaming }),
     }),
     {
       name: 'pedix-app',

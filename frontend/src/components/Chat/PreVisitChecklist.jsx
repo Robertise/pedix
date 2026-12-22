@@ -39,46 +39,39 @@ export default function PreVisitChecklist({ items }) {
     URL.revokeObjectURL(url)
   }
 
-  const btn = 'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-label-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+  const btn = 'inline-flex h-8 items-center gap-1.5 rounded-full border border-outline-variant bg-surface px-3 text-label-sm text-on-surface transition-colors hover:border-outline hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="flex items-center gap-2 text-label-md text-on-surface">
-          <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">checklist</span>
-          {t('checklist.title')}
-        </h4>
-        <div className="flex items-center gap-1">
-          <span className="mr-1 rounded-full bg-accent-wash px-2.5 py-0.5 text-label-sm text-primary">
-            {t('checklist.ready', { checked: checkedCount, total: items.length })}
-          </span>
-          <button type="button" onClick={handleCopy} title={t('checklist.copyTitle')} className={btn}>
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{copied ? 'check' : 'content_copy'}</span>
-            <span>{copied ? t('checklist.copied') : t('checklist.copy')}</span>
-          </button>
-          <button type="button" onClick={handleDownload} title={t('checklist.downloadTitle')} className={btn}>
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
-            <span>{t('checklist.export')}</span>
-          </button>
-        </div>
+    <section>
+      <div className="flex flex-wrap items-center gap-2">
+        <h4 className="text-[15.5px] font-semibold leading-snug text-on-surface">{t('checklist.title')}</h4>
+        <span className="mr-auto rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-normal tabular text-on-surface-variant">
+          {t('checklist.ready', { checked: checkedCount, total: items.length })}
+        </span>
+        <button type="button" onClick={handleCopy} title={t('checklist.copyTitle')} className={btn}>
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{copied ? 'check' : 'content_copy'}</span>
+          <span className="max-sm:sr-only">{copied ? t('checklist.copied') : t('checklist.copy')}</span>
+        </button>
+        <button type="button" onClick={handleDownload} title={t('checklist.downloadTitle')} className={btn}>
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+          <span className="max-sm:sr-only">{t('checklist.export')}</span>
+        </button>
       </div>
-      <ul className="flex flex-col">
-        {items.map((item, idx) => {
-          const isChecked = !!checked[idx]
-          return (
-            <li key={idx}>
-              <label className={`flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 transition-colors ${isChecked ? 'bg-accent-wash' : 'hover:bg-surface-container-low'}`}>
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-outline bg-surface text-primary accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  checked={isChecked}
-                  onChange={() => toggle(idx)}
-                />
-                <span className={`text-body-sm transition-colors ${isChecked ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>{item}</span>
-              </label>
-            </li>
-          )
-        })}
+      <ul className="mt-2 flex flex-col">
+        {items.map((item, idx) => (
+          <li key={idx}>
+            <label className="group flex cursor-pointer items-start gap-3 rounded-xl py-1.5">
+              <input type="checkbox" className="peer sr-only" checked={!!checked[idx]} onChange={() => toggle(idx)} />
+              <span
+                aria-hidden="true"
+                className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-outline text-transparent transition-colors group-hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+              >
+                <span className="material-symbols-outlined text-[15px]">check</span>
+              </span>
+              <span className="min-w-0 pt-px text-body-sm text-on-surface transition-colors peer-checked:text-on-surface-variant">{item}</span>
+            </label>
+          </li>
+        ))}
       </ul>
     </section>
   )

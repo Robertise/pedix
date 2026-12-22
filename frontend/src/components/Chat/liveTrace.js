@@ -45,6 +45,7 @@ export function turnTotals(trace) {
 }
 
 const MONTH = 30
+const MAX_DENIED = 3
 
 function ageText(days, t) {
   if (days == null) return t('age.unknown')
@@ -62,6 +63,10 @@ export function resultText(row, t, nameOf) {
   const r = (key, vars) => t(`trace.result.${row.node}.${key}`, vars)
   const level = (id) => t(`urgency.${id}`, { defaultValue: id })
   const list = (ids) => ids.map(nameOf).join(', ')
+  // A round of "none of these" denies a dozen signs at once: name the first few and count the rest.
+  const shortList = (ids) => (ids.length <= MAX_DENIED + 1
+    ? list(ids)
+    : r('absentMore', { list: list(ids.slice(0, MAX_DENIED)), count: ids.length - MAX_DENIED }))
   const join = (...parts) => parts.filter(Boolean).join('. ')
 
   switch (row.node) {
@@ -70,7 +75,7 @@ export function resultText(row, t, nameOf) {
     case 'intake':
       return join(ageText(d.age_days, t),
         d.present?.length ? r('present', { list: list(d.present) }) : r('none'),
-        d.absent?.length ? r('absent', { list: list(d.absent) }) : null)
+        d.absent?.length ? r('absent', { list: shortList(d.absent) }) : null)
     case 'interview':
       return d.stop ? r(`stop.${d.stop}`, { defaultValue: r('stop.enough') }) : r('asking', { count: d.questions })
     case 'ask_parent':

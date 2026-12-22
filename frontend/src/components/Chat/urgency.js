@@ -2,9 +2,9 @@ export const URGENCY_LEVELS = ['self_care', 'routine', 'soon', 'urgent', 'emerge
 
 // Colour and icon always travel together, so the level never depends on colour alone.
 export const URGENCY_STYLE = {
-  self_care: { icon: 'home', tone: 'bg-self-care-container text-self-care', dot: 'bg-self-care' },
-  routine:   { icon: 'event_available', tone: 'bg-routine-container text-routine', dot: 'bg-routine' },
-  soon:      { icon: 'schedule', tone: 'bg-soon-container text-soon', dot: 'bg-soon' },
-  urgent:    { icon: 'priority_high', tone: 'bg-urgent-container text-urgent', dot: 'bg-urgent' },
-  emergency: { icon: 'emergency', tone: 'bg-emergency-container text-emergency', dot: 'bg-emergency' },
+  self_care: { icon: 'home', tone: 'bg-self-care-container text-self-care', dot: 'bg-self-care', wash: 'from-self-care-container' },
+  routine:   { icon: 'event_available', tone: 'bg-routine-container text-routine', dot: 'bg-routine', wash: 'from-routine-container' },
+  soon:      { icon: 'schedule', tone: 'bg-soon-container text-soon', dot: 'bg-soon', wash: 'from-soon-container' },
+  urgent:    { icon: 'priority_high', tone: 'bg-urgent-container text-urgent', dot: 'bg-urgent', wash: 'from-urgent-container' },
+  emergency: { icon: 'emergency', tone: 'bg-emergency-container text-emergency', dot: 'bg-emergency', wash: 'from-emergency-container' },
 }

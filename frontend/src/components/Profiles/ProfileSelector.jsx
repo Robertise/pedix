@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { profileApi } from '../../api/client'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
+import { useChatStore } from '../../store/chatStore'
 import { ageDaysFromDob, ageDaysToDisplay } from '../../utils/ageUtils'
 
 export default function ProfileSelector() {
   const { t } = useTranslation()
   const { user } = useAuthStore()
-  const { setShowAuthModal, setShowProfileModal, selectedProfileId, setSelectedProfileId, isChatActive, triggerChatReset } = useAppStore()
+  const { setShowAuthModal, setShowProfileModal, selectedProfileId, setSelectedProfileId, triggerChatReset } = useAppStore()
+  const isChatActive = useChatStore((s) => s.messages.length > 0)
   const [profiles, setProfiles] = useState([])
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef(null)

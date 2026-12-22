@@ -58,6 +58,7 @@ export default {
         "tertiary-fixed": "var(--color-tertiary-fixed)",
         "secondary": "var(--color-secondary)",
         "on-surface-variant": "var(--color-on-surface-variant)",
+        "outline-soft": "var(--color-outline-soft)",
         // Urgency Colors
         emergency: 'var(--color-emergency)',
         urgent: 'var(--color-urgent)',
