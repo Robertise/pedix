@@ -10,8 +10,9 @@
 ![Bedrock](https://img.shields.io/badge/LLM-Claude%20on%20Bedrock-FF9900)
 ![MCP](https://img.shields.io/badge/MCP-server-6E56CF)
 
-<!-- Demo slot: replace this one line when the new demo is ready. -->
-<img src="docs/assets/hero_demo.svg" alt="Pedix demo" width="100%">
+<a href="https://d2bx3usq72976a.cloudfront.net/welcome/demo.mp4"><img src="docs/assets/demo.webp" alt="Pedix demo: a parent describes a fever, answers a few questions and learns how urgent it is" width="100%"></a>
+
+<sub>Click for the full demo with sound (voice: elevenlabs.io)</sub>
 
 <table>
 <tr>
