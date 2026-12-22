@@ -574,35 +574,33 @@
   "ontology": {
     "title": "PedOnto knowledge graph",
     "subtitle": "Pediatric triage ontology (WHO IMCI)",
-    "help": "Click a node to reveal what is connected to it. Click again to reveal more. Drag a node to move it, drag the background to pan, scroll to zoom. The list on this side shows every connection of the selected node with its source page; click an item to follow it.",
-    "search": "Search a concept (fever, seizure...)",
-    "reset": "Start over",
-    "fit": "Fit to view",
+    "search": "Search findings, rules, medicines...",
     "loading": "Loading the graph...",
     "loadError": "The graph could not be loaded. Please try again later.",
     "canvasLabel": "Interactive knowledge graph. The list beside it shows the same connections as text.",
-    "showMore": "Show {{count}} more connections",
-    "more": "... and {{count}} more",
     "fact": {
-      "color": "IMCI colour: {{value}}",
-      "observability": "Seen by: {{value}}",
-      "gds": "IMCI general danger sign",
-      "days": "{{from}} to {{to}} days"
+      "connections": "Connections",
+      "observability": "Who can tell",
+      "color": "IMCI colour",
+      "gds": "IMCI class",
+      "gdsValue": "General danger sign",
+      "days": "Age in days",
+      "daysValue": "{{from}} to {{to}}"
     },
     "obs": {
-      "reported": "parent reports",
-      "guided": "parent with guidance",
-      "clinician": "clinician"
+      "reported": "Parent",
+      "guided": "Parent, with guidance",
+      "clinician": "Clinician"
     },
     "rel": {
       "subClassOf": "is a kind of",
-      "requiresAll": "rule needs (all)",
-      "requiresAny": "rule needs (any of)",
-      "requiresAtLeast": "rule needs (at least n)",
-      "excludes": "rule excludes",
+      "requiresAll": "needs all",
+      "requiresAny": "needs any of",
+      "requiresAtLeast": "needs at least {{count}}",
+      "excludes": "excludes",
       "concludes": "concludes",
       "inGroup": "belongs to group",
-      "entryAny": "group starts when any is present",
+      "entryAny": "starts with",
       "appliesToAge": "applies to age",
       "emergencyFor": "emergency at age",
       "recommends": "recommends",
@@ -624,7 +622,105 @@
       "Action": "Action",
       "CareSetting": "Care setting",
       "EvidenceSource": "Source"
-    }
+    },
+    "color": {
+      "pink": "Pink",
+      "yellow": "Yellow",
+      "green": "Green"
+    },
+    "noHits": "Nothing found for \"{{query}}\"",
+    "toolbar": {
+      "names": "Relation names",
+      "reset": "Start over",
+      "fit": "Show everything",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out"
+    },
+    "showAll": "Show all {{total}}",
+    "showLess": "Show fewer",
+    "id": "Id in the ontology",
+    "close": "Close this concept",
+    "intro": {
+      "lead": "Every answer Pedix gives rests on this map of signs, rules and WHO guidance.",
+      "concepts": "concepts",
+      "links": "connections",
+      "start": "Start from a concept",
+      "levels": "Or from a level of care",
+      "how": "How to explore",
+      "open": "Click a node to open what it is connected to.",
+      "move": "Drag to move, scroll to zoom.",
+      "source": "Each rule names the source and the page it comes from."
+    },
+    "group": {
+      "concludes": {
+        "out": "Concludes",
+        "in": "Rules that lead here"
+      },
+      "requires": {
+        "out": "This rule needs",
+        "in": "Rules that use this"
+      },
+      "excludes": {
+        "out": "Does not apply when",
+        "in": "Rules it switches off"
+      },
+      "hasUrgency": {
+        "in": "Classifications at this level"
+      },
+      "entryAny": {
+        "out": "Assessment starts with any of",
+        "in": "Opens assessment"
+      },
+      "inGroup": {
+        "out": "Belongs to assessment",
+        "in": "Classifications in this group"
+      },
+      "subClassOf": {
+        "out": "Is a kind of",
+        "in": "More specific forms"
+      },
+      "emergencyFor": {
+        "out": "An emergency at these ages",
+        "in": "Emergency signs at this age"
+      },
+      "avoidWith": {
+        "out": "Avoid when the child has",
+        "in": "Medicines to avoid"
+      },
+      "contraindicatedFor": {
+        "out": "Not for these ages",
+        "in": "Medicines not for this age"
+      },
+      "recommends": {
+        "out": "Recommends",
+        "in": "Recommended for"
+      },
+      "thresholdAge": {
+        "out": "Cut-offs by age",
+        "in": "Signs with their own cut-off at this age"
+      },
+      "appliesToAge": {
+        "out": "Applies to ages",
+        "in": "Applies to this age"
+      },
+      "supportedBy": {
+        "out": "Sources",
+        "in": "Based on this source"
+      }
+    },
+    "source": {
+      "src_who_imci_2014": "WHO IMCI 2014",
+      "src_who_young_infant_2019": "WHO IMCI 2019, young infant",
+      "src_who_pocket_book_2013": "WHO Pocket Book 2013",
+      "src_pedix_decisions": "Pedix clinical decisions",
+      "src_fda_benzocaine_2018": "FDA 2018, benzocaine",
+      "src_fda_codeine_2017": "FDA 2017, codeine and tramadol",
+      "src_fda_cough_cold_children": "FDA, cough and cold medicines",
+      "src_ninds_reye": "NINDS, Reye's syndrome"
+    },
+    "backToChat": "Back to your chat",
+    "showMore": "Open {{count}} more on the graph",
+    "page": "p. {{pages}}"
   },
   "urgencyHint": {
     "emergency": "Call emergency services now",

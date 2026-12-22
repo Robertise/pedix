@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { View, buildIndex, fitTransform, labelOf, search, LEGEND_TYPES } from './graphModel'
+import {
+  LEGEND_TYPES, View, buildIndex, fitTransform, focusTransform, groupsOf, labelOf, levelIdOf, search,
+} from './graphModel'
+import en from '../../i18n/locales/en.json'
+import vi from '../../i18n/locales/vi.json'
 
 const data = JSON.parse(readFileSync('public/ontology/pedonto.graph.json', 'utf-8'))
 const index = buildIndex(data)
@@ -84,6 +88,21 @@ describe('graph model', () => {
     expect(search(index, 'fever', 3).length).toBeLessThanOrEqual(3)
   })
 
+  it('ignores accents when none were typed, and respects them when they were', () => {
+    expect(search(index, 'sot')[0].id).toBe('PO:fd_fever')
+    expect(search(index, 'tieu chay').some((n) => n.id === 'PO:fd_diarrhoea')).toBe(true)
+    expect(search(index, 'sốt').every((n) => n.label_vi.toLowerCase().includes('sốt'))).toBe(true)
+  })
+
+  it('puts the chosen node in the middle of the free area', () => {
+    const v = new View(index)
+    v.add('PO:fd_fever'); v.expand('PO:fd_fever')
+    for (let i = 0; i < 300; i++) v.tick()
+    const tf = focusTransform(v, 'PO:fd_fever', 800, 600, { top: 70, bottom: 90 }), p = v.vis.get('PO:fd_fever')
+    expect(p.x * tf.k + tf.x).toBeCloseTo(400)
+    expect(p.y * tf.k + tf.y).toBeCloseTo(70 + (600 - 160) / 2)
+  })
+
   it('falls back across languages for a label', () => {
     expect(labelOf({ id: 'PO:x', label_en: 'a' }, 'vi')).toBe('a')
     expect(labelOf({ id: 'PO:x' }, 'en')).toBe('x')
@@ -91,5 +110,43 @@ describe('graph model', () => {
 
   it('has a colour for every type in the legend', () => {
     for (const t of LEGEND_TYPES) expect(data.nodes.some((n) => n.type === t)).toBe(true)
+  })
+})
+
+describe('side panel groups', () => {
+  it('show every connection once, apart from colours and the link to a care level', () => {
+    for (const [id, adj] of index.adj) {
+      if (index.nodes.get(id).type === 'ColorMapping') continue
+      const expected = new Set(adj
+        .filter((e) => index.nodes.get(e.to).type !== 'ColorMapping' && !(e.rel === 'hasUrgency' && e.out))
+        .map((e) => `${e.to} ${e.rel} ${e.out}`))
+      const rows = groupsOf(index, id).flatMap((g) => g.rows.map((r) => `${r.to} ${r.rel} ${g.out}`))
+      expect(rows.length, id).toBe(new Set(rows).size)
+      expect(new Set(rows), id).toEqual(expected)
+    }
+  })
+
+  it('put what a rule concludes first, then what it needs, and its source last', () => {
+    const keys = groupsOf(index, 'PO:rule_c_b10_fever_with_danger_sign').map((g) => g.key)
+    expect(keys.slice(0, 2)).toEqual(['concludes.out', 'requires.out'])
+    expect(keys.at(-1)).toBe('supportedBy.out')
+  })
+
+  it('know the care level of every rule and classification', () => {
+    expect(levelIdOf(index, 'PO:rule_c_b10_fever_with_danger_sign')).toBe('PO:urg_emergency')
+    expect(levelIdOf(index, 'PO:fd_fever')).toBeNull()
+    for (const n of index.nodes.values()) {
+      if (n.type === 'TriageRule' || n.type === 'Classification') expect(levelIdOf(index, n.id), n.id).toMatch(/^PO:urg_/)
+    }
+  })
+
+  it('have a title for every kind of connection in the data, in both languages', () => {
+    const keys = new Set([...index.nodes.keys()].flatMap((id) => groupsOf(index, id).map((g) => g.key)))
+    for (const dict of [en, vi]) {
+      for (const key of keys) { const [rel, side] = key.split('.'); expect(dict.ontology.group[rel]?.[side], key).toBeTruthy() }
+      for (const n of index.nodes.values()) {
+        if (n.type === 'EvidenceSource') expect(dict.ontology.source[n.id.replace('PO:', '')], n.id).toBeTruthy()
+      }
+    }
   })
 })

@@ -192,6 +192,8 @@
   .scrim { background: var(--scrim); }
   .tabular { font-variant-numeric: tabular-nums; }
   .scroll-thin { scrollbar-width: thin; }
+  /* Dotted ground of the knowledge graph; the canvas moves it along with the view. */
+  .graph-paper { background: radial-gradient(circle, var(--color-outline-variant) 1px, transparent 1.3px) 0 0 / 26px 26px; }
   /* The logo in a thin ring (components/Chat/StatusRing.jsx). --ring is its colour; while working it turns instead. */
   .status-ring { position: relative; display: grid; flex: none; place-items: center; border-radius: 9999px; background: var(--color-surface); }
   .status-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--ring, var(--color-outline-variant)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: background 500ms; }

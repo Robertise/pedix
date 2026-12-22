@@ -551,35 +551,33 @@
   "ontology": {
     "title": "Đồ thị tri thức PedOnto",
     "subtitle": "Ontology phân loại mức khẩn nhi khoa (WHO IMCI)",
-    "help": "Bấm một nút để mở các nút nối với nó, bấm lần nữa để mở thêm. Kéo nút để di chuyển, kéo nền để dịch khung, cuộn để thu phóng. Danh sách bên này liệt kê mọi liên kết của nút đang chọn kèm trang nguồn; bấm một mục để đi theo.",
-    "search": "Tìm khái niệm (sốt, co giật...)",
-    "reset": "Làm lại",
-    "fit": "Vừa khung",
+    "search": "Tìm triệu chứng, luật, thuốc...",
     "loading": "Đang tải đồ thị...",
     "loadError": "Không tải được đồ thị. Vui lòng thử lại sau.",
     "canvasLabel": "Đồ thị tri thức tương tác. Danh sách bên cạnh hiển thị cùng các liên kết dưới dạng văn bản.",
-    "showMore": "Hiện thêm {{count}} liên kết",
-    "more": "... và {{count}} mục nữa",
     "fact": {
-      "color": "Màu IMCI: {{value}}",
-      "observability": "Ai quan sát: {{value}}",
-      "gds": "Dấu hiệu nguy hiểm toàn thân IMCI",
-      "days": "{{from}} đến {{to}} ngày"
+      "connections": "Liên kết",
+      "observability": "Ai nhận biết",
+      "color": "Màu IMCI",
+      "gds": "Nhóm IMCI",
+      "gdsValue": "Dấu hiệu nguy hiểm toàn thân",
+      "days": "Tuổi theo ngày",
+      "daysValue": "{{from}} đến {{to}}"
     },
     "obs": {
-      "reported": "phụ huynh kể lại",
-      "guided": "phụ huynh có hướng dẫn",
-      "clinician": "nhân viên y tế"
+      "reported": "Phụ huynh",
+      "guided": "Phụ huynh, có hướng dẫn",
+      "clinician": "Nhân viên y tế"
     },
     "rel": {
       "subClassOf": "là một loại của",
-      "requiresAll": "rule cần (tất cả)",
-      "requiresAny": "rule cần (một trong)",
-      "requiresAtLeast": "rule cần (ít nhất n)",
-      "excludes": "rule loại trừ",
+      "requiresAll": "cần tất cả",
+      "requiresAny": "cần một trong",
+      "requiresAtLeast": "cần ít nhất {{count}}",
+      "excludes": "loại trừ",
       "concludes": "kết luận",
       "inGroup": "thuộc nhóm",
-      "entryAny": "nhóm bắt đầu khi có",
+      "entryAny": "bắt đầu khi có",
       "appliesToAge": "áp dụng cho tuổi",
       "emergencyFor": "cấp cứu ở tuổi",
       "recommends": "khuyến nghị",
@@ -592,7 +590,7 @@
     "type": {
       "Finding": "Triệu chứng",
       "DangerSign": "Dấu hiệu nguy hiểm",
-      "TriageRule": "Rule",
+      "TriageRule": "Luật",
       "Classification": "Phân loại",
       "AssessmentGroup": "Nhóm đánh giá",
       "UrgencyLevel": "Mức khẩn",
@@ -601,7 +599,105 @@
       "Action": "Hành động",
       "CareSetting": "Nơi chăm sóc",
       "EvidenceSource": "Nguồn"
-    }
+    },
+    "color": {
+      "pink": "Hồng",
+      "yellow": "Vàng",
+      "green": "Xanh lá"
+    },
+    "noHits": "Không tìm thấy \"{{query}}\"",
+    "toolbar": {
+      "names": "Tên quan hệ",
+      "reset": "Làm lại",
+      "fit": "Xem toàn cảnh",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ"
+    },
+    "showAll": "Xem cả {{total}}",
+    "showLess": "Thu gọn",
+    "id": "Mã trong ontology",
+    "close": "Đóng khái niệm này",
+    "intro": {
+      "lead": "Mọi câu trả lời của Pedix đều dựa trên bản đồ này: dấu hiệu, luật và hướng dẫn của WHO.",
+      "concepts": "khái niệm",
+      "links": "liên kết",
+      "start": "Bắt đầu từ một khái niệm",
+      "levels": "Hoặc từ một mức chăm sóc",
+      "how": "Cách khám phá",
+      "open": "Bấm một nút để mở những gì nối với nó.",
+      "move": "Kéo để di chuyển, cuộn để thu phóng.",
+      "source": "Mỗi luật đều ghi rõ nguồn và số trang."
+    },
+    "group": {
+      "concludes": {
+        "out": "Kết luận",
+        "in": "Luật dẫn đến kết luận này"
+      },
+      "requires": {
+        "out": "Luật này cần",
+        "in": "Luật dùng khái niệm này"
+      },
+      "excludes": {
+        "out": "Không áp dụng khi có",
+        "in": "Luật không áp dụng khi có dấu hiệu này"
+      },
+      "hasUrgency": {
+        "in": "Phân loại ở mức này"
+      },
+      "entryAny": {
+        "out": "Bắt đầu đánh giá khi có một trong",
+        "in": "Mở nhóm đánh giá"
+      },
+      "inGroup": {
+        "out": "Thuộc nhóm đánh giá",
+        "in": "Phân loại trong nhóm này"
+      },
+      "subClassOf": {
+        "out": "Là một loại của",
+        "in": "Các dạng cụ thể hơn"
+      },
+      "emergencyFor": {
+        "out": "Là cấp cứu ở các tuổi",
+        "in": "Dấu hiệu cấp cứu ở tuổi này"
+      },
+      "avoidWith": {
+        "out": "Tránh dùng khi bé có",
+        "in": "Thuốc cần tránh"
+      },
+      "contraindicatedFor": {
+        "out": "Không dùng ở các tuổi",
+        "in": "Thuốc không dùng ở tuổi này"
+      },
+      "recommends": {
+        "out": "Khuyến nghị",
+        "in": "Được khuyến nghị cho"
+      },
+      "thresholdAge": {
+        "out": "Ngưỡng theo tuổi",
+        "in": "Dấu hiệu có ngưỡng riêng ở tuổi này"
+      },
+      "appliesToAge": {
+        "out": "Áp dụng cho các tuổi",
+        "in": "Áp dụng cho tuổi này"
+      },
+      "supportedBy": {
+        "out": "Nguồn",
+        "in": "Nội dung dựa trên nguồn này"
+      }
+    },
+    "source": {
+      "src_who_imci_2014": "WHO IMCI 2014",
+      "src_who_young_infant_2019": "WHO IMCI 2019, trẻ dưới 2 tháng",
+      "src_who_pocket_book_2013": "WHO Pocket Book 2013",
+      "src_pedix_decisions": "Quyết định lâm sàng của Pedix",
+      "src_fda_benzocaine_2018": "FDA 2018, benzocaine",
+      "src_fda_codeine_2017": "FDA 2017, codeine và tramadol",
+      "src_fda_cough_cold_children": "FDA, thuốc ho và cảm",
+      "src_ninds_reye": "NINDS, hội chứng Reye"
+    },
+    "backToChat": "Quay lại cuộc trò chuyện",
+    "showMore": "Mở thêm {{count}} mục trên đồ thị",
+    "page": "trang {{pages}}"
   },
   "urgencyHint": {
     "emergency": "Gọi cấp cứu ngay",

@@ -30,20 +30,76 @@ export function buildIndex(data) {
   return { nodes, adj, links: data.links }
 }
 
-/** Nodes matching a search text in either language or by id; at most `limit`, exact-prefix matches first. */
+/** Lower case without Vietnamese accents, so "sot" finds "sốt". */
+const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+
+/**
+ * Nodes matching a search text in either language or by id; at most `limit`, best matches first: the
+ * exact name (a finding or danger sign before a classification of the same name), then names that start with the text.
+ * Accents count only when they were typed.
+ */
 export function search(index, text, limit = 12) {
-  const q = text.trim().toLowerCase()
-  if (!q) return []
+  const typed = text.trim().toLowerCase().normalize('NFC')
+  if (!typed) return []
+  const fold = plain(typed) === typed ? plain : (s) => s.toLowerCase().normalize('NFC')
+  const q = fold(typed)
   const hits = []
   for (const n of index.nodes.values()) {
     if (n.type === 'ColorMapping') continue
-    const hay = [n.label_en, n.label_vi, n.id].map((s) => (s || '').toLowerCase())
+    const hay = [n.label_en, n.label_vi, n.id].map((s) => fold(s || ''))
     const at = Math.min(...hay.map((h) => { const i = h.indexOf(q); return i < 0 ? 1e9 : i }))
-    if (at < 1e9) hits.push([at, n])
+    if (at === 1e9) continue
+    const isSign = n.type === 'Finding' || n.type === 'DangerSign'
+    hits.push([hay.includes(q) ? (isSign ? -2 : -1) : at, n])
   }
   hits.sort((a, b) => a[0] - b[0] || a[1].id.localeCompare(b[1].id))
   return hits.slice(0, limit).map((h) => h[1])
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The side panel: the connections of one node, sorted into plain-language groups
+
+// The three "rule needs" relations read as one group; each row says which of them it is.
+const GROUP_OF = { requiresAll: 'requires', requiresAny: 'requires', requiresAtLeast: 'requires' }
+/** Groups in reading order: what follows from this concept first, where it comes from last. */
+const GROUP_ORDER = [
+  'concludes.out', 'requires.out', 'excludes.out', 'requires.in', 'excludes.in', 'concludes.in', 'hasUrgency.in',
+  'entryAny.out', 'entryAny.in', 'inGroup.in', 'subClassOf.in', 'subClassOf.out', 'emergencyFor.out', 'emergencyFor.in',
+  'avoidWith.out', 'contraindicatedFor.out', 'avoidWith.in', 'contraindicatedFor.in', 'recommends.out', 'recommends.in',
+  'thresholdAge.out', 'thresholdAge.in', 'inGroup.out', 'appliesToAge.out', 'appliesToAge.in', 'supportedBy.out', 'supportedBy.in',
+]
+const rankOf = (key) => { const i = GROUP_ORDER.indexOf(key); return i < 0 ? GROUP_ORDER.length : i }
+
+/**
+ * Connections of a node as [{ key: "requires.in", rel, out, rows: [{ to, rel, n, pages }] }].
+ * A source cited for several pages is one row. The link to a care level is left out: see `levelIdOf`.
+ */
+export function groupsOf(index, id) {
+  const groups = new Map()
+  for (const e of index.adj.get(id) || []) {
+    if (index.nodes.get(e.to).type === 'ColorMapping' || (e.rel === 'hasUrgency' && e.out)) continue
+    const rel = GROUP_OF[e.rel] || e.rel
+    const key = `${rel}.${e.out ? 'out' : 'in'}`
+    if (!groups.has(key)) groups.set(key, { key, rel, out: e.out, rows: [] })
+    const { rows } = groups.get(key)
+    let row = rows.find((r) => r.to === e.to && r.rel === e.rel)
+    if (!row) rows.push(row = { to: e.to, rel: e.rel, n: e.n, pages: [] })
+    if (e.page && !row.pages.includes(String(e.page))) row.pages.push(String(e.page))
+  }
+  return [...groups.values()].sort((a, b) => rankOf(a.key) - rankOf(b.key))
+}
+
+/** The care level a node stands for: itself, the level of a classification, or that of the classification a rule reaches. */
+export function levelIdOf(index, id) {
+  const node = index.nodes.get(id)
+  if (node?.type === 'UrgencyLevel') return id
+  const follow = (from, rel) => index.adj.get(from)?.find((e) => e.out && e.rel === rel)?.to
+  const classification = node?.type === 'TriageRule' ? follow(id, 'concludes') : id
+  return (classification && follow(classification, 'hasUrgency')) || null
+}
+
+/** The names of the assessment groups a classification is in: tells "severe dehydration" of a child from that of a young infant. */
+export const assessmentGroupsOf = (index, id) => index.adj.get(id).filter((e) => e.out && e.rel === 'inGroup').map((e) => e.to)
 
 /** What is on screen and what is still hidden behind each node. */
 export class View {
@@ -145,7 +201,7 @@ export class View {
  * Bounding box of the visible nodes as a view transform {k, x, y} that fits a W x H canvas.
  * `top` and `bottom` keep the nodes clear of the search bar and the legend that float over the canvas.
  */
-export function fitTransform(view, W, H, { top = 60, bottom = 70 } = {}) {
+export function fitTransform(view, W, H, { top = 76, bottom = 96 } = {}) {
   const vs = [...view.vis.values()].filter((v) => view.shown(v.id))
   const usable = Math.max(100, H - top - bottom)
   if (!vs.length) return { k: 1, x: W / 2, y: top + usable / 2 }
@@ -153,4 +209,21 @@ export function fitTransform(view, W, H, { top = 60, bottom = 70 } = {}) {
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
   const k = Math.min(2, 0.9 * Math.min(W / (x1 - x0 + 80), usable / (y1 - y0 + 80)))
   return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: top + usable / 2 - ((y0 + y1) / 2) * k }
+}
+
+/**
+ * View transform that puts one node in the middle and zooms so that it and its visible neighbours fit around it.
+ * Never so far out that the names become unreadable; a node with very many neighbours may run past the edge.
+ */
+export function focusTransform(view, id, W, H, { top = 76, bottom = 96 } = {}) {
+  const c = view.vis.get(id)
+  if (!c) return fitTransform(view, W, H, { top, bottom })
+  const usable = Math.max(100, H - top - bottom)
+  let dx = 60, dy = 60
+  for (const e of view.neighbours(id)) {
+    const v = view.vis.get(e.to)
+    if (v) { dx = Math.max(dx, Math.abs(v.x - c.x)); dy = Math.max(dy, Math.abs(v.y - c.y)) }
+  }
+  const k = Math.max(0.45, Math.min(1.5, W / 2 / (dx + 70), usable / 2 / (dy + 40)))
+  return { k, x: W / 2 - c.x * k, y: top + usable / 2 - c.y * k }
 }
