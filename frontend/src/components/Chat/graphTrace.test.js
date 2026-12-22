@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { isGraphTrace, timelineRows, barWidths, chainOf, composeReply, hasAnswer, formatMs, GRAPH_NODE_ORDER } from './graphTrace'
+import { isGraphTrace, timelineRows, barWidths, chainOf, composeReply, hasAnswer, formatMs, GRAPH_NODE_ORDER, isIncomplete, structuredAnswers, toCardItems } from './graphTrace'
 
 const t = (key, vars = {}) => {
   const table = {
     'chat.clarifyYes': 'My child has {{symptom}}.',
     'chat.clarifyNo': 'My child does not have {{symptom}}.',
     'chat.clarifySkipMessage': "I don't know.",
+    'chat.clarifyAgeReply.year': '{{count}} years old.',
+    'chat.clarifyAgeReply.month': '{{count}} months old.',
+    'chat.clarifyAgeReply.day': '{{count}} days old.',
   }
   return (table[key] || key).replace(/{{(\w+)}}/g, (_, k) => vars[k])
 }
@@ -89,8 +92,50 @@ describe('clarification reply', () => {
     expect(composeReply(items, [null, null, null], '', t)).toBe("I don't know.")
   })
   it('knows whether anything was answered', () => {
-    expect(hasAnswer([null, null], '')).toBe(false)
-    expect(hasAnswer(['unsure', null], '')).toBe(true)
-    expect(hasAnswer([null], ' hi ')).toBe(true)
+    expect(hasAnswer(items, [null, null, null], '')).toBe(false)
+    expect(hasAnswer(items, ['unsure', null, null], '')).toBe(true)
+    expect(hasAnswer(items, [null, null, null], ' hi ')).toBe(true)
+  })
+  it('needs both the number and the unit before an age counts as an answer', () => {
+    const age = [{ id: 'age', kind: 'age', question: 'How old is your child?' }]
+    expect(hasAnswer(age, [{ value: '3', unit: null }], '')).toBe(false)
+    expect(hasAnswer(age, [{ value: '', unit: 'year' }], '')).toBe(false)
+    expect(hasAnswer(age, [{ value: '0', unit: 'year' }], '')).toBe(false)
+    expect(hasAnswer(age, [{ value: '3', unit: 'year' }], '')).toBe(true)
+  })
+  it('flags a half-filled age, even next to a note, but not an untouched one', () => {
+    const age = [{ id: 'age', kind: 'age', question: 'How old is your child?' }]
+    expect(isIncomplete(age, [{ value: '3', unit: null }])).toBe(true)
+    expect(isIncomplete(age, [{ value: '', unit: 'year' }])).toBe(true)
+    expect(isIncomplete(age, [null])).toBe(false)
+    expect(isIncomplete(age, [{ value: '3', unit: 'year' }])).toBe(false)
+  })
+  it('writes a decimal age in the smaller unit, and keeps the exact number in the data', () => {
+    const age = [{ id: 'age', kind: 'age', question: 'How old is your child?' }]
+    const cases = [['2.5', 'year', '30 months old.', 2.5], ['1,5', 'month', '45 days old.', 1.5], ['0.5', 'year', '6 months old.', 0.5], ['4', 'year', '4 years old.', 4]]
+    for (const [value, unit, text, n] of cases) {
+      expect(composeReply(age, [{ value, unit }], '', t)).toBe(text)
+      expect(structuredAnswers(age, [{ value, unit }])).toEqual([{ item_id: 'age', value: { n, unit } }])
+    }
+    for (const value of ['2.', '.', '1.2.3', '2.5']) expect(isIncomplete(age, [{ value, unit: 'day' }])).toBe(true)
+  })
+  it('leaves untouched items out of the data, so they stay unknown', () => {
+    const mixed = [items[0], { id: 'c', kind: 'choice', question: 'How long?', options: ['1 day', '3 days'] },
+      { id: 'm', kind: 'multi', question: 'Any of these?', options: [{ id: 'PO:a', label: 'a' }] }]
+    expect(structuredAnswers(mixed, [null, null, null])).toEqual([])
+    expect(structuredAnswers(mixed, ['unsure', '3 days', { ids: [], none: false }]))
+      .toEqual([{ item_id: 'PO:fd_fever', value: 'unsure' }, { item_id: 'c', value: 1 }])
+  })
+  it('sends a single choice as the bare option, and names the question when there are several items', () => {
+    const choice = { id: 'c', kind: 'choice', question: 'How long?', options: ['1 day', '3 days'] }
+    expect(composeReply([choice], ['3 days'], '', t)).toBe('3 days')
+    expect(composeReply([choice], ['3 days'], 'on and off', t)).toBe('3 days. on and off')
+    expect(composeReply([choice, items[0]], ['3 days', 'yes'], '', t)).toBe('How long? 3 days. My child has fever.')
+  })
+  it('turns a response without structured items into one choice item', () => {
+    expect(toCardItems({ clarification_questions: ['How old?'], clarification_options: ['2 months', '4 years'] }))
+      .toEqual([{ id: 'choice', kind: 'choice', question: 'How old?', options: ['2 months', '4 years'] }])
+    expect(toCardItems({ clarification_items: items, clarification_questions: ['x'] })).toBe(items)
+    expect(toCardItems({})).toEqual([])
   })
 })

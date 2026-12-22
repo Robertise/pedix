@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { setLang } from '../../i18n'
+import api, { chatApi } from '../../api/client'
 import ClarificationCard from './ClarificationCard'
 import GraphTrace from './GraphTrace.jsx'
 import MessageBubble from './MessageBubble'
@@ -43,7 +44,11 @@ describe('ClarificationCard', () => {
 
     click(byText(host, 'Send answers'))
     expect(onSubmit).toHaveBeenCalledTimes(1)
-    expect(onSubmit).toHaveBeenCalledWith('My child has fever. My child does not have cough.')
+    expect(onSubmit).toHaveBeenCalledWith(
+      'My child has fever. My child does not have cough.',
+      { answers: [{ item_id: 'PO:fd_fever', value: 'yes' }, { item_id: 'PO:fd_cough', value: 'no' }] },
+      'My child has fever. My child does not have cough.',
+    )
   })
 
   it('toggles an answer off when it is tapped twice', () => {
@@ -87,7 +92,7 @@ describe('ClarificationCard', () => {
     const onSubmit = vi.fn()
     const host = mount(<ClarificationCard items={ITEMS} onSubmit={onSubmit} />)
     click(byText(host, 'Skip'))
-    expect(onSubmit).toHaveBeenCalledWith("I'm not sure about these.")
+    expect(onSubmit).toHaveBeenCalledWith("I'm not sure about these.", { answers: [] }, "I'm not sure about these.")
   })
 
   it('is inert while disabled (a reply is already being written)', () => {
@@ -109,12 +114,88 @@ describe('MessageBubble clarification', () => {
     expect(host.textContent).not.toContain('Option A')
   })
 
-  it('keeps the old question list and quick replies without items (legacy and no-ontology variants)', () => {
+  it('draws the same card when the response has no items, in both languages', () => {
+    const age = { vi: ['Bé nhà bạn bao nhiêu tuổi?', '4 tuổi', 'Gửi câu trả lời'], en: ['How old is your child?', '4 years old', 'Send answers'] }
+    for (const [lang, [question, option, send]] of Object.entries(age)) {
+      setLang(lang)
+      const onQuickReply = vi.fn()
+      const content = { type: 'clarification', clarification_questions: [question], clarification_options: [option], clarification_items: null }
+      const host = mount(<MessageBubble role="agent" content={content} isLastMessage loading={false} onQuickReply={onQuickReply} />)
+      expect(host.querySelector('[data-testid="clarification-card"]')).not.toBeNull()
+      expect(host.textContent).toContain(question)
+      click(byText(host, option))
+      expect(onQuickReply).not.toHaveBeenCalled()
+      click(byText(host, send))
+      // question texts without items have no ids, so no structured answers are sent
+      expect(onQuickReply).toHaveBeenCalledWith(option, option, undefined)
+    }
+  })
+
+  it('takes an exact age and sends a sentence the backend can read', () => {
+    setLang('vi')
     const onQuickReply = vi.fn()
-    const host = mount(<MessageBubble role="agent" content={base} isLastMessage loading={false} onQuickReply={onQuickReply} />)
-    expect(host.querySelector('[data-testid="clarification-card"]')).toBeNull()
-    click(byText(host, 'Option A'))
-    expect(onQuickReply).toHaveBeenCalledWith('Option A')
+    const items = [{ id: 'age', kind: 'age', question: 'Bé nhà bạn bao nhiêu tuổi?' }]
+    const host = mount(<MessageBubble role="agent" content={{ ...base, clarification_items: items }} isLastMessage loading={false} onQuickReply={onQuickReply} />)
+    const input = host.querySelector('input')
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '10')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(byText(host, 'Gửi câu trả lời').disabled).toBe(true)
+    click(byText(host, 'ngày'))
+    click(byText(host, 'Gửi câu trả lời'))
+    expect(onQuickReply).toHaveBeenCalledWith('Bé 10 ngày tuổi.', 'Bé 10 ngày tuổi.', { answers: [{ item_id: 'age', value: { n: 10, unit: 'day' } }] })
+  })
+
+  describe('multi-select signs', () => {
+    const SIGNS = [{
+      id: 'danger_signs', kind: 'multi', question: 'Does your child have any of these?', none_label: 'None of these signs',
+      options: [{ id: 'PO:ds_convulsions', label: 'convulsions' }, { id: 'PO:ds_lethargic', label: 'lethargic or floppy' }],
+    }]
+    const open = (onQuickReply) => mount(
+      <MessageBubble role="agent" content={{ ...base, clarification_items: SIGNS }} isLastMessage loading={false} onQuickReply={onQuickReply} />)
+    const checked = (host) => [...host.querySelectorAll('[role="checkbox"]')].map((c) => c.getAttribute('aria-checked') === 'true')
+
+    it('sends only the ticked sign and never says "no" for the others', () => {
+      const onQuickReply = vi.fn()
+      const host = open(onQuickReply)
+      expect(byText(host, 'Send answers').disabled).toBe(true)
+      click(byText(host, 'lethargic or floppy'))
+      click(byText(host, 'Send answers'))
+      expect(onQuickReply).toHaveBeenCalledWith('My child has lethargic or floppy.', 'My child has lethargic or floppy.',
+        { answers: [{ item_id: 'danger_signs', value: ['PO:ds_lethargic'] }] })
+    })
+
+    it('"none of these" and the signs exclude each other', () => {
+      const host = open(() => {})
+      click(byText(host, 'convulsions'))
+      click(byText(host, 'None of these signs'))
+      expect(checked(host)).toEqual([false, false, true])
+      click(byText(host, 'convulsions'))
+      expect(checked(host)).toEqual([true, false, false])
+      click(byText(host, 'convulsions'))
+      expect(byText(host, 'Send answers').disabled).toBe(true)
+    })
+
+    it('"none of these" denies every sign in the message and shows one short sentence to the parent', () => {
+      const onQuickReply = vi.fn()
+      const host = open(onQuickReply)
+      click(byText(host, 'None of these signs'))
+      click(byText(host, 'Send answers'))
+      expect(onQuickReply).toHaveBeenCalledWith(
+        'My child does not have convulsions. My child does not have lethargic or floppy.',
+        'My child has none of these: convulsions, lethargic or floppy.',
+        { answers: [{ item_id: 'danger_signs', value: [] }] })
+    })
+  })
+
+  it('puts the answers and the note in the request, and leaves them out of ordinary messages', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: {} })
+    await chatApi.registerMessage('s', 'hello')
+    expect(Object.keys(post.mock.calls[0][1])).toEqual(['session_id', 'message', 'profile_id', 'lang'])
+    await chatApi.registerMessage('s', 'hello', null, { answers: [], note: 'n' })
+    expect(post.mock.calls[1][1]).toMatchObject({ message: 'hello', answers: [], note: 'n' })
+    post.mockRestore()
   })
 
   it('routes the combined answer through onQuickReply', () => {
@@ -122,7 +203,7 @@ describe('MessageBubble clarification', () => {
     const host = mount(<MessageBubble role="agent" content={{ ...base, clarification_items: ITEMS }} isLastMessage loading={false} onQuickReply={onQuickReply} />)
     click(buttons(host).filter((b) => b.textContent === 'Yes')[0])
     click(byText(host, 'Send answers'))
-    expect(onQuickReply).toHaveBeenCalledWith('My child has fever.')
+    expect(onQuickReply).toHaveBeenCalledWith('My child has fever.', 'My child has fever.', { answers: [{ item_id: 'PO:fd_fever', value: 'yes' }] })
   })
 
   it('shows graph stages while streaming', () => {

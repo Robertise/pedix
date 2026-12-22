@@ -3,7 +3,7 @@ import UrgencyBadge from './UrgencyBadge'
 import CitedSources from './CitedSources'
 import PreVisitChecklist from './PreVisitChecklist'
 import ClarificationCard from './ClarificationCard'
-import { GRAPH_NODE_ORDER, formatMs } from './graphTrace'
+import { GRAPH_NODE_ORDER, formatMs, toCardItems } from './graphTrace'
 import { useTranslation } from 'react-i18next'
 import { reactionLabel } from '../../i18n/meddra'
 
@@ -252,54 +252,16 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
 
   // ── Clarification request ──────────────────────────────────────────────────
   if (response.type === 'clarification') {
-    const buttonsDisabled = !isLastMessage || loading
-    if (response.clarification_items?.length > 0) {
-      return (
-        <ClarificationCard
-          key={response.clarification_items.map((i) => i.id).join('|')}
-          items={response.clarification_items}
-          disabled={buttonsDisabled}
-          onSubmit={(text) => onQuickReply?.(text)}
-        />
-      )
-    }
+    const items = toCardItems(response)
+    // Only real items have ids the backend knows; for plain question texts the reply is read as text.
+    const structured = response.clarification_items?.length > 0
     return (
-      <div className="flex flex-col gap-3">
-        <p className="text-body-md text-on-surface">{t('chat.clarifyIntro')}</p>
-        {response.clarification_questions?.length > 0 && (
-          <ol className="flex flex-col gap-2">
-            {response.clarification_questions.map((q, i) => (
-              <li key={i} className="bg-surface-container-low border border-outline-variant p-3 rounded-xl text-body-md text-on-surface flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-primary text-[20px] shrink-0" aria-hidden="true">help</span>
-                <span>{q}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-
-        {response.clarification_options?.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <span className="text-label-sm text-on-surface-variant">{t('chat.selectOption')}</span>
-            <div className="flex flex-wrap gap-2">
-              {response.clarification_options.map((option, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => !buttonsDisabled && onQuickReply?.(option)}
-                  disabled={buttonsDisabled}
-                  className={`rounded-lg px-3.5 py-2 text-body-sm border transition-colors ${
-                    buttonsDisabled
-                      ? 'border-outline-variant text-on-surface-variant opacity-60 cursor-not-allowed'
-                      : 'border-outline-variant bg-surface text-on-surface hover:border-primary hover:bg-accent-wash cursor-pointer'
-                  }`}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      <ClarificationCard
+        key={items.map((i) => i.id).join('|')}
+        items={items}
+        disabled={!isLastMessage || loading}
+        onSubmit={(text, extra, shortText) => onQuickReply?.(text, shortText, structured ? extra : undefined)}
+      />
     )
   }
 
