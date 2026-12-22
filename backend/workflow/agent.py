@@ -38,6 +38,7 @@ from common.age_utils import map_age_to_group
 from . import routing
 from .builder import build_graph
 from .deps import Deps
+from .live_events import HEARTBEAT, live_detail, urgency_hint, with_heartbeat
 
 logger = logging.getLogger(__name__)
 
@@ -89,37 +90,60 @@ class GraphAgent:
                   user_id: Optional[str] = None, lang: Optional[str] = None) -> AgentResponse:
         result: Optional[AgentResponse] = None
         async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang):
-            if kind == "result":
+            if kind == "delegate":
+                result = await self.legacy.run(payload, session_id, child_profile, user_id, lang)
+            elif kind == "result":
                 result = payload
         assert result is not None
         return result
 
     async def run_streaming(self, message: str, session_id: str, child_profile: Optional[ChildProfile] = None,
                             user_id: Optional[str] = None, lang: Optional[str] = None) -> AsyncIterator[SSEStageEvent]:
+        """One "running" event when a node starts, one "done" event with its result when it ends, then the answer."""
+        events = self._stream_events(message, session_id, child_profile, user_id, lang)
         try:
-            async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang):
-                if kind == "node":
-                    name, update = payload
-                    entry = (update.get("trace") or [{}])[-1]
-                    data = {k: entry[k] for k in ("kind", "note", "llm_calls") if k in entry}
-                    urgency = _urgency_hint(name, update)
-                    if urgency:
-                        data["urgency"] = urgency            # lets the UI show the urgency card as soon as rules conclude
-                    yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage=name, status="done", data=data,
-                                        latency_ms=int(entry.get("ms", 0)), message=NODE_LABELS.get(name, name))
-                elif kind == "result":
-                    yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=payload.model_dump(mode="json"))
+            async for event in with_heartbeat(events):
+                yield SSEStageEvent(event=SSEEventType.HEARTBEAT) if event is HEARTBEAT else event
             yield SSEStageEvent(event=SSEEventType.DONE)
         except Exception as exc:  # noqa: BLE001 - the stream must end with an error event, not a broken connection
             logger.exception("graph stream failed")
             yield SSEStageEvent(event=SSEEventType.ERROR, message=f"{type(exc).__name__}: {exc}")
+
+    async def _stream_events(self, message, session_id, child_profile, user_id, lang) -> AsyncIterator[SSEStageEvent]:
+        async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang):
+            if kind == "start":
+                yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage=payload, status="running",
+                                    message=NODE_LABELS.get(payload, payload))
+            elif kind == "node":
+                name, update = payload
+                entry = (update.get("trace") or [{}])[-1]
+                data = {k: entry[k] for k in ("kind", "note", "llm_calls") if k in entry}
+                detail = live_detail(name, update)
+                if detail:
+                    data["detail"] = detail
+                urgency = urgency_hint(name, update)
+                if urgency:
+                    data["urgency"] = urgency
+                yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage=name, status="done", data=data,
+                                    latency_ms=int(entry.get("ms", 0)), message=NODE_LABELS.get(name, name))
+            elif kind == "asking":
+                # The run pauses here, so this node never reports "done" by itself: say what it is waiting for.
+                yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage="ask_parent", status="done",
+                                    data={"kind": "deterministic", "detail": {"questions": payload}},
+                                    message=NODE_LABELS["ask_parent"])
+            elif kind == "delegate":
+                async for event in self.legacy.run_streaming(payload, session_id, child_profile, user_id, lang):
+                    if event.event != SSEEventType.DONE:          # run_streaming sends the only DONE
+                        yield event
+            elif kind == "result":
+                yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=payload.model_dump(mode="json"))
 
     # ---- execution -------------------------------------------------------------------------------------
 
     async def _execute(self, message, session_id, child_profile, user_id, lang):
         locale = resolve_locale(lang, message)
         if message.startswith((self.CONFIRM_GENERAL_PREFIX, self.GENERAL_INTRO_PREFIX)):
-            yield "result", await self.legacy.run(message, session_id, child_profile, user_id, lang)
+            yield "delegate", message
             return
         if message.startswith(self.CONFIRM_TRIAGE_PREFIX):
             message = message[len(self.CONFIRM_TRIAGE_PREFIX):].strip()
@@ -139,10 +163,16 @@ class GraphAgent:
                            "variant": self.deps.variant}
 
         interrupted = None
-        async for chunk in self.graph.astream(graph_input, config, stream_mode="updates"):
+        # "tasks" announces a node when it starts, "updates" gives its result when it ends
+        async for mode, chunk in self.graph.astream(graph_input, config, stream_mode=["tasks", "updates"]):
+            if mode == "tasks":
+                if "triggers" in chunk:                           # start entries have triggers, end entries a result
+                    yield "start", chunk["name"]
+                continue
             for name, update in chunk.items():
                 if name == "__interrupt__":
                     interrupted = update[0].value if update else {}
+                    yield "asking", len(interrupted.get("questions") or [])
                 elif isinstance(update, dict):
                     yield "node", (name, update)
         values = (await self.graph.aget_state(config)).values
@@ -153,7 +183,7 @@ class GraphAgent:
             return
         await self._forget(thread)
         if values.get("delegate"):
-            yield "result", await self.legacy.run(message, session_id, child_profile, user_id, lang)
+            yield "delegate", message
             return
         yield "result", await self._answer_response(message, session_id, user_id, values, locale)
 
@@ -222,13 +252,3 @@ class GraphAgent:
                              warning_signs=resp.get("warning_signs") or None,
                              cited_sources=resp.get("cited_sources") or None,
                              reasoning_trace=trace, session_id=session_id)
-
-
-def _urgency_hint(node: str, update: dict[str, Any]) -> Optional[str]:
-    if node == "triage_rules":
-        return (update.get("rule_result") or {}).get("floor_urgency")
-    if node in ("decide", "reasoner", "critic"):
-        return (update.get("final") or {}).get("urgency")
-    if node == "safety_gate" and (update.get("safety") or {}).get("triggered"):
-        return "emergency"
-    return None

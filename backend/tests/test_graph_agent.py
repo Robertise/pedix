@@ -8,7 +8,7 @@ import asyncio
 import types
 
 import pytest
-from agent.models import AgentResponse, SSEEventType
+from agent.models import AgentResponse, SSEEventType, SSEStageEvent
 from agent.stage0_ontology import OntologyScreen
 from workflow import routing
 from workflow.agent import GraphAgent
@@ -91,6 +91,12 @@ class FakeLegacy:
         self.delegated.append(message)
         return AgentResponse(type="general", parent_message="legacy answer", session_id=session_id,
                              reasoning_trace={})
+
+    async def run_streaming(self, message, session_id, child_profile=None, user_id=None, lang=None):
+        yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage="intent", status="done", latency_ms=1)
+        answer = await self.run(message, session_id, child_profile, user_id, lang)
+        yield SSEStageEvent(event=SSEEventType.FINAL_RESPONSE, data=answer.model_dump())
+        yield SSEStageEvent(event=SSEEventType.DONE)
 
 
 @pytest.fixture(scope="module")
@@ -519,10 +525,11 @@ def test_streaming_events_follow_the_graph_and_end_with_the_answer(stack):
     async def collect():
         return [e async for e in agent.run_streaming(MILD, "s9")]
     events = asyncio.run(collect())
-    stages = [e.stage for e in events if e.event == SSEEventType.STAGE_UPDATE]
+    done = [e for e in events if e.event == SSEEventType.STAGE_UPDATE and e.status == "done"]
+    stages = [e.stage for e in done]
     assert stages[0] == "safety_gate" and stages[-1] == "communicator" and "reasoner" in stages
     assert events[-2].event == SSEEventType.FINAL_RESPONSE and events[-1].event == SSEEventType.DONE
-    assert all(e.latency_ms is not None for e in events if e.event == SSEEventType.STAGE_UPDATE)
+    assert all(e.latency_ms is not None for e in done)
     assert events[-2].data["type"] == "recommendation"
 
 
@@ -532,7 +539,7 @@ def test_streaming_announces_the_urgency_as_soon_as_the_rules_conclude(stack):
     async def collect():
         return [e async for e in agent.run_streaming(FEVER_YOUNG, "s9")]
     events = asyncio.run(collect())
-    rules = next(e for e in events if e.stage == "triage_rules")
+    rules = next(e for e in events if e.stage == "triage_rules" and e.status == "done")
     assert rules.data["urgency"] in ("urgent", "emergency")
 
 
