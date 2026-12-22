@@ -31,7 +31,7 @@ export default function StaleProfileBanner({ profile, daysStale, onUpdateWeight,
         <button
           type="button"
           onClick={onUpdateWeight}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
           {t('stale.update')}

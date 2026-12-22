@@ -127,7 +127,7 @@ export default function OntologyExplorer({ focus }) {
       if (s.hoverEdge && view.vis.has(s.hoverEdge.source) && view.vis.has(s.hoverEdge.target)) {
         const l = s.hoverEdge, p = view.vis.get(l.source), q = view.vis.get(l.target)
         const label = t(`ontology.rel.${l.rel}`, l.rel)
-        ctx.font = '500 12px "Be Vietnam Pro", system-ui'; ctx.textAlign = 'center'
+        ctx.font = '500 12px Commissioner, system-ui'; ctx.textAlign = 'center'
         const mx = (sx(p.x) + sx(q.x)) / 2, my = (sy(p.y) + sy(q.y)) / 2, w = ctx.measureText(label).width + 12
         ctx.fillStyle = panel; ctx.beginPath(); ctx.roundRect(mx - w / 2, my - 11, w, 22, 6); ctx.fill()
         ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke()
@@ -148,7 +148,7 @@ export default function OntologyExplorer({ focus }) {
         }
         if (v.id === sel || v.id === s.hoverNode || (near.has(v.id) && near.size <= 8) || (view.vis.size <= 12 && tf.k > 0.55) || radiusOf(n.type) >= 12) {
           ctx.fillStyle = ink
-          ctx.font = `${radiusOf(n.type) >= 12 ? '600 13px' : '400 12px'} "Be Vietnam Pro", system-ui`; ctx.textAlign = 'center'
+          ctx.font = `${radiusOf(n.type) >= 12 ? '600 13px' : '400 12px'} Commissioner, system-ui`; ctx.textAlign = 'center'
           const text = labelOf(n, lg)
           ctx.fillText(text.length > 28 ? `${text.slice(0, 27)}…` : text, x, y + r + 13)
         }
@@ -306,7 +306,7 @@ export default function OntologyExplorer({ focus }) {
             <code className="text-label-sm text-on-surface-variant break-all">{node.id}</code>
             {facts.length > 0 && <p className="mt-2 text-body-sm text-on-surface-variant">{facts.join(', ')}</p>}
             {view && view.hiddenCount(node.id) > 0 && (
-              <button type="button" onClick={() => choose(node.id)} className="mt-3 rounded-lg bg-primary text-on-primary px-4 py-2 text-label-md hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <button type="button" onClick={() => choose(node.id)} className="mt-3 rounded-full bg-primary text-on-primary px-4 py-2 text-label-md hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                 {t('ontology.showMore', { count: view.hiddenCount(node.id) })}
               </button>
             )}

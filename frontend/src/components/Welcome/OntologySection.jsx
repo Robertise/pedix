@@ -13,7 +13,7 @@ export default function OntologySection() {
   return (
     <section
       id="ontology"
-      className="relative w-full scroll-mt-14 overflow-hidden bg-[linear-gradient(145deg,#030b1a_0%,#06142c_52%,#0b2147_100%)] text-white"
+      className="relative w-full scroll-mt-16 overflow-hidden bg-[linear-gradient(145deg,#030b1a_0%,#06142c_52%,#0b2147_100%)] text-white"
     >
       <OntologyAmbientBg />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 md:grid-cols-2 md:gap-16 md:px-6 md:py-28 lg:py-32">

@@ -37,7 +37,7 @@ export default function McpSection() {
   const { t } = useTranslation()
   const [tab, setTab] = useState('desktop')
   return (
-    <section id="mcp" className="w-full scroll-mt-14 border-y border-outline-variant bg-surface-container-low">
+    <section id="mcp" className="w-full scroll-mt-16 border-y border-outline-variant bg-surface-container-low">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 md:grid-cols-2 md:gap-16 md:px-6 md:py-28 lg:py-32">
         <Reveal delay={0.04} y={32} className="flex min-w-0 flex-col gap-5">
           <h2 className="break-words text-headline-lg-mobile text-on-surface md:text-[44px] md:font-semibold md:leading-[1.15] md:tracking-tight">

@@ -32,7 +32,7 @@ export default function WelcomePage() {
           <OntologySection />
           <DemoSection />
           <McpSection />
-          <section id="safety" className="w-full scroll-mt-14 bg-background">
+          <section id="safety" className="w-full scroll-mt-16 bg-background">
             <div className="mx-auto w-full max-w-6xl px-4 py-20 md:px-6 md:py-28">
               <Reveal y={36} scale={0.98}>
                 <div className="grid items-center gap-8 rounded-3xl border border-outline-variant/60 bg-accent-wash p-8 md:grid-cols-2 md:gap-16 md:p-16">
@@ -43,7 +43,7 @@ export default function WelcomePage() {
                     <p className="text-body-lg text-on-surface-variant">{t('welcome.safety.body')}</p>
                     <Link
                       to="/chat"
-                      className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {t('welcome.hero.cta')}
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>

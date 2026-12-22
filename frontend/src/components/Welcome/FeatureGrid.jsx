@@ -8,7 +8,7 @@ const STEPS = ['step1', 'step2', 'step3']
 export default function FeatureGrid() {
   const { t } = useTranslation()
   return (
-    <section id="how" className="w-full scroll-mt-14 border-t border-outline-variant bg-background">
+    <section id="how" className="w-full scroll-mt-16 border-t border-outline-variant bg-background">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-24 md:grid-cols-2 md:gap-16 md:px-6 md:py-28 lg:py-32">
         <div className="flex min-w-0 flex-col gap-8">
           <Reveal>

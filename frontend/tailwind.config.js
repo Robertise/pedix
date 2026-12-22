@@ -72,10 +72,11 @@ export default {
         'accent-wash': 'var(--color-accent-wash)',
       },
       "borderRadius": {
-              "DEFAULT": "6px",
-              "lg": "10px",
-              "xl": "14px",
-              "2xl": "18px",
+              "DEFAULT": "8px",
+              "lg": "12px",
+              "xl": "16px",
+              "2xl": "20px",
+              "3xl": "26px",
               "full": "9999px"
       },
       "spacing": {

@@ -26,7 +26,7 @@ export default function UsageLimitNotice({ limit }) {
           <button
             type="button"
             onClick={triggerChatReset}
-            className="mt-1 self-start rounded-lg bg-primary px-4 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="mt-1 self-start rounded-full bg-primary px-4 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {t('nav.newChat')}
           </button>

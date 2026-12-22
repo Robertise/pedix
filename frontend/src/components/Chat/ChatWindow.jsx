@@ -333,7 +333,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
         <button
           type="button"
           aria-label={t('chat.send')}
-          className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant"
+          className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-full bg-primary text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant"
           onClick={handleSend}
           disabled={!input.trim() || loading}
         >

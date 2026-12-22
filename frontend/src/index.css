@@ -1,5 +1,5 @@
 /* Hallmark · shape: Chat app and landing page, one calm shell · genre: modern-minimal · theme: custom · job: try · idea: "Pedix turns a parent's worry into one of five levels of care, and shows its working." · vibe: "calm, clear, blue, trustworthy, friendly"
- * paper: oklch(98.4% 0.006 245) · accent: oklch(50% 0.17 255) · display: Be Vietnam Pro · body: Be Vietnam Pro · hero: the live chat answering a sample worry beside a five-level scale · nav: wordmark left, sections and one action right · footer: one line of disclaimer and the links · imagery: the product itself · signature: the five-level care scale
+ * paper: oklch(98.4% 0.006 245) · accent: oklch(50% 0.17 255) · display: Bricolage Grotesque · body: Commissioner · hero: the live chat answering a sample worry beside a five-level scale · nav: wordmark left, sections and one action right · footer: one line of disclaimer and the links · imagery: the product itself · signature: the five-level care scale
  * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, the ontology graph canvas keeps its own palette so it was restyled last */
 /* Hallmark · dropped #features · the section is now "How Pedix decides" with the id #how, and every link to it was updated */
@@ -71,8 +71,10 @@
     --color-routine: oklch(44% 0.07 235);      --color-routine-container: oklch(94.5% 0.03 235);
     --color-self-care: oklch(43% 0.1 160);     --color-self-care-container: oklch(94.5% 0.04 160);
 
-    --font-display: "Be Vietnam Pro", system-ui, sans-serif;
-    --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+    --font-display: "Bricolage Grotesque", Commissioner, system-ui, sans-serif;
+    --font-body: Commissioner, system-ui, sans-serif;
+    /* Commissioner sets words close together, which makes short Vietnamese words run into each other. */
+    --word-gap: 0.07em;
     --font-mono: "Geist Mono", ui-monospace, monospace;
 
     --shadow-card: 0 1px 2px oklch(25% 0.05 258 / 0.06), 0 8px 24px -14px oklch(25% 0.05 258 / 0.2);
@@ -164,10 +166,13 @@
     height: 100%;
     overscroll-behavior: none;
     font-synthesis: none;
+    word-spacing: var(--word-gap);
     caret-color: var(--color-primary);
   }
 
-  h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  button, input, select, textarea { word-spacing: inherit; }
+  code, pre, kbd { word-spacing: 0; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.012em; word-spacing: 0; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
   p { text-wrap: pretty; }
   ::selection { background: color-mix(in oklab, var(--color-primary) 24%, transparent); }
   :focus { outline: none; }
@@ -180,7 +185,7 @@
   /* Kept as names so existing markup works; they are plain solid surfaces now. */
   .glass-panel { color: var(--color-on-surface); background-color: var(--color-surface); border: 1px solid var(--color-outline-variant); box-shadow: var(--shadow-card); }
   .glass-panel-subtle { color: var(--color-on-surface); background-color: var(--color-surface-container-low); border: 1px solid var(--color-outline-variant); }
-  .surface-card { color: var(--color-on-surface); background-color: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: 14px; box-shadow: var(--shadow-card); }
+  .surface-card { color: var(--color-on-surface); background-color: var(--color-surface); border: 1px solid var(--color-outline-variant); border-radius: 24px; box-shadow: var(--shadow-card); }
   .hairline { border: 1px solid var(--color-outline-variant); }
   .scrim { background: var(--scrim); }
   .tabular { font-variant-numeric: tabular-nums; }
