@@ -5,6 +5,7 @@ import { profileApi } from '../../api/client'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
 import { useChatStore } from '../../store/chatStore'
+import { ConfirmDialog } from '../ui/Dialog'
 import { ageDaysFromDob, ageDaysToDisplay } from '../../utils/ageUtils'
 
 export default function ProfileSelector() {
@@ -14,6 +15,7 @@ export default function ProfileSelector() {
   const isChatActive = useChatStore((s) => s.messages.length > 0)
   const [profiles, setProfiles] = useState([])
   const [isOpen, setIsOpen] = useState(false)
+  const [pendingId, setPendingId] = useState(null)   // the profile to switch to once the parent agrees to lose the chat
   const dropdownRef = useRef(null)
   const navigate = useNavigate()
 
@@ -58,8 +60,15 @@ export default function ProfileSelector() {
         setIsOpen(false)
       }
     }
+    function handleEscape(event) {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [])
 
   const handleSelect = (id) => {
@@ -76,19 +85,16 @@ export default function ProfileSelector() {
       return
     }
 
-    if (isChatActive) {
-      const confirm = window.confirm(t('profile.confirmSwitch'))
-      if (!confirm) {
-        setIsOpen(false)
-        return
-      }
-    }
-
-    setSelectedProfileId(targetId)
-    triggerChatReset()
     setIsOpen(false)
+    if (isChatActive) setPendingId(targetId)
+    else switchTo(targetId)
   }
 
+  const switchTo = (id) => {
+    setPendingId(null)
+    setSelectedProfileId(id)
+    triggerChatReset()
+  }
 
   const handleCreateNew = () => {
     setIsOpen(false)
@@ -180,6 +186,16 @@ export default function ProfileSelector() {
             </button>
           </div>
         </div>
+      )}
+
+      {pendingId && (
+        <ConfirmDialog
+          title={t('profile.switchTitle')}
+          body={t('profile.confirmSwitch')}
+          confirmLabel={t('profile.switch')}
+          onConfirm={() => switchTo(pendingId)}
+          onCancel={() => setPendingId(null)}
+        />
       )}
     </div>
   )

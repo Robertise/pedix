@@ -2,7 +2,9 @@ import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore } from '../../store/appStore'
-import { ALERT, BTN_ICON, BTN_PRIMARY, DIALOG, FIELD, FIELD_INPUT, FIELD_LABEL, LINK_BTN, OVERLAY } from '../ui/classes'
+import { ALERT, BTN_PRIMARY, FIELD, FIELD_INPUT, FIELD_LABEL, LINK_BTN } from '../ui/classes'
+import Dialog from '../ui/Dialog'
+import StatusRing from '../Chat/StatusRing'
 
 // ── Password policy (must match Cognito User Pool settings) ──────────────────
 const PASSWORD_RULES = [
@@ -62,6 +64,44 @@ function ErrorBanner({ message, onVerify }) {
   )
 }
 
+function EmailField({ value, onChange }) {
+  const { t } = useTranslation()
+  return (
+    <div className={FIELD}>
+      <label htmlFor="auth-email" className={FIELD_LABEL}>{t('auth.email')}</label>
+      <input id="auth-email" type="email" value={value} onChange={(e) => onChange(e.target.value)} autoComplete="email" className={FIELD_INPUT} required />
+    </div>
+  )
+}
+
+function PasswordField({ value, onChange, onFocus, autoComplete, valid = false }) {
+  const { t } = useTranslation()
+  const [visible, setVisible] = useState(false)
+  return (
+    <div className={`${FIELD} relative ${valid ? 'border-self-care' : ''}`}>
+      <label htmlFor="auth-password" className={FIELD_LABEL}>{t('auth.password')}</label>
+      <input
+        id="auth-password"
+        type={visible ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
+        autoComplete={autoComplete}
+        className={`${FIELD_INPUT} pr-10`}
+        required
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        className="absolute right-2.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+        aria-label={visible ? t('auth.hidePw') : t('auth.showPw')}
+      >
+        <span className="material-symbols-outlined text-[19px]" aria-hidden="true">{visible ? 'visibility_off' : 'visibility'}</span>
+      </button>
+    </div>
+  )
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function AuthModal() {
@@ -77,9 +117,6 @@ export default function AuthModal() {
 
   // Track whether password field has been touched (to show checklist)
   const [passwordTouched, setPasswordTouched] = useState(false)
-  // Show/hide password visibility per form
-  const [showLoginPw, setShowLoginPw]     = useState(false)
-  const [showRegisterPw, setShowRegisterPw] = useState(false)
   // Tracks the login error code so we can show contextual actions
   const [loginErrorCode, setLoginErrorCode] = useState(null)
 
@@ -206,228 +243,151 @@ export default function AuthModal() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className={OVERLAY}>
-      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" className={`${DIALOG} max-w-md`}>
+    <Dialog titleId="auth-title" onClose={handleClose}>
+      <div className="flex flex-col gap-5">
 
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label={t('auth.close')}
-          className={`${BTN_ICON} absolute right-3 top-3`}
-        >
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
-        </button>
+        {/* Header */}
+        <div className="flex flex-col items-center text-center">
+          <StatusRing size={56} working={isLoading} level={verifySuccess ? 'self_care' : null} />
+          <h2 id="auth-title" className="mb-1 mt-4 text-headline-md text-on-surface">
+            {titles[mode]}
+          </h2>
+          <p className="text-body-sm text-on-surface-variant">
+            {subtitles[mode]}
+          </p>
+        </div>
 
-        <div className="flex flex-col gap-4 overflow-y-auto p-5 sm:p-8">
+        {/* Error banner */}
+        <ErrorBanner
+          message={error}
+          onVerify={loginErrorCode === 'EMAIL_NOT_CONFIRMED' ? goToVerify : null}
+        />
 
-          {/* Header */}
-          <div className="text-center">
-            <h2 id="auth-title" className="mb-1 text-headline-sm text-on-surface">
-              {titles[mode]}
-            </h2>
-            <p className="text-body-sm text-on-surface-variant">
-              {subtitles[mode]}
-            </p>
-          </div>
+        {/* ── LOGIN form ───────────────────────────────────────────────── */}
+        {mode === 'login' && (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+            <EmailField value={email} onChange={setEmail} />
+            <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
 
-          {/* Error banner */}
-          <ErrorBanner
-            message={error}
-            onVerify={loginErrorCode === 'EMAIL_NOT_CONFIRMED' ? goToVerify : null}
-          />
+            <button
+              type="submit"
+              disabled={isLoading || !canSubmitLogin}
+              className={`${BTN_PRIMARY} mt-1 w-full`}
+            >
+              {isLoading ? t('auth.signingIn') : t('auth.signIn')}
+            </button>
+          </form>
+        )}
 
-          {/* ── LOGIN form ───────────────────────────────────────────────── */}
-          {mode === 'login' && (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
+        {/* ── REGISTER form ─────────────────────────────────────────────── */}
+        {mode === 'register' && (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+            <EmailField value={email} onChange={setEmail} />
+            <PasswordField value={password} onChange={setPassword} autoComplete="new-password" onFocus={() => setPasswordTouched(true)} valid={passwordTouched && passwordValid} />
+            <PasswordChecklist password={password} show={passwordTouched} />
+
+            <button
+              type="submit"
+              disabled={isLoading || !canSubmitRegister}
+              className={`${BTN_PRIMARY} mt-1 w-full`}
+            >
+              {isLoading ? t('auth.creating') : t('auth.createAccount')}
+            </button>
+          </form>
+        )}
+
+        {/* ── VERIFY form ───────────────────────────────────────────────── */}
+        {mode === 'verify' && !verifySuccess && (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+            <div className="flex flex-col gap-xs">
               <div className={FIELD}>
-                <label className={FIELD_LABEL}>{t('auth.email')}</label>
+                <label htmlFor="auth-code" className={`${FIELD_LABEL} text-center`}>
+                  {t('auth.code')}
+                </label>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  className={FIELD_INPUT}
-                  required
+                  id="auth-code"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="123456"
+                  autoComplete="one-time-code"
+                  className={`${FIELD_INPUT} text-center font-mono text-[24px] tracking-[0.35em]`}
                 />
               </div>
-
-              <div className={`${FIELD} relative`}>
-                <label className={FIELD_LABEL}>{t('auth.password')}</label>
-                <div className="flex items-center">
-                  <input
-                    type={showLoginPw ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    className={`${FIELD_INPUT} pr-8`}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPw((v) => !v)}
-                    className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded p-1 text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
-                    aria-label={showLoginPw ? t('auth.hidePw') : t('auth.showPw')}
-                  >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      {showLoginPw ? 'visibility_off' : 'visibility'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading || !canSubmitLogin}
-                className={`${BTN_PRIMARY} mt-1 w-full`}
-              >
-                {isLoading ? t('auth.signingIn') : t('auth.signIn')}
-              </button>
-            </form>
-          )}
-
-          {/* ── REGISTER form ─────────────────────────────────────────────── */}
-          {mode === 'register' && (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
-              <div className={FIELD}>
-                <label className={FIELD_LABEL}>{t('auth.email')}</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  className={FIELD_INPUT}
-                  required
-                />
-              </div>
-
-              <div className={`${FIELD} relative ${passwordTouched && passwordValid ? 'border-self-care' : ''}`}>
-                <label className={FIELD_LABEL}>{t('auth.password')}</label>
-                <div className="flex items-center">
-                  <input
-                    type={showRegisterPw ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => setPasswordTouched(true)}
-                    autoComplete="new-password"
-                    className={`${FIELD_INPUT} pr-8`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegisterPw((v) => !v)}
-                    className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center justify-center rounded p-1 text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
-                    aria-label={showRegisterPw ? t('auth.hidePw') : t('auth.showPw')}
-                  >
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      {showRegisterPw ? 'visibility_off' : 'visibility'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-              <PasswordChecklist password={password} show={passwordTouched} />
-
-              <button
-                type="submit"
-                disabled={isLoading || !canSubmitRegister}
-                className={`${BTN_PRIMARY} mt-1 w-full`}
-              >
-                {isLoading ? t('auth.creating') : t('auth.createAccount')}
-              </button>
-            </form>
-          )}
-
-          {/* ── VERIFY form ───────────────────────────────────────────────── */}
-          {mode === 'verify' && !verifySuccess && (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-sm" noValidate>
-              <div className="flex flex-col gap-xs">
-                <div className={FIELD}>
-                  <label className={`${FIELD_LABEL} text-center`}>
-                    {t('auth.code')}
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="123456"
-                    autoComplete="one-time-code"
-                    className={`${FIELD_INPUT} text-center text-headline-sm`}
-                  />
-                </div>
-                <p className="mt-1 text-center text-label-sm font-normal text-on-surface-variant">
-                  {t('auth.spam')}
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading || !canSubmitVerify}
-                className={`${BTN_PRIMARY} mt-1 w-full`}
-              >
-                {isLoading ? t('auth.verifying') : t('auth.verifyEmail')}
-              </button>
-
-              {/* Resend code */}
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={handleResend}
-                  disabled={resendCooldown > 0 || isLoading}
-                  className={LINK_BTN}
-                >
-                  {resendCooldown > 0 ? t('auth.resendIn', { seconds: resendCooldown }) : t('auth.resend')}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Success state inside verify */}
-          {mode === 'verify' && verifySuccess && (
-            <div className="flex flex-col items-center gap-sm py-sm">
-              <span className="material-symbols-outlined text-[44px] text-self-care" aria-hidden="true">check_circle</span>
-              <p className="text-center text-body-md text-on-surface">
-                {t('auth.redirecting')}
+              <p className="mt-1 text-center text-label-sm font-normal text-on-surface-variant">
+                {t('auth.spam')}
               </p>
             </div>
-          )}
 
-          {/* ── Bottom link — toggle between login / register ─────────────── */}
-          {mode !== 'verify' && (
-            <p className="text-center text-body-sm text-on-surface-variant">
-              {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}
+            <button
+              type="submit"
+              disabled={isLoading || !canSubmitVerify}
+              className={`${BTN_PRIMARY} mt-1 w-full`}
+            >
+              {isLoading ? t('auth.verifying') : t('auth.verifyEmail')}
+            </button>
+
+            {/* Resend code */}
+            <div className="text-center">
               <button
                 type="button"
-                onClick={() => {
-                  setMode(mode === 'login' ? 'register' : 'login')
-                  setPassword('')
-                  setPasswordTouched(false)
-                  clearError()
-                  setLoginErrorCode(null)
-                }}
-                className={`${LINK_BTN} ml-1`}
+                onClick={handleResend}
+                disabled={resendCooldown > 0 || isLoading}
+                className={LINK_BTN}
               >
-                {mode === 'login' ? t('auth.signUp') : t('auth.logIn')}
+                {resendCooldown > 0 ? t('auth.resendIn', { seconds: resendCooldown }) : t('auth.resend')}
               </button>
-            </p>
-          )}
+            </div>
+          </form>
+        )}
 
-          {/* Back link inside verify */}
-          {mode === 'verify' && !verifySuccess && (
-            <p className="text-center text-body-sm text-on-surface-variant">
-              {t('auth.wrongEmail')}{' '}
-              <button
-                type="button"
-                onClick={() => { setMode('register'); clearError() }}
-                className={`${LINK_BTN} ml-1`}
-              >
-                {t('auth.goBack')}
-              </button>
+        {/* Success state inside verify */}
+        {mode === 'verify' && verifySuccess && (
+          <div className="flex flex-col items-center gap-sm py-sm">
+            <span className="material-symbols-outlined text-[44px] text-self-care" aria-hidden="true">check_circle</span>
+            <p className="text-center text-body-md text-on-surface">
+              {t('auth.redirecting')}
             </p>
-          )}
+          </div>
+        )}
 
-        </div>
+        {/* ── Bottom link — toggle between login / register ─────────────── */}
+        {mode !== 'verify' && (
+          <p className="text-center text-body-sm text-on-surface-variant">
+            {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'login' ? 'register' : 'login')
+                setPassword('')
+                setPasswordTouched(false)
+                clearError()
+                setLoginErrorCode(null)
+              }}
+              className={`${LINK_BTN} ml-1`}
+            >
+              {mode === 'login' ? t('auth.signUp') : t('auth.logIn')}
+            </button>
+          </p>
+        )}
+
+        {/* Back link inside verify */}
+        {mode === 'verify' && !verifySuccess && (
+          <p className="text-center text-body-sm text-on-surface-variant">
+            {t('auth.wrongEmail')}{' '}
+            <button
+              type="button"
+              onClick={() => { setMode('register'); clearError() }}
+              className={`${LINK_BTN} ml-1`}
+            >
+              {t('auth.goBack')}
+            </button>
+          </p>
+        )}
+
       </div>
-    </div>
+    </Dialog>
   )
 }

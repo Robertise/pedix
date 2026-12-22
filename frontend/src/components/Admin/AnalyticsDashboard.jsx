@@ -1,149 +1,166 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { analyticsApi } from '../../api/client'
-import { CARD, FIELD_INPUT } from '../ui/classes'
+import { formatDate } from '../../utils/format'
+import { URGENCY_LEVELS, URGENCY_STYLE } from '../Chat/urgency'
+import { CARD } from '../ui/classes'
 
-const pct = (count, total) => (total > 0 ? Math.round((count / total) * 100) : 0)
+const PERIODS = [7, 30, 90]
+const LEVELS = [...URGENCY_LEVELS].reverse()
+const AGE_GROUPS = ['newborn', 'young_infant', 'infant', 'toddler', 'preschool', 'unknown']
+const CARD_TITLE = 'mb-4 text-[17px] font-semibold leading-snug text-on-surface'
+
+/** Counts as rows of the given order; keys the order does not know come last, the biggest first. */
+function rowsOf(data, order = []) {
+  const rank = (key) => (order.includes(key) ? order.indexOf(key) : order.length)
+  return Object.entries(data || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1])
+}
 
 /** One card listing a distribution as label, count and share. */
-function Distribution({ title, data, total }) {
-  const entries = Object.entries(data || {})
+function Distribution({ title, rows, labelOf, colorOf = () => 'bg-primary', className = '' }) {
+  const { t, i18n } = useTranslation()
+  const total = rows.reduce((sum, [, count]) => sum + count, 0)
   return (
-    <section className={CARD}>
-      <h2 className="mb-3 text-body-md font-semibold text-on-surface">{title}</h2>
-      {entries.length === 0 ? (
-        <p className="text-body-sm text-on-surface-variant">No data</p>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {entries.map(([key, count]) => (
-            <li key={key} className="flex flex-col gap-1">
-              <div className="flex justify-between text-body-sm text-on-surface">
-                <span className="capitalize">{key.replace('_', ' ')}</span>
-                <span className="tabular font-semibold">{count} <span className="font-normal text-on-surface-variant">({pct(count, total)}%)</span></span>
+    <section className={`${CARD} ${className}`}>
+      <h2 className={CARD_TITLE}>{title}</h2>
+      {rows.length === 0 && <p className="text-body-sm text-on-surface-variant">{t('analytics.noData')}</p>}
+      <ul className="flex flex-col gap-3.5">
+        {rows.map(([key, count]) => {
+          const share = total > 0 ? count / total : 0
+          return (
+            <li key={key} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-3 text-body-sm">
+                <span className="text-on-surface">{labelOf(key)}</span>
+                <span className="tabular shrink-0 text-on-surface-variant">
+                  <span className="font-semibold text-on-surface">{count.toLocaleString(i18n.language)}</span>
+                  {' · '}{share.toLocaleString(i18n.language, { style: 'percent' })}
+                </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-surface-container"><div className="h-full rounded-full bg-primary" style={{ width: `${pct(count, total)}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-full bg-surface-container" aria-hidden="true">
+                <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${colorOf(key)}`} style={{ width: `${share * 100}%` }} />
+              </div>
             </li>
-          ))}
-        </ul>
-      )}
+          )
+        })}
+      </ul>
     </section>
   )
 }
 
 export default function AnalyticsDashboard() {
-  const [summary, setSummary] = useState(null)
-  const [documents, setDocuments] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [days, setDays] = useState(7)
+  const { t, i18n } = useTranslation()
+  const [days, setDays] = useState(PERIODS[0])
+  const [result, setResult] = useState(null)      // { days, summary, documents } or { days, failed }
 
   useEffect(() => {
-    async function loadData() {
-      setLoading(true)
-      try {
-        const [sumRes, docRes] = await Promise.all([
-          analyticsApi.getSummary(days),
-          analyticsApi.getDocuments()
-        ])
-        setSummary(sumRes.data)
-        setDocuments(docRes.data)
-      } catch (err) {
+    let alive = true
+    Promise.all([analyticsApi.getSummary(days), analyticsApi.getDocuments()])
+      .then(([summary, documents]) => { if (alive) setResult({ days, summary: summary.data, documents: documents.data }) })
+      .catch((err) => {
         console.error('Failed to load analytics', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
+        if (alive) setResult({ days, failed: true })
+      })
+    return () => { alive = false }
   }, [days])
 
-  if (loading) {
-    return <div className="flex justify-center my-10"><span className="material-symbols-outlined animate-spin text-[40px] text-primary" aria-hidden="true">progress_activity</span></div>
-  }
-
-  if (!summary) return null
-
-  const totalQueries = summary.queries_total || 0
+  const stale = result?.days !== days
+  const label = (group) => (key) => t(`analytics.${group}.${key}`, { defaultValue: key.replaceAll('_', ' ') })
+  const summary = result?.summary
+  const symptoms = Object.entries(summary?.top_symptoms || {})
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
-        <label className="flex items-center gap-2 text-label-md text-on-surface-variant">
-          Period
-          <select
-            className={`${FIELD_INPUT} w-auto cursor-pointer rounded-xl border border-outline bg-surface-container-lowest px-3 py-2 dark:[color-scheme:dark] focus:border-primary`}
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
+    <div className="flex flex-col gap-5">
+      <div role="group" aria-label={t('analytics.period')} className="flex w-fit gap-1 rounded-full bg-surface-container p-1">
+        {PERIODS.map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={days === n}
+            onClick={() => setDays(n)}
+            className={`h-9 rounded-full px-4 text-label-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${days === n ? 'bg-surface text-on-surface shadow-soft' : 'text-on-surface-variant hover:text-on-surface'}`}
           >
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-          </select>
-        </label>
+            {t('analytics.lastDays', { days: n })}
+          </button>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <section className={`${CARD} flex flex-col items-start justify-center gap-1`}>
-          <p className="text-label-md text-on-surface-variant">Total queries</p>
-          <p className="tabular text-[44px] font-semibold leading-none text-primary">{totalQueries}</p>
-        </section>
-        <Distribution title="Urgency distribution" data={summary.urgency_distribution} total={totalQueries} />
-        <Distribution title="Age demographics" data={summary.age_group_distribution} total={totalQueries} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Distribution title="Intent types" data={summary.intent_distribution} total={totalQueries} />
-        <section className={CARD}>
-          <h2 className="mb-3 text-body-md font-semibold text-on-surface">Top reported symptoms</h2>
-          {Object.entries(summary.top_symptoms || {}).length === 0 ? (
-            <p className="text-body-sm text-on-surface-variant">No data</p>
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {Object.entries(summary.top_symptoms).map(([symptom, count]) => (
-                <li key={symptom} className="flex items-center gap-2 rounded-full bg-accent-wash px-3 py-1 text-label-md text-primary">
-                  {symptom}
-                  <span className="tabular rounded-full bg-primary px-1.5 py-0.5 text-label-sm text-on-primary">{count}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-headline-sm text-on-surface">Document registry (KB)</h2>
-        <div className="overflow-x-auto rounded-2xl border border-outline-variant bg-surface-container-lowest">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-outline-variant bg-surface-container-low">
-                {['Document name', 'Authority', 'Chunks', 'Date indexed', 'Status'].map((h) => (
-                  <th key={h} scope="col" className="p-3 text-label-md text-on-surface-variant sm:px-4">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {documents.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="p-6 text-center text-body-sm text-on-surface-variant">No documents found in registry.</td>
-                </tr>
-              ) : (
-                documents.map(doc => (
-                  <tr key={doc.doc_id} className="border-b border-outline-variant last:border-0 transition-colors hover:bg-surface-container-low">
-                    <td className="p-3 text-body-sm text-on-surface sm:px-4">{doc.filename}</td>
-                    <td className="p-3 sm:px-4">
-                      <span className="rounded-md bg-tertiary-container px-2 py-0.5 text-label-sm text-on-tertiary-container">{doc.source_authority}</span>
-                    </td>
-                    <td className="tabular p-3 text-body-sm text-on-surface sm:px-4">{doc.chunk_count}</td>
-                    <td className="p-3 text-body-sm text-on-surface sm:px-4">{new Date(doc.upload_date).toLocaleDateString()}</td>
-                    <td className="p-3 sm:px-4">
-                      <span className={`rounded-md px-2 py-0.5 text-label-sm ${doc.status === 'complete' ? 'bg-self-care-container text-self-care' : 'bg-error-container text-on-error-container'}`}>
-                        {doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {!result && (
+        <div className="flex justify-center py-16">
+          <span className="material-symbols-outlined animate-spin text-[40px] text-primary" aria-hidden="true">progress_activity</span>
         </div>
-      </section>
+      )}
+      {result?.failed && !stale && <p role="alert" className="rounded-3xl bg-surface-container-low px-6 py-14 text-center text-body-md text-on-surface">{t('analytics.loadFailed')}</p>}
+
+      {summary && (
+        <div className={`flex flex-col gap-5 transition-opacity ${stale ? 'opacity-50' : ''}`} aria-busy={stale}>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <section className={`${CARD} flex flex-col justify-between gap-6 md:max-lg:col-span-2`}>
+              <h2 className="text-[17px] font-semibold leading-snug text-on-surface">{t('analytics.total')}</h2>
+              <p>
+                <span className="block font-headline-sm text-[64px] font-semibold leading-none tracking-tight tabular text-on-surface">{(summary.queries_total || 0).toLocaleString(i18n.language)}</span>
+                <span className="mt-2 block text-body-sm text-on-surface-variant">{t('analytics.inPeriod', { days: result.days })}</span>
+              </p>
+            </section>
+            <Distribution
+              title={t('analytics.urgency')}
+              rows={rowsOf(summary.urgency_distribution, LEVELS)}
+              labelOf={(key) => (key === 'n/a' ? t('analytics.level.none') : t(`urgency.${key}`, { defaultValue: key }))}
+              colorOf={(key) => URGENCY_STYLE[key]?.dot || 'bg-outline'}
+            />
+            <Distribution title={t('analytics.age')} rows={rowsOf(summary.age_group_distribution, AGE_GROUPS)} labelOf={label('ageGroup')} />
+            <Distribution title={t('analytics.intent')} rows={rowsOf(summary.intent_distribution)} labelOf={label('kind')} />
+            <section className={`${CARD} lg:col-span-2`}>
+              <h2 className={CARD_TITLE}>{t('analytics.symptoms')}</h2>
+              {symptoms.length === 0 ? (
+                <p className="text-body-sm text-on-surface-variant">{t('analytics.noData')}</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {symptoms.map(([word, count]) => (
+                    <li key={word} className="flex items-center gap-2 rounded-full border border-outline-variant bg-surface py-1.5 pl-4 pr-1.5 text-body-sm text-on-surface">
+                      {word}
+                      <span className="tabular rounded-full bg-primary-container px-2.5 py-0.5 text-label-sm text-on-primary-container">{count.toLocaleString(i18n.language)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+
+          <section className={`${CARD} !p-0`}>
+            <h2 className={`${CARD_TITLE} !mb-0 px-5 pb-3 pt-5 sm:px-6`}>{t('analytics.documents')}</h2>
+            {result.documents.length === 0 ? (
+              <p className="px-5 pb-6 text-body-sm text-on-surface-variant sm:px-6">{t('analytics.noDocuments')}</p>
+            ) : (
+              <div className="overflow-x-auto pb-2">
+                <table className="w-full border-collapse text-left text-body-sm text-on-surface">
+                  <thead>
+                    <tr className="border-b border-outline-variant text-on-surface-variant">
+                      {['name', 'authority', 'chunks', 'date', 'status'].map((col) => (
+                        <th key={col} scope="col" className={`whitespace-nowrap px-3 py-2.5 font-normal first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6 ${col === 'chunks' ? 'text-right' : ''}`}>{t(`analytics.col.${col}`)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.documents.map((doc) => (
+                      <tr key={doc.doc_id} className="border-b border-outline-variant last:border-0">
+                        <td className="min-w-[14rem] break-words py-3 pl-5 pr-3 font-medium sm:pl-6">{doc.filename}</td>
+                        <td className="px-3 py-3">{doc.source_authority}</td>
+                        <td className="tabular px-3 py-3 text-right">{doc.chunk_count?.toLocaleString(i18n.language)}</td>
+                        <td className="whitespace-nowrap px-3 py-3">{formatDate(doc.upload_date, i18n.language)}</td>
+                        <td className="py-3 pl-3 pr-5 sm:pr-6">
+                          <span className={`whitespace-nowrap rounded-full px-3 py-1 text-label-sm ${doc.status === 'complete' ? 'bg-self-care-container text-self-care' : 'bg-error-container text-on-error-container'}`}>
+                            {t(`analytics.docStatus.${doc.status}`, { defaultValue: doc.status })}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   )
 }

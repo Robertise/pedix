@@ -35,12 +35,12 @@ export default function WelcomePage() {
           <section id="safety" className="w-full scroll-mt-16 bg-background">
             <div className="mx-auto w-full max-w-6xl px-4 py-20 md:px-6 md:py-28">
               <Reveal y={36} scale={0.98}>
-                <div className="grid items-center gap-8 rounded-3xl border border-outline-variant/60 bg-accent-wash p-8 md:grid-cols-2 md:gap-16 md:p-16">
-                  <h2 className="break-words text-headline-lg-mobile text-on-surface md:text-[44px] md:font-semibold md:leading-[1.15] md:tracking-tight">
+                <div className="grid items-center gap-8 rounded-[30px] bg-primary-container p-8 md:grid-cols-2 md:gap-16 md:p-16">
+                  <h2 className="break-words text-headline-lg-mobile text-on-primary-container md:text-[44px] md:font-semibold md:leading-[1.15] md:tracking-tight">
                     {t('welcome.safety.title')}
                   </h2>
                   <div className="flex flex-col items-start gap-6">
-                    <p className="text-body-lg text-on-surface-variant">{t('welcome.safety.body')}</p>
+                    <p className="text-body-lg text-on-primary-container">{t('welcome.safety.body')}</p>
                     <Link
                       to="/chat"
                       className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

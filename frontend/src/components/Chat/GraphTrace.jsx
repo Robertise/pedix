@@ -65,8 +65,9 @@ export function StepRow({ row, width = 0, name, text, model = false, last = fals
 /**
  * The run in the order it happened: one row per finished agent, then the conclusion (urgency and why).
  * Used both while the agents work and afterwards, so nothing jumps when the answer arrives: rows only get added below.
+ * `showWhy` adds the findings, rules and classifications behind the level.
  */
-export default function GraphTrace({ trace }) {
+export default function GraphTrace({ trace, showWhy = true }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'vi' ? 'vi' : 'en'
   const labels = useOntologyLabels()
@@ -99,7 +100,7 @@ export default function GraphTrace({ trace }) {
       {chain && (
         <Rise at={live?.endedAt} delay={live?.endDelay} className="flex flex-col gap-6">
           <Summary chain={chain} waiting={waiting} totals={turnTotals(trace)} />
-          <Chain chain={chain} nameOf={nameOf} />
+          {showWhy && <Chain chain={chain} nameOf={nameOf} />}
         </Rise>
       )}
     </div>

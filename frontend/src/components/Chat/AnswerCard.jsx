@@ -90,7 +90,7 @@ export default function AnswerCard({ response }) {
       </header>
 
       <div className="flex flex-col gap-5 px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
-        {level && <UrgencyScale current={level} compact />}
+        {level && <UrgencyScale current={level} />}
         {body && <div className={PROSE}><ReactMarkdown>{body}</ReactMarkdown></div>}
         {why && <p className="text-body-sm text-on-surface-variant">{why}</p>}
         <div className="grid gap-3 sm:grid-cols-2 [&>*:only-child]:col-span-full">

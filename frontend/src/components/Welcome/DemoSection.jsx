@@ -59,7 +59,7 @@ export default function DemoSection() {
   const { t } = useTranslation()
   return (
     <section id="demo" className="w-full scroll-mt-16 bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-4 py-24 text-center md:px-6 md:py-28 lg:py-32">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-4 py-20 text-center md:px-6 md:py-28">
         <Reveal className="flex max-w-[42rem] flex-col items-center gap-3">
           <h2 className="break-words text-headline-lg-mobile text-on-surface md:text-[44px] md:font-semibold md:leading-[1.15] md:tracking-tight">
             {t('welcome.demo.title')}
