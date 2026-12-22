@@ -52,6 +52,13 @@
     "Không",
     "Chưa rõ"
   ],
+  "list_and": " và ",
+  "clarify_intro_more": "Cảm ơn bạn. Dựa trên những gì bạn vừa kể, tôi cần hỏi thêm một chút:",
+  "clarify_none_label": "Không có dấu hiệu nào ở trên",
+  "clarify_skip_replies": ["Tôi chưa chắc về những điều này."],
+  "interview_no_age_note": "Tôi chưa biết tuổi của bé nên chưa áp dụng được các quy tắc theo độ tuổi. Nếu được, bạn hãy cho tôi biết tuổi của bé.",
+  "interview_unknown_note": "Tôi vẫn chưa biết về: {signs}. Nếu bé có dấu hiệu nào trong số này, bạn hãy báo cho tôi vì lời khuyên có thể thay đổi.",
+  "interview_danger_note": "Đưa bé đi cấp cứu ngay nếu bạn thấy một trong các dấu hiệu sau: {signs}.",
   "graph_headline_emergency": "Bé cần được cấp cứu ngay.",
   "graph_headline_urgent": "Bé nên được bác sĩ khám trong hôm nay.",
   "graph_headline_soon": "Bé nên đi khám bác sĩ trong vòng một ngày.",

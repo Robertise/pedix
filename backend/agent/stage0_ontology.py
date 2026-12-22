@@ -80,11 +80,11 @@ class OntologyScreen:
     # -- helpers --------------------------------------------------------------------------------
 
     def trigger(self, assessment) -> tuple[Optional[str], str]:
-        """(concept to show, old flag name) for an emergency answer.
+        """(main concept, old flag name) for an emergency answer. `signs` lists everything to name to the parent.
 
         A danger sign wins. For a fired rule the old flag is used only when every finding that made the
         rule true points at the same old flag (a young infant with fever); otherwise the generic flag
-        names the most specific finding (the one with no old flag, such as a stiff neck).
+        points at the most specific finding (the one with no old flag, such as a stiff neck).
         """
         if assessment.emergency_signs:
             concept = assessment.emergency_signs[0]
@@ -99,6 +99,16 @@ class OntologyScreen:
             return (plain or list(fired.matched))[0], GENERIC_FLAG
         return None, GENERIC_FLAG
 
+    def signs(self, assessment) -> list[str]:
+        """Every concept that made this an emergency, so that the reason is complete: "fever and poor feeding",
+        not only "fever" (a fever alone would not have been an emergency at that age)."""
+        if assessment.emergency_signs:
+            return list(assessment.emergency_signs)
+        for fired in assessment.fired_rules:
+            if fired.urgency == "emergency" and fired.matched:
+                return list(fired.matched)
+        return []
+
     def legacy_flag(self, concept: Optional[str]) -> str:
         """Old flag name for a concept (from `legacyFlags` in the ontology), else the generic flag."""
         if concept is not None and concept in self._onto:
@@ -108,8 +118,10 @@ class OntologyScreen:
         return GENERIC_FLAG
 
     def _red_flag(self, assessment, locale: Locale) -> RedFlag:
-        concept, name = self.trigger(assessment)
-        sign = self._onto.label(concept, locale.lang if locale.lang in ("en", "vi") else "en") if concept else ""
+        _, name = self.trigger(assessment)
+        lang = locale.lang if locale.lang in ("en", "vi") else "en"
+        labels = list(dict.fromkeys(self._onto.label(c, lang) for c in self.signs(assessment)))
+        sign = locale.t("list_and").join([", ".join(labels[:-1]), labels[-1]] if len(labels) > 1 else labels)
         return RedFlag(
             detected=True,
             reason=locale.t(f"flag_{name}_reason", sign=sign),

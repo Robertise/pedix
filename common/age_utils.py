@@ -29,6 +29,14 @@ class AgeGroup(str, Enum):
     PRESCHOOL = "preschool"        # 1096–1825 days
 
 
+# A number as parents write it: "2", "2.5" or "2,5" (Vietnamese decimal comma).
+_NUM = r"(\d+(?:[.,]\d+)?)"
+
+
+def _to_days(number: str, days_per_unit: int) -> int:
+    return int(float(number.replace(",", ".")) * days_per_unit)
+
+
 # ── Regex patterns for age extraction from free text ──────────────────────────
 # Each entry: (regex_pattern, unit_name, multiplier_to_days)
 # Evaluated top-to-bottom; first match wins.
@@ -36,16 +44,18 @@ class AgeGroup(str, Enum):
 _AGE_PATTERNS: list[tuple[str, str, Optional[int]]] = [
     # ── English ───────────────────────────────────────────────────────────────
     # "X day(s) old" / "X-day-old"
-    (r"(\d+)\s*[-–]?\s*days?\s*[-–]?\s*old", "days", 1),
+    (_NUM + r"\s*[-–]?\s*days?\s*[-–]?\s*old", "days", 1),
     # "X week(s) old" / "X-week-old"
-    (r"(\d+)\s*[-–]?\s*weeks?\s*[-–]?\s*old", "weeks", 7),
+    (_NUM + r"\s*[-–]?\s*weeks?\s*[-–]?\s*old", "weeks", 7),
     # "X month(s) old" / "X-month-old"
-    (r"(\d+)\s*[-–]?\s*months?\s*[-–]?\s*old", "months", 30),
-    # "X year(s) old" / "X-year-old"
-    (r"(\d+)\s*[-–]?\s*years?\s*[-–]?\s*old", "years", 365),
+    (_NUM + r"\s*[-–]?\s*months?\s*[-–]?\s*old", "months", 30),
+    # "2 and a half years old": the half counts, see below
+    (r"(\d+)\s*(?:and\s+a\s+half|½)\s*[-–]?\s*years?\s*[-–]?\s*old", "years_and_half", 365),
+    # "X year(s) old" / "X-year-old" / "2.5-year-old"
+    (_NUM + r"\s*[-–]?\s*years?\s*[-–]?\s*old", "years", 365),
     # Shorthand: "3mo", "6mo", "2wk"
-    (r"(\d+)\s*mo\b", "months", 30),
-    (r"(\d+)\s*wk\b", "weeks", 7),
+    (_NUM + r"\s*mo\b", "months", 30),
+    (_NUM + r"\s*wk\b", "weeks", 7),
     # Keyword-only: "newborn" / "neonatal" / "neonate"
     # No digit group — handled separately with a fixed return value
     (r"\b(newborn|neonate|neonatal)\b", "keyword_newborn", None),
@@ -77,22 +87,22 @@ def _extract_vi_age_days(text: str) -> Optional[int]:
         return int(m.group(1)) * 365 + int(m.group(2)) * 30
 
     # "10 ngày tuổi" / "3 tuần tuổi" / "5 tháng tuổi"
-    m = re.search(r"\b(\d+)\s*(ngay|tuan|thang)\s*tuoi\b", t)
+    m = re.search(rf"\b{_NUM}\s*(ngay|tuan|thang)\s*tuoi\b", t)
     if m:
-        return int(m.group(1)) * _VI_UNIT_DAYS[m.group(2)]
+        return _to_days(m.group(1), _VI_UNIT_DAYS[m.group(2)])
 
     # "1 tuổi rưỡi" (one and a half) / "2 tuổi"
     m = re.search(r"\b(\d+)\s*tuoi\s*ruoi\b", t)
     if m:
         return int(m.group(1)) * 365 + 182
-    m = re.search(r"\b(\d+)\s*tuoi\b", t)
+    m = re.search(rf"\b{_NUM}\s*tuoi\b", t)          # also "2,5 tuổi"
     if m:
-        return int(m.group(1)) * 365
+        return _to_days(m.group(1), 365)
 
     # "bé 3 tháng", "con 2 tuần", "bé 10 ngày" (subject word directly before number)
-    m = re.search(rf"\b{_VI_SUBJECT}\s+(\d+)\s*(ngay|tuan|thang)\b", t)
+    m = re.search(rf"\b{_VI_SUBJECT}\s+{_NUM}\s*(ngay|tuan|thang)\b", t)
     if m:
-        return int(m.group(1)) * _VI_UNIT_DAYS[m.group(2)]
+        return _to_days(m.group(1), _VI_UNIT_DAYS[m.group(2)])
 
     # "sơ sinh" / "mới sinh" (newborn) — same conservative default as English
     if re.search(r"\b(so sinh|moi sinh)\b", t):
@@ -127,15 +137,15 @@ def extract_age_days_from_text(text: str) -> Optional[int]:
     text_lower = text.lower()
 
     # 1. Range patterns: "3 - 12 months", "6-12 months", "1-3 years"
-    range_match = re.search(r"(\d+)\s*[-–—]\s*(\d+)\s*(days?|weeks?|months?|years?)", text_lower)
+    range_match = re.search(_NUM + r"\s*[-–—]\s*" + _NUM + r"\s*(days?|weeks?|months?|years?)", text_lower)
     if range_match and _looks_like_age(text_lower, range_match):
-        avg = (int(range_match.group(1)) + int(range_match.group(2))) / 2.0
+        avg = sum(float(range_match.group(i).replace(",", ".")) for i in (1, 2)) / 2.0
         return int(avg * _unit_days(range_match.group(3)))
 
     # 2. "Under / less than" patterns: "under 6 months", "less than 1 year"
-    under_match = re.search(r"(?:under|less than|<)\s*(\d+)\s*(days?|weeks?|months?|years?)", text_lower)
+    under_match = re.search(r"(?:under|less than|<)\s*" + _NUM + r"\s*(days?|weeks?|months?|years?)", text_lower)
     if under_match and _looks_like_age(text_lower, under_match):
-        half_val = max(1, int(under_match.group(1)) / 2.0)
+        half_val = max(1, float(under_match.group(1).replace(",", ".")) / 2.0)
         return int(half_val * _unit_days(under_match.group(2)))
 
     # 3. Explicit patterns with 'old' / 'mo' / 'wk'
@@ -147,15 +157,16 @@ def extract_age_days_from_text(text: str) -> Optional[int]:
         if unit == "keyword_newborn":
             return _NEWBORN_KEYWORD_DAYS
 
-        value = int(match.group(1))
-        return value * multiplier  # type: ignore[operator]
+        if unit == "years_and_half":
+            return int(match.group(1)) * 365 + 182
+        return _to_days(match.group(1), multiplier)  # type: ignore[arg-type]
 
     # 4. Fallback plain unit patterns: "6 months", "2 years" (without 'old').
     # Only accepted when it really reads as an AGE, not a symptom duration:
     # "fever for 3 days" must NOT become a 3-day-old newborn.
-    plain_match = re.search(r"\b(\d+)\s*(days?|weeks?|months?|years?)\b", text_lower)
+    plain_match = re.search(r"\b" + _NUM + r"\s*(days?|weeks?|months?|years?)\b", text_lower)
     if plain_match and _looks_like_age(text_lower, plain_match):
-        return int(plain_match.group(1)) * _unit_days(plain_match.group(2))
+        return _to_days(plain_match.group(1), _unit_days(plain_match.group(2)))
 
     return None
 

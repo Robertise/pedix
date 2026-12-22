@@ -52,6 +52,13 @@
     "No",
     "Not sure"
   ],
+  "list_and": " and ",
+  "clarify_intro_more": "Thank you. A few more questions, based on what you just told me:",
+  "clarify_none_label": "None of these",
+  "clarify_skip_replies": ["I'm not sure about these."],
+  "interview_no_age_note": "I don't know your child's age, so I could not apply the rules for a specific age. Please tell me the age if you can.",
+  "interview_unknown_note": "I still don't know about: {signs}. If your child has any of these, tell me, because the advice may change.",
+  "interview_danger_note": "Get emergency care right away if you notice any of these: {signs}.",
   "graph_headline_emergency": "This needs emergency care now.",
   "graph_headline_urgent": "Your child should be seen by a doctor today.",
   "graph_headline_soon": "Your child should see a doctor within the next day.",
