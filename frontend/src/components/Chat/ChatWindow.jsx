@@ -3,11 +3,13 @@ import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import MessageBubble from './MessageBubble'
 import ConversationStarter from './ConversationStarter'
+import UsageLimitNotice from './UsageLimitNotice'
 import StaleProfileBanner from '../Profiles/StaleProfileBanner'
 import { chatApi, profileApi } from '../../api/client'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
 import { applyStage, endLive, startLive } from './liveTrace'
+import { usageLimitOf } from './usageLimit'
 
 export default function ChatWindow({ messages, setMessages, selectedMessageIndex, onSelectMessage }) {
   const { t } = useTranslation()
@@ -26,6 +28,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     : selectedProfileId
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [usageLimit, setUsageLimit] = useState(null)   // the limit that refused the last message, if any
   const [sessionId, setSessionId] = useState(null)
   const [activeProfile, setActiveProfile] = useState(null)
   const messagesEndRef = useRef(null)
@@ -131,8 +134,10 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
 
     const bubbleText = (displayText || textToSend).trim()
     const payloadText = textToSend.trim()
+    const userMessage = { role: 'user', content: bubbleText }
     setInput('')
-    setMessages(prev => [...prev, { role: 'user', content: bubbleText }])
+    setUsageLimit(null)
+    setMessages(prev => [...prev, userMessage])
     setLoading(true)
 
     let currentSessionId = sessionId
@@ -151,6 +156,16 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
       const res = await chatApi.registerMessage(currentSessionId, payloadText, apiProfileId, extra)
       requestId = res.data.request_id
     } catch (err) {
+      const limit = usageLimitOf(err)
+      if (limit) {
+        // Nothing was sent, so take the bubble back: typed text returns to the box, and a question card stays open
+        // with its answers.
+        setMessages(prev => prev.filter(m => m !== userMessage))
+        if (!displayText) setInput(payloadText)
+        setUsageLimit(limit)
+        setLoading(false)
+        return
+      }
       console.error('Failed to register message:', err)
       setMessages(prev => [...prev, {
         role: 'agent',
@@ -278,50 +293,53 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     : (selectedProfileId ? t('chat.placeholderLong') : t('chat.placeholderLongNoProfile'))
 
   const composer = (
-    <div className="relative w-full">
-      <textarea
-        ref={textareaRef}
-        aria-label={placeholder}
-        className="block max-h-[150px] min-h-[52px] w-full resize-none rounded-2xl border border-outline bg-surface-container-lowest py-3.5 pl-4 pr-14 text-body-sm text-on-surface shadow-soft placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60 sm:text-body-md"
-        placeholder={placeholder}
-        rows={1}
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onFocus={() => {
-          // Aggressively prevent native scroll-into-view on mobile keyboards.
-          // Browsers apply this across multiple animation frames, so we must
-          // fight back across multiple frames too.
-          window.scrollTo(0, 0)
-          document.documentElement.scrollTop = 0
-          document.body.scrollTop = 0
-
-          let frameCount = 0
-          const lockScroll = () => {
+    <div className="flex w-full flex-col gap-2">
+      {usageLimit && <UsageLimitNotice limit={usageLimit} />}
+      <div className="relative w-full">
+        <textarea
+          ref={textareaRef}
+          aria-label={placeholder}
+          className="block max-h-[150px] min-h-[52px] w-full resize-none rounded-2xl border border-outline bg-surface-container-lowest py-3.5 pl-4 pr-14 text-body-sm text-on-surface shadow-soft placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-60 sm:text-body-md"
+          placeholder={placeholder}
+          rows={1}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onFocus={() => {
+            // Aggressively prevent native scroll-into-view on mobile keyboards.
+            // Browsers apply this across multiple animation frames, so we must
+            // fight back across multiple frames too.
             window.scrollTo(0, 0)
             document.documentElement.scrollTop = 0
             document.body.scrollTop = 0
-            frameCount++
-            if (frameCount < 10) {
-              requestAnimationFrame(lockScroll)
-            } else {
-              scrollToBottom()
+
+            let frameCount = 0
+            const lockScroll = () => {
+              window.scrollTo(0, 0)
+              document.documentElement.scrollTop = 0
+              document.body.scrollTop = 0
+              frameCount++
+              if (frameCount < 10) {
+                requestAnimationFrame(lockScroll)
+              } else {
+                scrollToBottom()
+              }
             }
-          }
-          requestAnimationFrame(lockScroll)
-        }}
-        onKeyDown={handleKeyDown}
-        disabled={loading}
-        onInput={(e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px'; }}
-      />
-      <button
-        type="button"
-        aria-label={t('chat.send')}
-        className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant"
-        onClick={handleSend}
-        disabled={!input.trim() || loading}
-      >
-        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
-      </button>
+            requestAnimationFrame(lockScroll)
+          }}
+          onKeyDown={handleKeyDown}
+          disabled={loading}
+          onInput={(e) => { e.target.style.height = ''; e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px'; }}
+        />
+        <button
+          type="button"
+          aria-label={t('chat.send')}
+          className="absolute bottom-2 right-2 flex size-9 items-center justify-center rounded-xl bg-primary text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant"
+          onClick={handleSend}
+          disabled={!input.trim() || loading}
+        >
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+        </button>
+      </div>
     </div>
   )
 

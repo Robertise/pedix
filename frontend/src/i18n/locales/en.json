@@ -38,6 +38,34 @@
     "errLost": "Connection lost. Please try again.",
     "errTitle": "Something went wrong",
     "errUnexpected": "An unexpected error occurred.",
+    "limit": {
+      "busy": {
+        "title": "Your last message is still being answered",
+        "body": "Wait for that answer, then send this one again."
+      },
+      "minute": {
+        "title": "Too many messages at once",
+        "body_one": "Try again in {{count}} second.",
+        "body_other": "Try again in {{count}} seconds."
+      },
+      "session": {
+        "title": "This chat has reached its message limit",
+        "body": "Start a new chat to keep asking."
+      },
+      "user_day": {
+        "title": "You have used all your messages for today",
+        "body": "Your message was not sent."
+      },
+      "global_day": {
+        "title": "Pedix has reached its limit for today",
+        "body": "This is a demo with a shared daily limit. Your message was not sent."
+      },
+      "other": {
+        "title": "Pedix cannot take more messages right now",
+        "body": "Please try again later."
+      },
+      "resetsAt": "You can chat again from {{time}}."
+    },
     "starterSymptomsLabel": "Ask about my child's symptoms",
     "starterSymptomsMessage": "I'd like to ask about my child's symptoms.",
     "starterSymptomsDesc": "Get age-appropriate care guidance",

@@ -38,6 +38,33 @@
     "errLost": "Mất kết nối. Vui lòng thử lại.",
     "errTitle": "Đã xảy ra lỗi",
     "errUnexpected": "Đã xảy ra lỗi không mong muốn.",
+    "limit": {
+      "busy": {
+        "title": "Tin nhắn trước của bạn vẫn đang được trả lời",
+        "body": "Bạn chờ câu trả lời đó xong rồi gửi lại tin này nhé."
+      },
+      "minute": {
+        "title": "Bạn gửi hơi nhanh",
+        "body_other": "Vui lòng thử lại sau {{count}} giây."
+      },
+      "session": {
+        "title": "Cuộc trò chuyện này đã hết lượt nhắn",
+        "body": "Hãy mở cuộc trò chuyện mới để hỏi tiếp."
+      },
+      "user_day": {
+        "title": "Bạn đã dùng hết lượt nhắn hôm nay",
+        "body": "Tin nhắn của bạn chưa được gửi."
+      },
+      "global_day": {
+        "title": "Pedix đã hết lượt trả lời hôm nay",
+        "body": "Đây là bản demo có giới hạn chung mỗi ngày. Tin nhắn của bạn chưa được gửi."
+      },
+      "other": {
+        "title": "Pedix tạm thời chưa nhận thêm tin nhắn",
+        "body": "Vui lòng thử lại sau."
+      },
+      "resetsAt": "Bạn có thể nhắn tiếp từ {{time}}."
+    },
     "starterSymptomsLabel": "Hỏi về triệu chứng của bé",
     "starterSymptomsMessage": "Tôi muốn hỏi về triệu chứng của con tôi.",
     "starterSymptomsDesc": "Nhận hướng dẫn chăm sóc phù hợp với độ tuổi",
