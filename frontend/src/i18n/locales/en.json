@@ -579,9 +579,9 @@
     },
     "demo": {
       "title": "See it in action",
-      "body": "A short walkthrough video will go here.",
+      "body": "A 100-second walkthrough with sound and English captions. Voice: elevenlabs.io.",
       "soon": "Video coming soon",
-      "alt": "Pedix walkthrough video"
+      "alt": "Pedix walkthrough video (voice: elevenlabs.io)"
     }
   },
   "ontology": {
