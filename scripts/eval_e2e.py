@@ -14,12 +14,15 @@ It is the single runner used for all ablation configs (A0 legacy, A1, A2, A3):
 the config is selected by the PEDIX_PIPELINE env var once the LangGraph
 pipeline exists (task T3.1); today only the legacy pipeline exists.
 
-Clarification questions: the legacy agent often answers the first message with a
-question instead of a triage level. A real parent would answer it; the eval sends ONE
-fixed follow-up (FOLLOWUP below, identical for every config) saying there is nothing
-more to add, then scores the reply to that. The report shows how often the first
-reply was a question, so asking is measured but does not hide the triage result.
-Disable with --no-followup.
+Clarification questions: a real parent would answer them, so the eval does too, and scores
+the final answer. The report shows how often the first reply was a question, and how many
+questions and rounds a parent had to go through.
+  * A pipeline with the question card (A1, A3) gets card answers from a simulated parent:
+    the true age of the case, and "none of these" / "no" for everything else, because a case
+    text already holds every symptom its label is based on. This is the strict direction: a
+    "no" can only make the answer LESS urgent. "How long" questions are left unanswered.
+  * The others (A0, A2) get ONE fixed text (FOLLOWUP below) saying there is nothing to add.
+Disable both with --no-followup.
 
 Labels: legacy cases are scored with the reviewed IMCI relabel (T0.3) by default;
 --legacy-labels scores with the original ESI labels. --rescore FILE recomputes all
@@ -82,6 +85,9 @@ FOLLOWUP = {
     "vi": "Mình không có thêm thông tin nào nữa. Dựa trên những gì mình đã kể, tình trạng này khẩn cấp đến mức nào và mình nên làm gì?",
 }
 
+# More rounds than any pipeline may ask (workflow/interview.py allows 5): a bug must not loop forever.
+MAX_ANSWERED_ROUNDS = 8
+
 
 # =============================================================================
 # Pure helpers (unit-tested in backend/tests/test_eval_e2e_helpers.py)
@@ -137,6 +143,18 @@ def score_prediction(expected: str, predicted: Optional[str]) -> Dict[str, Any]:
     }
 
 
+def simulated_answers(items: Sequence[Dict[str, Any]], age_days: Optional[int]) -> List[Dict[str, Any]]:
+    """Card answers of the simulated parent (see the module text). A missing item means "unknown"."""
+    out: List[Dict[str, Any]] = []
+    for item in items:
+        kind = item.get("kind", "yes_no")
+        if kind == "age" and age_days is not None:
+            out.append({"item_id": item["id"], "value": {"n": age_days, "unit": "day"}})
+        elif kind in ("yes_no", "multi"):
+            out.append({"item_id": item["id"], "value": "no" if kind == "yes_no" else []})
+    return out
+
+
 def pct(n: int, d: int) -> float:
     return round(100 * n / d, 1) if d else 0.0
 
@@ -151,6 +169,11 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     asked = [r for r in ok if r.get("first_response_type") == "clarification"]
     # Reports made before the follow-up change have no first-turn fields: show None, not 0.
     has_first = any("first_response_type" in r for r in ok)
+
+    def mean_of(key: str) -> Optional[float]:           # None for reports made before this field existed
+        values = [r[key] for r in ok if key in r]
+        return round(statistics.mean(values), 2) if values else None
+
     return {
         "runs": len(rows),
         "errors": len(rows) - len(ok),
@@ -158,6 +181,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         "clarification_or_other": len(ok) - n_ans,
         "asked_first_pct": pct(len(asked), len(ok)) if has_first else None,
         "answered_after_followup": sum(1 for r in answered if r.get("followed_up")) if has_first else None,
+        "questions_mean": mean_of("questions_asked"),
+        "questions_max": max((r["questions_asked"] for r in ok if "questions_asked" in r), default=None),
+        "question_rounds_mean": mean_of("question_rounds"),
         "urgency_exact_pct": pct(sum(r["urgency_exact"] for r in answered), n_ans),
         "urgency_adjacent_pct": pct(sum(r["urgency_adjacent"] for r in answered), n_ans),
         "over_triage": sum(r["over_triage"] for r in answered),
@@ -307,10 +333,17 @@ def git_info() -> Dict[str, Optional[str]]:
 
 async def run_one(agent, case, lang: str, meter: UsageMeter, prices, followup: bool = True) -> Dict[str, Any]:
     """Run one case in one language through the whole agent (all turns, one session).
-    If the final scripted turn gets a clarification question, send FOLLOWUP once."""
+    A clarification after the final scripted turn is answered (see the module text) until there is an answer."""
     turns = case.turns(lang)
     session_id = f"eval-{case.id}-{lang}-{uuid.uuid4().hex[:8]}"
-    out: Dict[str, Any] = {"lang": lang, "turns": len(turns), "query": turns[0], "followed_up": False}
+    out: Dict[str, Any] = {"lang": lang, "turns": len(turns), "query": turns[0], "followed_up": False,
+                           "questions_asked": 0, "question_rounds": 0}
+
+    def count_questions(response) -> None:
+        if response.type == "clarification":
+            out["question_rounds"] += 1
+            out["questions_asked"] += len(response.clarification_items or response.clarification_questions or [])
+
     meter.take()
     t0 = time.perf_counter()
     try:
@@ -323,9 +356,16 @@ async def run_one(agent, case, lang: str, meter: UsageMeter, prices, followup: b
                 out["stage0"] = response.reasoning_trace.stage0
             if response.type == "clarification" and "clarification_questions" not in out:
                 out["clarification_questions"] = (response.clarification_questions or [])[:3]
-        if followup and response.type == "clarification":
+            count_questions(response)
+        while followup and response.type == "clarification" and out["question_rounds"] <= MAX_ANSWERED_ROUNDS:
+            card = {}
+            if response.clarification_items and getattr(agent, "accepts_card_answers", False):
+                card = {"answers": simulated_answers(response.clarification_items, case.age_days)}
+            elif out["followed_up"]:
+                break                                   # the fixed text is sent once: there is nothing more to say
             out["followed_up"] = True
-            response = await agent.run(message=FOLLOWUP[lang], session_id=session_id, lang=lang)
+            response = await agent.run(message=FOLLOWUP[lang], session_id=session_id, lang=lang, **card)
+            count_questions(response)
         urgency = response.urgency_level.value if response.urgency_level else None
         predicted = urgency if response.type in ("recommendation", "emergency") else None
         out.update(score_prediction(case.expected_urgency, predicted))

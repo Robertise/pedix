@@ -139,6 +139,39 @@ def test_summarize_clarification_fields():
     assert s["latency_first_reply_p50_s"] == 12.0
 
 
+def test_the_simulated_parent_gives_the_age_and_says_no_to_the_rest():
+    items = [{"id": "age", "kind": "age"}, {"id": "danger", "kind": "multi"}, {"id": "PO:ds_stiff_neck", "kind": "yes_no"},
+             {"id": "fever_duration", "kind": "choice"}]
+    assert e2e.simulated_answers(items, 400) == [
+        {"item_id": "age", "value": {"n": 400, "unit": "day"}}, {"item_id": "danger", "value": []},
+        {"item_id": "PO:ds_stiff_neck", "value": "no"}]
+    assert e2e.simulated_answers(items[:1], None) == []
+
+
+@pytest.mark.parametrize("card,rounds,sent", [(True, 2, 3), (False, 2, 2)])
+def test_run_one_answers_cards_until_the_answer_but_the_fixed_text_only_once(card, rounds, sent):
+    import asyncio
+    from types import SimpleNamespace as NS
+
+    calls = []
+
+    class Agent:
+        accepts_card_answers = card
+
+        async def run(self, message, session_id, lang, **kw):
+            calls.append(kw)
+            done = card and len(calls) == 3
+            return NS(type="recommendation" if done else "clarification", clarification_questions=["q1", "q2"],
+                      clarification_items=[{"id": "danger", "kind": "multi"}] if card else None,
+                      urgency_level=NS(value="soon") if done else None, reasoning_trace=NS(stage0={}, iterations=1))
+
+    case = NS(id="x", age_days=400, expected_urgency="soon", turns=lambda lang: ["cough"])
+    out = asyncio.run(e2e.run_one(Agent(), case, "en", NS(take=list), (1, 5)))
+    assert out["error"] is None and len(calls) == sent and out["question_rounds"] == rounds
+    assert out["questions_asked"] == (2 if card else 4) and out["answered"] is card
+    assert ("answers" in calls[1]) is card
+
+
 def test_rescore_rows():
     rows = [
         {"id": "a", "lang": "en", "error": None, "predicted_urgency": "urgent", "expected_urgency": "emergency"},
