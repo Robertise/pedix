@@ -12,7 +12,7 @@ import asyncio
 import time
 import uuid
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 
 @dataclass
@@ -23,6 +23,8 @@ class PendingRequest:
     user_id:       Optional[str]
     created_at:    float    # time.monotonic()
     lang:          Optional[str] = None   # "en" | "vi" | None = detect
+    answers:       Optional[list[Any]] = None   # reply to a clarification card (agent.models.CardAnswer)
+    note:          Optional[str] = None         # what the parent typed on that card
     slot:          Optional[str] = None   # usage-guard slot to release when the answer is finished
 
 
@@ -40,6 +42,8 @@ class PendingRequestStore:
         profile_id: Optional[str],
         user_id: Optional[str],
         lang: Optional[str] = None,
+        answers: Optional[list[Any]] = None,
+        note: Optional[str] = None,
         slot: Optional[str] = None,
     ) -> str:
         """Store message payload and return a one-time request_id (UUID4)."""
@@ -53,6 +57,8 @@ class PendingRequestStore:
                 user_id=user_id,
                 created_at=time.monotonic(),
                 lang=lang,
+                answers=answers,
+                note=note,
                 slot=slot,
             )
             return request_id

@@ -25,7 +25,7 @@ from fastapi import APIRouter, Query, Depends
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from agent.models import SSEStageEvent, SSEEventType
+from agent.models import CardAnswer, SSEEventType, SSEStageEvent, card_reply
 from agent.orchestrator import get_agent
 from agent.pending_requests import pending_requests
 from api.middleware.auth_middleware import get_optional_user, get_optional_user_from_query_token
@@ -48,6 +48,9 @@ class RegisterRequest(BaseModel):
     message:    str = Field(min_length=1, max_length=4000)
     profile_id: Optional[str] = None
     lang:       Optional[str] = None   # "en" | "vi" | "auto"/omitted = detect
+    # Reply to a clarification card, beside the readable `message` (see agent.models.CardAnswer).
+    answers:    Optional[list[CardAnswer]] = Field(default=None, max_length=20)
+    note:       Optional[str] = Field(default=None, max_length=4000)
 
 
 class RegisterResponse(BaseModel):
@@ -107,6 +110,8 @@ async def register_message(
         profile_id=req.profile_id,
         user_id=user_id,
         lang=req.lang,
+        answers=req.answers,
+        note=req.note,
         slot=slot,
     )
     return RegisterResponse(request_id=request_id)
@@ -124,6 +129,7 @@ async def _sse_generator(agent, pending_req, child_profile):
             child_profile=child_profile,
             user_id=pending_req.user_id,
             lang=pending_req.lang,
+            **card_reply(agent, pending_req.answers, pending_req.note),
         ):
             yield f"data: {sse_event.model_dump_json()}\n\n"
     except Exception as exc:

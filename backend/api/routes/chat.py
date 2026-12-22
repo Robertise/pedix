@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 from api.middleware.auth_middleware import get_optional_user
+from agent.models import CardAnswer, card_reply
 from api.middleware.usage_guard import get_usage_guard
 from agent.orchestrator import get_agent
 from db.session_store import SessionStore
@@ -43,6 +44,9 @@ class MessageRequest(BaseModel):
     profile_id: Optional[str] = None
     # Response language chosen in the UI: "en", "vi", or "auto"/omitted to detect.
     lang: Optional[str] = None
+    # Reply to a clarification card, beside the readable `message` (see agent.models.CardAnswer).
+    answers: Optional[list[CardAnswer]] = Field(default=None, max_length=20)
+    note: Optional[str] = Field(default=None, max_length=4000)
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -109,6 +113,7 @@ async def send_message(
             child_profile=profile,
             user_id=user_id,
             lang=req.lang,
+            **card_reply(agent, req.answers, req.note),
         )
         return response.model_dump()
     except RuntimeError as exc:
