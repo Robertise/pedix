@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 from api.middleware.auth_middleware import get_optional_user
+from api.middleware.usage_guard import get_usage_guard
 from agent.orchestrator import get_agent
 from db.session_store import SessionStore
 from db.profile_store import ProfileStore
@@ -91,6 +92,16 @@ async def send_message(
                 req.profile_id, user_id,
             )
 
+    # Sign-in and usage limits: 401 / 429 before any model call (emergencies always pass)
+    guard = get_usage_guard(agent)
+    slot = await guard.admit(
+        user_id=user_id,
+        message=req.message,
+        history=existing_session.messages if existing_session else [],
+        profile_dob=profile.dob if profile else None,
+    )
+    guard.extend(user_id, slot)
+
     try:
         response = await agent.run(
             message=req.message,
@@ -120,6 +131,8 @@ async def send_message(
             "reasoning_trace": {},
             "parent_message": "An unexpected error occurred. Please try again.",
         }
+    finally:
+        guard.release(user_id, slot)
 
 
 @router.get("/history/{session_id}")

@@ -23,6 +23,7 @@ class PendingRequest:
     user_id:       Optional[str]
     created_at:    float    # time.monotonic()
     lang:          Optional[str] = None   # "en" | "vi" | None = detect
+    slot:          Optional[str] = None   # usage-guard slot to release when the answer is finished
 
 
 class PendingRequestStore:
@@ -39,6 +40,7 @@ class PendingRequestStore:
         profile_id: Optional[str],
         user_id: Optional[str],
         lang: Optional[str] = None,
+        slot: Optional[str] = None,
     ) -> str:
         """Store message payload and return a one-time request_id (UUID4)."""
         async with self._lock:
@@ -51,6 +53,7 @@ class PendingRequestStore:
                 user_id=user_id,
                 created_at=time.monotonic(),
                 lang=lang,
+                slot=slot,
             )
             return request_id
 

@@ -1,5 +1,5 @@
 """
-DynamoDB client — auto-creates all 4 tables on startup.
+DynamoDB client — auto-creates all tables on startup.
 
 Uses aioboto3-style pattern but with synchronous boto3 wrapped in
 asyncio's run_in_executor so FastAPI async routes are not blocked.
@@ -43,7 +43,7 @@ class DynamoDBClient:
 
     async def ensure_tables_exist(self) -> None:
         """
-        Create all 4 Pedix tables if they do not already exist.
+        Create all Pedix tables if they do not already exist.
         Idempotent — safe to call every startup.
         """
         loop = asyncio.get_running_loop()
@@ -88,6 +88,9 @@ class DynamoDBClient:
                 error_code = exc.response["Error"]["Code"]
                 if error_code == "ResourceInUseException":
                     logger.warning("Table '%s' already being created.", table_name)
+                elif schema.get("_optional"):
+                    logger.error("Optional table '%s' could not be created, continuing without it: %s",
+                                 table_name, exc)
                 else:
                     logger.exception("Failed to create table '%s': %s", table_name, exc)
                     raise
@@ -130,6 +133,33 @@ class DynamoDBClient:
             kwargs["ExpressionAttributeNames"] = expression_names
 
         await loop.run_in_executor(None, lambda: table.update_item(**kwargs))
+
+    async def increment_below(self, table_name: str, key: dict, limit: int, ttl: int) -> int | None:
+        """Atomically add 1 to `used` if it is still below `limit`.
+
+        Returns the new value, or None when the limit is already reached. The check and the
+        increment are one conditional write, so parallel requests cannot both take the last unit.
+        """
+        loop = asyncio.get_running_loop()
+        table = self.get_table(table_name)
+
+        def _increment() -> int | None:
+            try:
+                result = table.update_item(
+                    Key=key,
+                    UpdateExpression="ADD #used :one SET #ttl = :ttl",
+                    ConditionExpression="attribute_not_exists(#used) OR #used < :limit",
+                    ExpressionAttributeNames={"#used": "used", "#ttl": "ttl"},
+                    ExpressionAttributeValues={":one": 1, ":ttl": ttl, ":limit": limit},
+                    ReturnValues="UPDATED_NEW",
+                )
+            except ClientError as exc:
+                if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                    return None
+                raise
+            return int(result["Attributes"]["used"])
+
+        return await loop.run_in_executor(None, _increment)
 
     async def delete_item(self, table_name: str, key: dict) -> None:
         """Delete an item by key."""

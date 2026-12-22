@@ -52,6 +52,14 @@ class Settings(BaseSettings):
     pedix_pipeline: Optional[str] = None
     pedix_stage0: Optional[str] = None
 
+    # ── Chat usage limits (api/middleware/usage_guard.py) ─────────────────────
+    # Messages, not conversations. Emergency messages are never refused.
+    # 0 pauses the chat for everything except emergencies.
+    chat_limit_per_minute: int = 6      # per user
+    chat_limit_user_day: int = 40       # per user, per UTC day
+    chat_limit_session: int = 30        # per chat session (history is re-sent to the model every turn)
+    chat_limit_global_day: int = 200    # all users together, per UTC day: the ceiling on Bedrock spend
+
     class Config:
         env_file = (".env", "../.env")
         env_file_encoding = "utf-8"

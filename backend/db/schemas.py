@@ -1,11 +1,12 @@
 """
 DynamoDB table schemas for Pedix.
 
-Four tables:
+Five tables:
   1. pedix_sessions       — Ephemeral, TTL 24h
   2. pedix_profiles       — Persistent, no TTL
   3. pedix_analytics_log  — TTL 90 days, GSI on date_partition
   4. pedix_documents      — Document registry, persistent
+  5. pedix_usage          — Daily chat message counters, TTL 2 days
 
 This module defines the boto3 create_table kwargs for each table.
 Used by DynamoDBClient.ensure_tables_exist() on startup.
@@ -87,6 +88,22 @@ TABLE_SCHEMAS: list[dict] = [
         ],
         "BillingMode": "PAY_PER_REQUEST",
         "_ttl_attribute": None,
+    },
+
+    # ── Usage — daily chat counters, TTL 2 days ───────────────────────────────
+    {
+        "TableName": _table("usage"),
+        "KeySchema": [
+            {"AttributeName": "usage_key", "KeyType": "HASH"},
+        ],
+        "AttributeDefinitions": [
+            {"AttributeName": "usage_key", "AttributeType": "S"},
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "_ttl_attribute": "ttl",
+        # The production role may not create tables. Without this one the usage guard counts in
+        # memory, so a missing permission must not stop the backend from starting.
+        "_optional": True,
     },
 ]
 

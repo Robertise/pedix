@@ -29,6 +29,7 @@ from agent.models import SSEStageEvent, SSEEventType
 from agent.orchestrator import get_agent
 from agent.pending_requests import pending_requests
 from api.middleware.auth_middleware import get_optional_user, get_optional_user_from_query_token
+from api.middleware.usage_guard import get_usage_guard
 from db.dynamodb_client import get_dynamodb_client
 from db.profile_store import ProfileStore
 
@@ -88,12 +89,25 @@ async def register_message(
                 detail="Access denied: Cannot register messages for a session owned by another user",
             )
 
+    # Sign-in and usage limits: 401 / 429 before any model call (emergencies always pass).
+    # Checked here because EventSource (/stream) cannot read an HTTP error status.
+    profile = None
+    if user_id and req.profile_id:
+        profile = await _profile_store.get_profile(user_id, req.profile_id)
+    slot = await get_usage_guard(_agent).admit(
+        user_id=user_id,
+        message=req.message,
+        history=existing_session.messages if existing_session else [],
+        profile_dob=profile.dob if profile else None,
+    )
+
     request_id = await pending_requests.register(
         session_id=req.session_id,
         message=req.message,
         profile_id=req.profile_id,
         user_id=user_id,
         lang=req.lang,
+        slot=slot,
     )
     return RegisterResponse(request_id=request_id)
 
@@ -101,6 +115,8 @@ async def register_message(
 
 async def _sse_generator(agent, pending_req, child_profile):
     """Wrap run_streaming() into SSE wire format: 'data: <json>\n\n'."""
+    guard = get_usage_guard(agent)
+    guard.extend(pending_req.user_id, pending_req.slot)
     try:
         async for sse_event in agent.run_streaming(
             message=pending_req.message,
@@ -114,6 +130,8 @@ async def _sse_generator(agent, pending_req, child_profile):
         logger.exception("run_streaming failed: %s", exc)
         error_event = SSEStageEvent(event=SSEEventType.ERROR, message=str(exc))
         yield f"data: {error_event.model_dump_json()}\n\n"
+    finally:
+        guard.release(pending_req.user_id, pending_req.slot)     # also runs when the browser disconnects
 
 
 @router.get("/stream")
