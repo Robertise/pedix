@@ -109,6 +109,7 @@ class Assessment:
     questions: list[Question] = field(default_factory=list)
     conflicts: list[Conflict] = field(default_factory=list)
     general_danger_sign: bool = False
+    statuses: dict[str, str] = field(default_factory=dict)      # every finding after measurements and the tree
     sources: list[tuple[str, Optional[str]]] = field(default_factory=list)
     age_days: int = 0
     ontology_version: str = ""
@@ -338,6 +339,7 @@ class Engine:
             questions=self._questions(age_days, st, decision) if with_questions else [],
             conflicts=conflicts,
             general_danger_sign=decision.gds,
+            statuses=st,
             sources=sources,
             age_days=age_days,
             ontology_version=onto.version,

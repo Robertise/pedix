@@ -1,0 +1,263 @@
+# How Pedix asks: parent-friendly wording and question groups for the interview node
+# (backend/workflow/interview.py).
+#
+# This file holds WORDS and GROUPING only. It is not part of the clinical ontology in src/: which finding
+# matters, and how urgent it is, still comes only from the reviewed rules. Editing a sentence here changes
+# neither the ontology version nor its fingerprint.
+#
+#   questions   one yes/no question per finding a parent can answer. Every finding whose observability is
+#               `reported` or `guided` must have one, in both languages (checked by ontology/interview.py).
+#   groups      findings that belong together, asked as ONE question where the parent ticks what applies.
+#               Option labels are also written into the parent's reply ("Bé có <label>."), so each one must be
+#               readable by the Matcher (checked by backend/tests/test_interview.py).
+#   durations   "how long" questions. An option carries the number of days that goes to the rule engine.
+
+# ==================================================================== groups (tick all that apply)
+
+groups:
+  - id: danger
+    question:
+      en: "Does your child have any of these right now?"
+      vi: "Hiện tại bé có dấu hiệu nào dưới đây không?"
+    options:
+      - {id: "PO:ds_unable_to_feed", en: "not able to drink or breastfeed", vi: "không bú hoặc không uống được"}
+      - {id: "PO:ds_vomits_everything", en: "vomits everything", vi: "nôn tất cả mọi thứ"}
+      - {id: "PO:ds_convulsions", en: "convulsions", vi: "co giật"}
+      # "None of these" about a hard-to-wake child also answers "unconscious", and so on.
+      - {id: "PO:ds_lethargic", en: "very sleepy and hard to wake", vi: "li bì khó đánh thức", covers: ["PO:ds_unconscious"]}
+      - {id: "PO:ds_severe_respiratory_distress", en: "severe breathing difficulty", vi: "khó thở nặng",
+         covers: ["PO:ds_not_breathing"]}
+      - {id: "PO:ds_central_cyanosis", en: "blue lips or face", vi: "môi hoặc mặt tím tái"}
+
+  - id: other_symptoms
+    question:
+      en: "Does your child also have any of these?"
+      vi: "Bé có kèm theo triệu chứng nào sau đây không?"
+    # used when nothing the parent wrote was recognised as a symptom yet
+    question_first:
+      en: "Which of these does your child have?"
+      vi: "Bé đang có triệu chứng nào sau đây?"
+    options:
+      - {id: "PO:fd_fever", en: "fever", vi: "sốt"}
+      - {id: "PO:fd_cough", en: "cough", vi: "ho"}
+      - {id: "PO:fd_diarrhoea", en: "diarrhoea", vi: "tiêu chảy"}
+      - {id: "PO:fd_vomiting", en: "vomiting", vi: "nôn"}
+      - {id: "PO:fd_ear_pain", en: "ear pain", vi: "đau tai"}
+      - {id: "PO:fd_generalized_rash", en: "rash all over the body", vi: "phát ban toàn thân"}
+
+  - id: breathing
+    question:
+      en: "Look at your child's breathing while they are calm. Do you notice any of these?"
+      vi: "Bạn quan sát nhịp thở khi bé nằm yên. Có dấu hiệu nào sau đây không?"
+    options:
+      - {id: "PO:ds_stridor", en: "stridor (noisy breathing)", vi: "thở rít"}
+      - {id: "PO:fd_chest_indrawing", en: "chest indrawing", vi: "rút lõm lồng ngực", covers: ["PO:fd_severe_chest_indrawing"]}
+      - {id: "PO:fd_difficulty_breathing", en: "difficulty breathing", vi: "khó thở"}
+      - {id: "PO:fd_fast_breathing", en: "fast breathing", vi: "thở nhanh"}
+
+  - id: dehydration
+    question:
+      en: "Does your child show any of these signs of losing water?"
+      vi: "Bé có dấu hiệu mất nước nào sau đây không?"
+    options:
+      - {id: "PO:fd_sunken_eyes", en: "sunken eyes", vi: "mắt trũng"}
+      - {id: "PO:fd_reduced_urine", en: "little or no urine", vi: "đi tiểu ít hoặc không đi tiểu"}
+      - {id: "PO:fd_dry_mouth", en: "very dry mouth", vi: "miệng rất khô"}
+      - {id: "PO:fd_no_tears", en: "no tears when crying", vi: "khóc không có nước mắt"}
+      - {id: "PO:fd_drinks_poorly", en: "drinking poorly", vi: "uống kém"}
+      - {id: "PO:fd_drinks_eagerly", en: "drinks eagerly, thirsty", vi: "uống háo hức và khát nước"}
+      - {id: "PO:fd_restless_irritable", en: "restless or irritable", vi: "vật vã hoặc kích thích"}
+
+  - id: bleeding
+    question:
+      en: "Have you seen any bleeding?"
+      vi: "Bạn có thấy bé chảy máu ở đâu không?"
+    options:
+      - {id: "PO:fd_mucosal_bleeding", en: "bleeding from the gums or nose", vi: "chảy máu chân răng hoặc chảy máu mũi"}
+      - {id: "PO:fd_vomiting_blood", en: "vomiting blood", vi: "nôn ra máu"}
+      - {id: "PO:fd_black_stool", en: "black tarry stool", vi: "đi ngoài phân đen"}
+
+  - id: belly
+    question:
+      en: "Does your child have any of these?"
+      vi: "Bé có dấu hiệu nào sau đây không?"
+    options:
+      - {id: "PO:fd_persistent_vomiting", en: "vomiting again and again", vi: "nôn liên tục"}
+      - {id: "PO:fd_abdominal_pain", en: "abdominal pain", vi: "đau bụng"}
+      - {id: "PO:fd_severe_abdominal_pain", en: "severe abdominal pain", vi: "đau bụng dữ dội"}
+      - {id: "PO:fd_cold_clammy_extremities", en: "cold, clammy hands and feet", vi: "tay chân lạnh và ẩm"}
+
+  - id: palms
+    question:
+      en: "Compare your child's palms with your own. How do they look?"
+      vi: "Bạn so lòng bàn tay của bé với tay mình. Trông thế nào?"
+    options:
+      - {id: "PO:fd_severe_palmar_pallor", en: "very pale palms", vi: "lòng bàn tay rất nhợt"}
+      - {id: "PO:fd_some_palmar_pallor", en: "slightly pale palms", vi: "lòng bàn tay hơi nhợt"}
+
+# ==================================================================== durations (pick one)
+
+durations:
+  - id: fever_duration
+    about: "PO:fd_fever"
+    answers: ["PO:fd_fever_over_2_days", "PO:fd_fever_over_7_days"]
+    question: {en: "How long has your child had the fever?", vi: "Bé sốt được bao lâu rồi?"}
+    options:
+      - {days: 1, en: "Since today or yesterday", vi: "Mới hôm nay hoặc hôm qua"}
+      - {days: 2, en: "About 2 days", vi: "Khoảng 2 ngày"}
+      - {days: 5, en: "3 to 7 days", vi: "Từ 3 đến 7 ngày"}
+      - {days: 8, en: "More than 7 days", vi: "Hơn 7 ngày"}
+
+  - id: cough_duration
+    about: "PO:fd_cough"
+    answers: ["PO:fd_cough_over_14_days"]
+    question: {en: "How long has your child been coughing?", vi: "Bé ho được bao lâu rồi?"}
+    options:
+      - {days: 2, en: "Less than 3 days", vi: "Dưới 3 ngày"}
+      - {days: 7, en: "3 to 14 days", vi: "Từ 3 đến 14 ngày"}
+      - {days: 15, en: "More than 14 days", vi: "Hơn 14 ngày"}
+
+  - id: diarrhoea_duration
+    about: "PO:fd_diarrhoea"
+    answers: ["PO:fd_diarrhoea_14_days"]
+    question: {en: "How long has your child had diarrhoea?", vi: "Bé tiêu chảy được bao lâu rồi?"}
+    options:
+      - {days: 2, en: "Less than 3 days", vi: "Dưới 3 ngày"}
+      - {days: 7, en: "3 to 13 days", vi: "Từ 3 đến 13 ngày"}
+      - {days: 14, en: "14 days or more", vi: "Từ 14 ngày trở lên"}
+
+  - id: ear_discharge_duration
+    about: "PO:fd_ear_discharge"
+    answers: ["PO:fd_ear_discharge_14_days"]
+    question: {en: "How long has the ear been draining?", vi: "Tai bé chảy mủ được bao lâu rồi?"}
+    options:
+      - {days: 5, en: "Less than 14 days", vi: "Dưới 14 ngày"}
+      - {days: 14, en: "14 days or more", vi: "Từ 14 ngày trở lên"}
+
+  - id: jaundice_duration
+    about: "PO:fd_jaundice"
+    answers: ["PO:fd_prolonged_jaundice"]
+    question: {en: "How long has your baby looked yellow?", vi: "Bé bị vàng da được bao lâu rồi?"}
+    options:
+      - {days: 5, en: "Up to 14 days", vi: "Trong vòng 14 ngày"}
+      - {days: 15, en: "More than 14 days", vi: "Hơn 14 ngày"}
+
+# ==================================================================== single questions (yes / no / not sure)
+
+questions:
+  # ---- danger signs
+  "PO:ds_convulsions": {en: "Has your child had a fit or seizure during this illness?", vi: "Trong đợt ốm này bé có bị co giật không?"}
+  "PO:ds_unconscious": {en: "Is your child unconscious, or not responding when you call or touch them?", vi: "Bé có bất tỉnh, hoặc gọi và lay mà không phản ứng không?"}
+  "PO:ds_lethargic": {en: "Is your child unusually sleepy, floppy or hard to wake?", vi: "Bé có li bì, mềm nhũn hoặc khó đánh thức không?"}
+  "PO:ds_vomits_everything": {en: "Does your child vomit everything they eat or drink?", vi: "Bé có nôn ra hết mọi thứ vừa ăn hoặc uống không?"}
+  "PO:ds_unable_to_feed": {en: "Is your child unable to drink or breastfeed at all?", vi: "Bé có hoàn toàn không bú hoặc không uống được không?"}
+  "PO:ds_central_cyanosis": {en: "Are your child's lips or face blue or grey?", vi: "Môi hoặc mặt bé có tím tái không?"}
+  "PO:ds_not_breathing": {en: "Has your child stopped breathing, or are they gasping for air?", vi: "Bé có ngừng thở hoặc thở hổn hển không?"}
+  "PO:ds_severe_respiratory_distress": {en: "Is your child struggling hard to breathe?", vi: "Bé có đang khó thở nặng, phải gắng sức để thở không?"}
+  "PO:ds_stridor": {en: "Do you hear a harsh noise when your child breathes in while calm?", vi: "Khi bé nằm yên, bạn có nghe tiếng rít lúc bé hít vào không?"}
+  "PO:ds_non_blanching_rash": {en: "Press a clear glass on the rash. Do the red or purple spots stay visible?", vi: "Bạn ấn một chiếc cốc thủy tinh trong lên vết ban. Các chấm đỏ hoặc tím có còn nhìn thấy không?"}
+  "PO:ds_bulging_fontanelle": {en: "Is the soft spot on your baby's head bulging outward while calm?", vi: "Khi bé nằm yên, thóp trên đầu bé có phồng lên không?"}
+  "PO:ds_stiff_neck": {en: "Is your child's neck stiff, or does it hurt to bend the chin to the chest?", vi: "Cổ bé có bị cứng, hoặc đau khi cúi cằm xuống ngực không?"}
+
+  # ---- breathing, cough, nose
+  "PO:fd_chest_indrawing": {en: "When your child breathes in, does the lower chest pull inward?", vi: "Khi bé hít vào, phần dưới lồng ngực có bị lõm vào không?"}
+  "PO:fd_severe_chest_indrawing": {en: "When your baby breathes in, does the chest pull in deeply?", vi: "Khi bé hít vào, lồng ngực có lõm sâu và thấy rất rõ không?"}
+  "PO:fd_difficulty_breathing": {en: "Is your child having trouble breathing?", vi: "Bé có bị khó thở không?"}
+  "PO:fd_fast_breathing": {en: "Is your child breathing faster than usual while calm?", vi: "Khi nằm yên, bé có thở nhanh hơn bình thường không?"}
+  "PO:fd_wheeze": {en: "Do you hear a whistling sound when your child breathes out?", vi: "Bạn có nghe tiếng khò khè khi bé thở ra không?"}
+  "PO:fd_cough": {en: "Does your child have a cough?", vi: "Bé có ho không?"}
+  "PO:fd_cough_over_14_days": {en: "Has the cough lasted more than 14 days?", vi: "Bé đã ho hơn 14 ngày chưa?"}
+  "PO:fd_barking_cough": {en: "Does the cough sound harsh, like a barking dog?", vi: "Tiếng ho của bé có ông ổng như tiếng chó sủa không?"}
+  "PO:fd_runny_nose": {en: "Does your child have a runny nose?", vi: "Bé có sổ mũi không?"}
+  "PO:fd_blocked_nose": {en: "Is your child's nose blocked?", vi: "Bé có nghẹt mũi không?"}
+
+  # ---- fever, rash, dengue, measles
+  "PO:fd_fever": {en: "Does your child have a fever, or feel hot to the touch?", vi: "Bé có sốt, hoặc sờ thấy nóng không?"}
+  "PO:fd_high_fever": {en: "Has your child's temperature reached 39°C (102.2°F) or more?", vi: "Nhiệt độ của bé có lên tới 39°C hoặc cao hơn không?"}
+  "PO:fd_fever_over_2_days": {en: "Has the fever lasted more than 2 days?", vi: "Bé đã sốt hơn 2 ngày chưa?"}
+  "PO:fd_fever_over_7_days": {en: "Has your child had a fever every day for more than 7 days?", vi: "Bé có sốt hằng ngày hơn 7 ngày rồi không?"}
+  "PO:fd_hypothermia": {en: "Is your baby's temperature below 35.5°C, or does the body feel cold?", vi: "Thân nhiệt của bé có dưới 35,5°C, hoặc người bé lạnh không?"}
+  "PO:fd_suspected_dengue": {en: "Has a doctor suspected dengue, or are there dengue cases near your home?", vi: "Bác sĩ có nghi bé bị sốt xuất huyết, hoặc gần nhà đang có người bị sốt xuất huyết không?"}
+  "PO:fd_measles": {en: "Has your child had measles now or in the last 3 months?", vi: "Bé có đang bị sởi, hoặc bị sởi trong 3 tháng qua không?"}
+  "PO:fd_generalized_rash": {en: "Does your child have a red rash all over the body?", vi: "Bé có phát ban đỏ khắp người không?"}
+  "PO:fd_red_eyes": {en: "Are your child's eyes red?", vi: "Mắt bé có đỏ không?"}
+  "PO:fd_pus_from_eye": {en: "Is there pus coming from your child's eye?", vi: "Mắt bé có chảy mủ không?"}
+  "PO:fd_mouth_ulcers": {en: "Does your child have sores in the mouth?", vi: "Trong miệng bé có vết loét không?"}
+  "PO:fd_cold_clammy_extremities": {en: "Are your child's hands and feet cold and clammy?", vi: "Tay chân bé có lạnh và ẩm không?"}
+  "PO:fd_hives": {en: "Does your child have raised, itchy welts on the skin?", vi: "Da bé có nổi các mảng gồ và ngứa không?"}
+  "PO:fd_chickenpox": {en: "Does your child have the itchy blisters of chickenpox?", vi: "Bé có nổi mụn nước ngứa kiểu thủy đậu không?"}
+  "PO:fd_skin_pustules": {en: "Does your child have pimples with pus on the skin?", vi: "Trên da bé có mụn mủ không?"}
+  "PO:fd_lip_tongue_swelling": {en: "Are your child's lips or tongue swollen?", vi: "Môi hoặc lưỡi bé có bị sưng không?"}
+
+  # ---- bleeding and colour
+  "PO:fd_bleeding": {en: "Is your child bleeding anywhere?", vi: "Bé có chảy máu ở đâu không?"}
+  "PO:fd_mucosal_bleeding": {en: "Is your child bleeding from the gums or nose?", vi: "Bé có chảy máu chân răng hoặc chảy máu mũi không?"}
+  "PO:fd_black_stool": {en: "Is your child's stool black and sticky like tar?", vi: "Phân của bé có đen và dính như nhựa đường không?"}
+  "PO:fd_vomiting_blood": {en: "Has your child vomited blood, or something like coffee grounds?", vi: "Bé có nôn ra máu hoặc chất giống bã cà phê không?"}
+  "PO:fd_pallor": {en: "Does your child look paler than usual?", vi: "Da bé có xanh xao hơn bình thường không?"}
+  "PO:fd_severe_palmar_pallor": {en: "Are your child's palms so pale that they look white next to yours?", vi: "Lòng bàn tay bé có nhợt đến mức gần như trắng khi so với tay bạn không?"}
+  "PO:fd_some_palmar_pallor": {en: "Are your child's palms slightly paler than yours?", vi: "Lòng bàn tay bé có hơi nhợt hơn tay bạn không?"}
+
+  # ---- stomach, stool, fluids
+  "PO:fd_diarrhoea": {en: "Does your child have loose or watery stools more often than usual?", vi: "Bé có đi ngoài phân lỏng nhiều lần hơn bình thường không?"}
+  "PO:fd_diarrhoea_14_days": {en: "Has the diarrhoea lasted 14 days or more?", vi: "Bé đã tiêu chảy từ 14 ngày trở lên chưa?"}
+  "PO:fd_blood_in_stool": {en: "Have you seen red blood in your child's stool?", vi: "Bạn có thấy máu đỏ trong phân của bé không?"}
+  "PO:fd_vomiting": {en: "Has your child been vomiting?", vi: "Bé có nôn không?"}
+  "PO:fd_persistent_vomiting": {en: "Is your child vomiting again and again?", vi: "Bé có nôn liên tục nhiều lần không?"}
+  "PO:fd_abdominal_pain": {en: "Does your child have belly pain?", vi: "Bé có đau bụng không?"}
+  "PO:fd_severe_abdominal_pain": {en: "Is the belly pain severe?", vi: "Bé có đau bụng dữ dội không?"}
+  "PO:fd_sunken_eyes": {en: "Do your child's eyes look sunken?", vi: "Mắt bé có trũng không?"}
+  "PO:fd_reduced_urine": {en: "Is your child peeing much less than usual, or not at all?", vi: "Bé có đi tiểu ít hơn hẳn hoặc không đi tiểu không?"}
+  "PO:fd_dry_mouth": {en: "Is your child's mouth very dry?", vi: "Miệng bé có rất khô không?"}
+  "PO:fd_no_tears": {en: "Does your child cry without tears?", vi: "Bé khóc có thiếu nước mắt không?"}
+  "PO:fd_sunken_fontanelle": {en: "Does the soft spot on your baby's head look sunken?", vi: "Thóp trên đầu bé có trũng xuống không?"}
+  "PO:fd_restless_irritable": {en: "Is your child restless or unusually irritable?", vi: "Bé có vật vã hoặc quấy khóc bất thường không?"}
+  "PO:fd_drinks_eagerly": {en: "Does your child seem very thirsty and drink eagerly?", vi: "Bé có vẻ rất khát và uống háo hức không?"}
+  "PO:fd_drinks_poorly": {en: "Is your child drinking much less than usual?", vi: "Bé có uống ít hơn hẳn bình thường không?"}
+
+  # ---- feeding and newborn
+  "PO:fd_poor_feeding": {en: "Is your baby feeding less than usual?", vi: "Bé có bú kém hơn bình thường không?"}
+  "PO:fd_not_eating": {en: "Is your child refusing food?", vi: "Bé có bỏ ăn không?"}
+  "PO:fd_poor_attachment": {en: "Does your baby have trouble latching on to the breast?", vi: "Bé có khó ngậm bắt vú không?"}
+  "PO:fd_ineffective_suckling": {en: "Does your baby suck without slow, deep sucks, so little milk goes in?", vi: "Bé có mút nông và nuốt được ít sữa không?"}
+  "PO:fd_few_breastfeeds": {en: "Does your baby breastfeed fewer than 8 times in 24 hours?", vi: "Bé có bú mẹ dưới 8 cữ trong 24 giờ không?"}
+  "PO:fd_other_foods_drinks": {en: "Does your baby get anything other than breast milk?", vi: "Bé có được cho ăn uống thứ gì khác ngoài sữa mẹ không?"}
+  "PO:fd_oral_thrush": {en: "Are there white patches in your baby's mouth that do not wipe off?", vi: "Trong miệng bé có mảng trắng lau không sạch không?"}
+  "PO:fd_spitting_up": {en: "Does your baby only bring up small amounts of milk after feeds?", vi: "Bé có chỉ trớ một ít sữa sau khi bú không?"}
+  "PO:fd_visible_severe_wasting": {en: "Is your child very thin, with ribs clearly visible?", vi: "Bé có gầy mòn, nhìn rõ xương sườn không?"}
+  "PO:fd_oedema_both_feet": {en: "Press both feet for 3 seconds. Does it leave a dent?", vi: "Bạn ấn lên mu hai bàn chân bé 3 giây. Có để lại vết lõm không?"}
+  "PO:fd_jaundice": {en: "Do your baby's skin or eyes look yellow?", vi: "Da hoặc mắt bé có vàng không?"}
+  "PO:fd_jaundice_first_day": {en: "Did the yellow colour start in the first 24 hours after birth?", vi: "Bé có bị vàng da ngay trong 24 giờ đầu sau sinh không?"}
+  "PO:fd_yellow_palms_soles": {en: "Are your baby's palms and soles yellow too?", vi: "Lòng bàn tay và lòng bàn chân bé có vàng không?"}
+  "PO:fd_prolonged_jaundice": {en: "Has the yellow colour lasted more than 14 days?", vi: "Bé đã vàng da hơn 14 ngày chưa?"}
+  "PO:fd_umbilical_infection": {en: "Is the belly button red, or is there pus coming from it?", vi: "Rốn bé có đỏ hoặc chảy mủ không?"}
+  "PO:fd_umbilical_stump_concern": {en: "Is there a little dried blood or clear fluid at the cord stump?", vi: "Cuống rốn của bé có rỉ ít máu khô hoặc dịch trong không?"}
+  "PO:fd_low_birth_weight": {en: "Does your baby weigh less than 2 kg?", vi: "Bé có nặng dưới 2 kg không?"}
+  "PO:fd_preterm": {en: "Was your baby born early (before 37 weeks)?", vi: "Bé có sinh non (trước 37 tuần) không?"}
+
+  # ---- ear, throat, mouth
+  "PO:fd_ear_pain": {en: "Does your child have ear pain?", vi: "Bé có đau tai không?"}
+  "PO:fd_ear_discharge": {en: "Is pus or fluid draining from your child's ear?", vi: "Tai bé có chảy mủ hoặc chảy dịch không?"}
+  "PO:fd_ear_discharge_14_days": {en: "Has the ear been draining for 14 days or more?", vi: "Tai bé đã chảy mủ từ 14 ngày trở lên chưa?"}
+  "PO:fd_swelling_behind_ear": {en: "Is there a painful swelling behind your child's ear?", vi: "Phía sau tai bé có sưng và đau không?"}
+  "PO:fd_sore_throat": {en: "Does your child have a sore throat?", vi: "Bé có đau họng không?"}
+  "PO:fd_difficulty_swallowing": {en: "Is it hard or painful for your child to swallow?", vi: "Bé có khó nuốt hoặc nuốt đau không?"}
+  "PO:fd_drooling": {en: "Is your child drooling because they cannot swallow?", vi: "Bé có chảy dãi vì không nuốt được không?"}
+  "PO:fd_hoarse_voice": {en: "Is your child's voice hoarse?", vi: "Bé có khàn tiếng không?"}
+  "PO:fd_muffled_voice": {en: "Does your child's voice sound muffled, as if something is in the mouth?", vi: "Giọng bé có ồm ồm như đang ngậm vật trong miệng không?"}
+  "PO:fd_neck_swelling": {en: "Is your child's neck swollen?", vi: "Cổ bé có bị sưng không?"}
+  "PO:fd_choking_episode": {en: "Did your child suddenly choke on food or a small object?", vi: "Bé có bị hóc hoặc sặc đồ ăn hay vật nhỏ đột ngột không?"}
+
+  # ---- pain, crying, injury, poisoning
+  "PO:fd_inconsolable_cry": {en: "Is your child crying non-stop, or with an unusual high-pitched cry?", vi: "Bé có khóc thét hoặc dỗ mãi không nín không?"}
+  "PO:fd_severe_pain": {en: "Is your child in severe pain?", vi: "Bé có đau dữ dội không?"}
+  "PO:fd_injury": {en: "Has your child been injured?", vi: "Bé có bị chấn thương không?"}
+  "PO:fd_major_trauma": {en: "Was it a serious injury, such as a road accident or a fall from a height?", vi: "Đó có phải chấn thương nặng, như tai nạn giao thông hoặc ngã từ trên cao không?"}
+  "PO:fd_head_injury": {en: "Did your child hit their head?", vi: "Bé có bị va đập vào đầu không?"}
+  "PO:fd_suspected_fracture": {en: "Could a bone be broken (swelling, odd shape, cannot move it)?", vi: "Bé có dấu hiệu gãy xương (sưng, biến dạng, không cử động được) không?"}
+  "PO:fd_burn": {en: "Does your child have a burn or scald?", vi: "Bé có bị bỏng không?"}
+  "PO:fd_major_burn": {en: "Is the burn larger than about 10 of your child's palms?", vi: "Vết bỏng có rộng hơn khoảng 10 lần lòng bàn tay của bé không?"}
+  "PO:fd_burn_special_area": {en: "Is the burn on the face, hands, feet or genitals?", vi: "Vết bỏng có ở mặt, bàn tay, bàn chân hoặc vùng kín không?"}
+  "PO:fd_poisoning": {en: "Could your child have swallowed a medicine, chemical or poisonous plant?", vi: "Bé có thể đã uống nhầm thuốc, hóa chất hoặc ăn phải cây độc không?"}
+  "PO:fd_corrosive_or_fuel_ingestion": {en: "Did your child swallow bleach, drain cleaner, petrol or a similar product?", vi: "Bé có uống phải chất tẩy rửa mạnh, xăng, dầu hoặc chất tương tự không?"}
+  "PO:fd_snake_bite": {en: "Was your child bitten by a snake?", vi: "Bé có bị rắn cắn không?"}
