@@ -561,7 +561,8 @@
       "title": "Xem Pedix hoạt động",
       "body": "Video giới thiệu dài 100 giây, có tiếng và phụ đề tiếng Anh. Giọng đọc: elevenlabs.io.",
       "soon": "Video sắp có",
-      "alt": "Video giới thiệu Pedix (giọng đọc: elevenlabs.io)"
+      "alt": "Video giới thiệu Pedix (giọng đọc: elevenlabs.io)",
+      "unmute": "Bật tiếng"
     }
   },
   "ontology": {
