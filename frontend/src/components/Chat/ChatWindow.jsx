@@ -118,7 +118,8 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
 
   // textToSend  — what gets sent to the backend (may contain a token prefix)
   // displayText — what is shown in the user bubble (defaults to textToSend)
-  const handleSendWithText = async (textToSend, displayText) => {
+  // extra       — structured answers of a question card: { answers, note } (optional)
+  const handleSendWithText = async (textToSend, displayText, extra) => {
     if (!textToSend.trim() || loading) return
 
     // Block unauthenticated users — open login modal instead
@@ -146,7 +147,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     // Step 1: Register message to get request_id
     let requestId
     try {
-      const res = await chatApi.registerMessage(currentSessionId, payloadText, apiProfileId)
+      const res = await chatApi.registerMessage(currentSessionId, payloadText, apiProfileId, extra)
       requestId = res.data.request_id
     } catch (err) {
       console.error('Failed to register message:', err)
@@ -270,9 +271,10 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
 
   // payload     — what gets sent to backend (may contain token prefix from ConversationStarter)
   // displayText — clean label shown in user bubble (optional, defaults to payload)
-  const handleQuickReply = async (payload, displayText) => {
+  // extra       — structured answers when the reply comes from a question card (optional)
+  const handleQuickReply = async (payload, displayText, extra) => {
     if (!displayText) setInput(payload)
-    await handleSendWithText(payload, displayText)
+    await handleSendWithText(payload, displayText, extra)
   }
 
   const handleKeyDown = (e) => {

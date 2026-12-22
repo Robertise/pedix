@@ -90,12 +90,14 @@ export const chatApi = {
     api.get(`/api/chat/history/${sessionId}`),
 
   // Step 1: Register message, receive request_id
-  registerMessage: (sessionId, message, profileId = null) =>
+  // extra: { answers: [{item_id, value}], note } when the message answers a question card
+  registerMessage: (sessionId, message, profileId = null, extra = {}) =>
     api.post('/api/chat/register', {
       session_id: sessionId,
       message,
       profile_id: profileId,
       lang: currentLang(),   // UI language → reply language ("en" | "vi")
+      ...extra,
     }),
 
   // Step 2: Open SSE stream by request_id
