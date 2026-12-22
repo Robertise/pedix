@@ -4,17 +4,20 @@ Build the LangGraph StateGraph for a pipeline variant.
 Full topology (variant "graph", ablation A3):
 
   START -> safety_gate --(red flag)--------------------------------> communicator
-                        \--> intake --(needs clarification)---------> ask_parent (interrupt) -> intake
-                                  \--(not a triage question)--------> communicator (delegates)
-                                  \--> triage_rules  (deterministic) \
-                                  \--> evidence      (deterministic)  > decide
-                                  \--> med_safety    (deterministic) /
+                        \--> intake --(not a triage question)-------> communicator (delegates)
+                                  \--> interview --(more to ask)----> ask_parent (interrupt) -> intake
+                                               \--(enough known)
+                                                    \--> triage_rules  (deterministic) \
+                                                    \--> evidence      (deterministic)  > decide
+                                                    \--> med_safety    (deterministic) /
                       decide --(a rule fired)------------------------> communicator
                          \--> reasoner (LLM) --(critic needed)--> critic -> communicator
                                          \--(confident)-----------> communicator
   communicator -> END
 
-Variant "graph_no_onto" (A2) has no triage_rules node, so the Reasoner always runs and
+The loop intake -> interview -> ask_parent -> intake runs at most `interview.LIMITS.max_rounds` times.
+
+Variant "graph_no_onto" (A2) has no triage_rules and no interview node (Intake asks at most once), so the Reasoner always runs and
 the Critic always checks it. Variant "single_onto" (A1) has the rules but no Critic: one
 Reasoner call both decides and writes the parent message.
 
@@ -41,7 +44,7 @@ def node_names_for(variant: str) -> list[str]:
     if variant != routing.SINGLE:
         names.append("critic")
     if variant != routing.NO_ONTO:
-        names += ["triage_rules", "med_safety"]
+        names += ["interview", "triage_rules", "med_safety"]
     return names
 
 
@@ -87,7 +90,11 @@ def build_graph(variant: str = routing.FULL, nodes: Optional[Mapping[str, NodeFn
     parallel = routing.parallel_nodes(variant)
     g.add_edge(START, "safety_gate")
     g.add_conditional_edges("safety_gate", routing.after_safety, {"communicator": "communicator", "intake": "intake"})
-    g.add_conditional_edges("intake", routing.after_intake, ["communicator", "ask_parent", *parallel])
+    if variant == routing.NO_ONTO:
+        g.add_conditional_edges("intake", routing.after_intake, ["communicator", "ask_parent", *parallel])
+    else:
+        g.add_conditional_edges("intake", routing.after_intake, ["communicator", "interview"])
+        g.add_conditional_edges("interview", routing.after_interview, ["ask_parent", *parallel])
     g.add_edge("ask_parent", "intake")
     g.add_edge(parallel, "decide")                       # waits for ALL parallel nodes
     g.add_conditional_edges("decide", routing.after_decide, {"communicator": "communicator", "reasoner": "reasoner"})

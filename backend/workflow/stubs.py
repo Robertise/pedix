@@ -20,6 +20,10 @@ async def intake(state):               # T3.2: LLM maps free text to ontology co
             "symptom_summary_en": state.get("message", "")}
 
 
+async def interview(state):            # interview.py: which questions next, or enough
+    return {}
+
+
 async def ask_parent(state):           # T3.6: LangGraph interrupt for a clarification
     return {"needs_clarification": False}
 
@@ -55,6 +59,7 @@ async def communicator(state):         # T3.5
 STUBS: dict[str, tuple[NodeFn, str]] = {
     "safety_gate": (safety_gate, "deterministic"),
     "intake": (intake, "llm"),
+    "interview": (interview, "deterministic"),
     "ask_parent": (ask_parent, "deterministic"),
     "triage_rules": (triage_rules, "deterministic"),
     "evidence": (evidence, "deterministic"),

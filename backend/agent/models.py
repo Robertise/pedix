@@ -133,6 +133,24 @@ class ReasoningTrace(BaseModel):
     graph: Optional[dict[str, Any]] = None
 
 
+class CardAnswer(BaseModel):
+    """One answered item of a clarification card. An item that is missing from the reply stays unknown.
+
+    value by kind: yes_no "yes" | "no" | "unsure"; choice the option index; age {"n": 4, "unit": "year"};
+    multi the ticked ids, where [] means the parent chose "none of these".
+    """
+
+    item_id: str = Field(max_length=100)
+    value: Any = None
+
+
+def card_reply(agent: Any, answers: Optional[list[CardAnswer]], note: Optional[str]) -> dict[str, Any]:
+    """Keyword arguments for `agent.run*`. The legacy agent reads only the message text, so it gets none."""
+    if answers is None or not getattr(agent, "accepts_card_answers", False):
+        return {}
+    return {"answers": [a.model_dump() for a in answers], "note": note}
+
+
 class AgentResponse(BaseModel):
     """Final response returned by the orchestrator to the API layer."""
 
@@ -141,7 +159,8 @@ class AgentResponse(BaseModel):
     care_pathway: Optional[CarePathway] = None
     clarification_questions: Optional[list[str]] = None
     clarification_options: Optional[list[str]] = None
-    # Structured questions (multi-agent pipelines): [{"id", "question", "options", "raises_to"}], at most 3.
+    # Structured questions (multi-agent pipelines), at most 3 a round. `kind` is yes_no (id = finding), choice
+    # (options are texts), age, or multi (options are {"id", "label"}, plus "none_label").
     clarification_items: Optional[list[dict[str, Any]]] = None
     parent_message: str = Field(
         ..., description="Parent-facing prose response from Stage 5"

@@ -1,5 +1,5 @@
 """
-Safety Gate, Intake and the clarification interrupt (tasks T2.6, T3.2, T3.6).
+Safety Gate, Intake, the interview loop and its interrupt (tasks T2.6, T3.2, T3.6).
 
   safety_gate   deterministic. Full / single variants: OntologyScreen (PedOnto). No-ontology variant:
                 the legacy keyword + Haiku screen, because that variant has no ontology.
@@ -7,10 +7,12 @@ Safety Gate, Intake and the clarification interrupt (tasks T2.6, T3.2, T3.6).
                 ontology concept ids (an enum in the tool schema), so what it returns is machine-checkable;
                 the deterministic Matcher reads the same text first and the two are merged on the safe side
                 (present beats unknown beats absent). If the LLM fails, the Matcher result alone is used.
-  ask_parent    LangGraph `interrupt`: the run pauses here and resumes with the parent's reply.
+  interview     deterministic (interview.py): asks the next few questions, or decides there is enough to answer.
+  ask_parent    LangGraph `interrupt`: the run pauses here and resumes with the parent's reply, then Intake reads it.
 
-The questions asked come from the rule engine (findings whose answer could raise the urgency), not from
-the LLM, and are asked at most once per conversation.
+The questions come from the rule engine (findings whose answer could raise the urgency). The model may point at the
+ones that fit the complaint best, but only among those. No question is asked twice in a conversation.
+When the parent only ticks answers on the card, Intake reads them directly and makes no LLM call.
 """
 
 from __future__ import annotations
@@ -24,28 +26,17 @@ from langgraph.types import interrupt
 from localization import get_locale
 
 from common.age_utils import resolve_age_days
+from ontology.interview import load_interview
 
 from . import routing
 from .deps import Deps
+from .interview import ABSENT, AGE, PRESENT, UNKNOWN, Interviewer, update_findings
 
 logger = logging.getLogger(__name__)
 
-PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 SEVERITY = {PRESENT: 0, UNKNOWN: 1, ABSENT: 2}
-MAX_QUESTIONS = 3       # ontology clarification card cap: concise, parent-friendly screen
 MAX_LLM_QUESTIONS = 3   # no-ontology variant (A2): questions come from the model, not the rule engine
-FONTANELLE_CLOSED_DAYS = 540  # ~18 months: do not ask toddler/preschool parents about a bulging soft spot
-REDUNDANT_WITH = {
-    "PO:ds_unconscious": "PO:ds_lethargic",
-    "PO:ds_not_breathing": "PO:ds_severe_respiratory_distress",
-    "PO:fd_not_eating": "PO:ds_unable_to_feed",
-}
-GDS_PRIORITY = {
-    "PO:ds_unable_to_feed": 0,
-    "PO:ds_lethargic": 1,
-    "PO:ds_vomits_everything": 2,
-    "PO:ds_convulsions": 3,
-}
+MAX_SUGGESTED = 4       # concepts the model may propose to ask about next
 INTAKE_MAX_TOKENS = 700
 
 INTAKE_SYSTEM = """You are the intake step of a pediatric triage assistant. A parent describes a sick child, in English or Vietnamese.
@@ -60,6 +51,10 @@ Rules:
 - age_days: the child's age in days if it can be worked out from the message (1 month = 30 days, 1 year = 365), else null.
 - summary_en: one plain English sentence (at most 40 words) about the child's symptoms, for searching English guidelines.
 - medications: ids of medicines the parent says they gave or plan to give.
+- about_this_child: true when the message describes a particular child who has a symptom, an injury or took something
+  now, even if the parent only asks about a medicine or a dose; false for a question about children in general.
+- ask_next: at most 4 ids of concepts NOT yet known that an experienced pediatric nurse would ask about first for
+  this complaint, most useful first. Leave out what the parent already answered.
 
 Concept ids (id: English name):
 {concepts}
@@ -113,8 +108,10 @@ def intake_tool(onto) -> dict:
                                    "state": {"type": "string", "enum": [PRESENT, ABSENT, UNKNOWN]}},
                     "required": ["id", "state"]}},
                 "medications": {"type": "array", "items": {"type": "string", "enum": meds}},
+                "about_this_child": {"type": "boolean"},
+                "ask_next": {"type": "array", "maxItems": MAX_SUGGESTED, "items": {"type": "string", "enum": ids}},
             },
-            "required": ["intent", "summary_en", "findings"],
+            "required": ["intent", "summary_en", "findings", "about_this_child"],
         },
     }
 
@@ -148,116 +145,20 @@ def clean_llm_findings(raw: Any, valid: set[str]) -> dict[str, str]:
     return out
 
 
-def _symptom_linked_findings(onto, findings: dict[str, str] | None) -> set[str]:
-    """Unknown findings directly tied to an already-present symptom (more specific sub-finding or co-required rule)."""
-    present = {k for k, v in (findings or {}).items() if v == PRESENT and k in onto}
-    if not present:
-        return set()
-    expanded = set(present)
-    for k in list(present):
-        expanded |= set(onto.ancestors(k))
-    linked: set[str] = set()
-    for rec in onto.by_type("Finding", "DangerSign"):
-        if set(rec.subClassOf) & present:
-            linked.add(rec.id)
-    for rule in onto.by_type("TriageRule"):
-        req_all = set(rule.requiresAll)
-        if req_all & expanded and len(req_all) > 1:
-            linked |= (req_all - expanded)
-    return linked
-
-
-def pick_questions(
-    assessment,
-    onto,
-    lang: str,
-    *,
-    findings: dict[str, str] | None = None,
-    max_questions: int = MAX_QUESTIONS,
-) -> list[dict[str, Any]]:
-    """Select at most `max_questions` high-impact, non-redundant findings, ordered most serious first.
-
-    Prioritizes:
-      1. Direct follow-ups to symptoms the parent already reported (up to 1 slot when available),
-      2. Standalone, parent-reported WHO IMCI general danger signs over exam-guided / multi-finding items,
-      3. Age appropriateness (skips bulging fontanelle once the anterior fontanelle has closed, >=18m)
-         and avoids asking near-duplicate pairs on the same short card.
-    """
-    if not assessment.questions or max_questions <= 0:
-        return []
-    linked = _symptom_linked_findings(onto, findings)
-
-    def sort_key(q):
-        rec = onto.get(q.finding)
-        is_gds = bool(getattr(rec, "generalDangerSign", False))
-        return (
-            routing.rank(q.raises_to),
-            0 if q.finding in linked else 1,
-            1 if q.needs_others else 0,
-            0 if is_gds else 1,
-            0 if q.observability == "reported" else 1,
-            GDS_PRIORITY.get(q.finding, 9),
-            -len(q.because),
-            q.finding,
-        )
-
-    ranked = sorted(assessment.questions, key=sort_key)
-    chosen = []
-    chosen_ids: set[str] = set()
-    deferred = []
-
-    def eligible(q) -> bool:
-        if q.finding == "PO:ds_bulging_fontanelle" and getattr(assessment, "age_days", 0) >= FONTANELLE_CLOSED_DAYS:
-            return False
-        twin = REDUNDANT_WITH.get(q.finding)
-        if twin and twin in chosen_ids:
-            return False
-        return True
-
-    # Reserve 1 slot for a symptom-specific follow-up if one exists (even if its urgency rank is urgent/soon)
-    linked_candidates = [q for q in ranked if q.finding in linked and not q.needs_others and eligible(q)]
-    reserved = linked_candidates[0] if linked_candidates and max_questions >= 2 else None
-    top_cap = max_questions - (1 if reserved else 0)
-
-    for q in ranked:
-        if reserved and q.finding == reserved.finding:
-            continue
-        if not eligible(q):
-            deferred.append(q)
-            continue
-        chosen.append(q)
-        chosen_ids.add(q.finding)
-        if len(chosen) >= top_cap:
-            break
-
-    if reserved and reserved.finding not in chosen_ids:
-        chosen.append(reserved)
-        chosen_ids.add(reserved.finding)
-
-    for q in deferred:
-        if len(chosen) >= max_questions:
-            break
-        if q.finding not in chosen_ids:
-            chosen.append(q)
-            chosen_ids.add(q.finding)
-
-    chosen.sort(key=lambda q: (routing.rank(q.raises_to), GDS_PRIORITY.get(q.finding, 9), q.finding))
-
-    locale = get_locale(lang)
-    template = locale.t
-    options = locale.tl("clarify_item_options")
-    items = []
-    for q in chosen:
-        label = onto.label(q.finding, lang if lang in ("en", "vi") else "en")
-        items.append({"id": q.finding, "question": template("clarify_item_question", symptom=label), "symptom": label,
-                      "options": options, "raises_to": q.raises_to})
-    return items
-
-
 def _intent_for_turn(intent: str, state: dict[str, Any]) -> str:
     """After a clarification the conversation is a triage by definition: a short reply such as "No, none of those"
     must never be read as a general question (that would hand the whole case to the legacy handlers)."""
     return "triage" if state.get("turn", 1) >= 2 else intent
+
+
+def _is_about_this_child(data: dict[str, Any], findings: dict[str, str], meds: list[str], age: Any) -> bool:
+    """A sick child must never leave the triage path because the parent phrased the message as a question
+    ("how much ibuprofen can I give?"). The model's own flag decides; without it, or for a dangerous topic, a known
+    age together with a symptom or a medicine is enough."""
+    if data.get("about_this_child") is True:
+        return True
+    concrete = age is not None and (PRESENT in findings.values() or bool(meds))
+    return concrete and (data.get("about_this_child") is None or data.get("intent") == "high_stakes_general")
 
 
 def user_text_of(state: dict[str, Any]) -> str:
@@ -265,6 +166,10 @@ def user_text_of(state: dict[str, Any]) -> str:
 
 
 # ---- nodes -------------------------------------------------------------------------------------
+
+def _interviewer(deps: Deps) -> Interviewer:
+    return Interviewer(deps.onto, deps.engine, load_interview(deps.onto), deps.question_limits)
+
 
 def make_safety_gate(deps: Deps):
     async def safety_gate(state: dict[str, Any]) -> dict[str, Any]:
@@ -293,6 +198,7 @@ def make_intake(deps: Deps, *, use_llm: bool = True):
     """`use_llm=False` is the single-agent variant (A1): the Matcher reads the message, no intake call."""
     tool = intake_tool(deps.onto) if (use_llm and deps.has_ontology) else None
     valid = {i for i, _ in concept_list(deps.onto)} if deps.has_ontology else set()
+    interviewer = _interviewer(deps) if deps.has_ontology else None
     system = None
     if tool is not None:
         system = INTAKE_SYSTEM.format(concepts="\n".join(f"{i}: {label}" for i, label in concept_list(deps.onto)))
@@ -341,16 +247,25 @@ def make_intake(deps: Deps, *, use_llm: bool = True):
             return out
 
         # --- ontology variants: Matcher first, LLM adds what the Matcher could not read ---
+        reply = state.get("reply") or {}
+        items = state.get("clarification_items") or []
+        answers = reply.get("answers")
+        ticked_only = answers is not None and not reply.get("note")       # nothing typed: no model call needed
+        if answers is None and reply:
+            answers = interviewer.answers_from_text(items, state["message"])
+
         result = deps.matcher.match(text)
-        findings = result.statuses()
-        measurements = dict(result.measurements)
-        meds = sorted(c for c in findings if c in deps.onto and deps.onto.get(c).type == "Medication")
-        findings = {c: s for c, s in findings.items() if c in valid}
-        summary = text
+        read = result.statuses()
+        measurements = {**(state.get("measurements") or {}), **result.measurements}
+        meds = sorted({c for c in read if c in deps.onto and deps.onto.get(c).type == "Medication"}
+                      | set(state.get("medications") or []))
+        read = {c: s for c, s in read.items() if c in valid}
+        summary = state.get("symptom_summary_en") or text
+        suggested = list(state.get("ask_next") or [])
         age = state.get("age_days")
         if age is None:
             age = result.age_days
-        if system is not None:
+        if system is not None and not ticked_only:
             try:
                 messages = [{"role": m["role"], "content": m["content"]} for m in state.get("history", [])]
                 messages.append({"role": "user", "content": state["message"]})
@@ -359,58 +274,104 @@ def make_intake(deps: Deps, *, use_llm: bool = True):
                                                 max_tokens=INTAKE_MAX_TOKENS),
                     deps.timeouts["intake"])
                 out["llm_calls"] = 1
-                findings = merge_findings(findings, clean_llm_findings(data.get("findings"), valid))
+                read = merge_findings(read, clean_llm_findings(data.get("findings"), valid))
                 meds = sorted(set(meds) | {m for m in data.get("medications") or [] if m in deps.onto})
                 summary = (data.get("summary_en") or "").strip() or text
+                suggested = [c for c in data.get("ask_next") or [] if c in valid][:MAX_SUGGESTED] or suggested
                 if age is None and isinstance(data.get("age_days"), int) and data["age_days"] >= 0:
                     age = data["age_days"]
                 if data.get("intent") in ("triage", "general", "high_stakes_general"):
                     out["intent"] = _intent_for_turn(data["intent"], state)
+                    if out["intent"] != "triage" and _is_about_this_child(data, read, meds, age):
+                        out["intent"] = "triage"
             except Exception as exc:  # noqa: BLE001 - the Matcher result stands on its own
                 logger.warning("intake LLM failed, using the matcher alone: %s", exc)
                 note = f"fallback: {type(exc).__name__}"
-        out.update(findings=findings, measurements=measurements, medications=meds,
-                   symptom_summary_en=summary, age_days=age)
-        if out["intent"] != "triage":
-            out["needs_clarification"] = False
-            return out
 
-        first_turn = state.get("turn", 1) == 1 and not state.get("history")
-        out["needs_clarification"] = False
-        if first_turn:
-            locale = get_locale(lang)
-            if age is None:
-                out.update(needs_clarification=True, clarification_items=[],
-                           clarification={"intro": locale.t("age_question"),
-                                          "questions": [locale.t("age_question_short")],
-                                          "options": locale.tl("age_options")})
-            else:
-                assessment = deps.engine.assess(age, findings, measurements)
-                if assessment.urgency is None and assessment.questions:
-                    items = pick_questions(assessment, deps.onto, lang, findings=findings)
-                    out.update(needs_clarification=True, clarification_items=items,
-                               clarification={"intro": locale.t("clarify_intro"),
-                                              "questions": [i["question"] for i in items],
-                                              "options": locale.tl("clarify_item_options")})
+        before = state.get("findings") or {}
+        findings = update_findings(before, read)
+        if answers:
+            told, measured, told_age = interviewer.read_answers(items, answers)
+            findings = update_findings(findings, told)
+            measurements.update(measured)
+            age = told_age if age is None else age
+        if ticked_only:
+            new = [deps.onto.label(c, "en") for c, s in findings.items() if s == PRESENT and before.get(c) != PRESENT]
+            summary += f" Also: {', '.join(new)}." if new else ""
+        out.update(findings=findings, measurements=measurements, medications=meds, ask_next=suggested,
+                   symptom_summary_en=summary, age_days=age, needs_clarification=False)
         if note:
             out["_note"] = note
         return out
     return intake
 
 
+def make_interview(deps: Deps):
+    interviewer = _interviewer(deps)
+
+    async def interview(state: dict[str, Any]) -> dict[str, Any]:
+        locale = get_locale(state.get("lang"))
+        so_far = state.get("interview") or {}
+        rounds, total, asked = so_far.get("round", 0), so_far.get("total", 0), list(so_far.get("asked") or [])
+        plan = interviewer.plan(
+            age_days=state.get("age_days"), findings=state.get("findings") or {},
+            measurements=state.get("measurements") or {}, locale=locale, asked=asked,
+            suggested=state.get("ask_next") or [], rounds=rounds, total=total,
+            skipped=_skipped(state.get("reply") or {"text": state.get("message", "")}, locale))
+        count = len(plan.items)
+        out: dict[str, Any] = {
+            "needs_clarification": bool(plan.items), "clarification_items": plan.items,
+            "interview": {"round": rounds + (1 if count else 0), "count": count, "total": total + count,
+                          "asked": asked + plan.keys, "stop": plan.stop, "extended": plan.extended,
+                          "unknown": plan.unknown, "danger_unknown": plan.danger_unknown}}
+        if plan.items:
+            questions = [i["question"] for i in plan.items]
+            only_age = [i["id"] for i in plan.items] == [AGE]
+            intro = "age_question" if only_age else "clarify_intro" if rounds == 0 else "clarify_intro_more"
+            out["clarification"] = {"intro": locale.t(intro), "questions": questions,
+                                    "options": _flat_options(plan.items[0])}
+        return out
+    return interview
+
+
+def _flat_options(item: dict[str, Any]) -> list[str]:
+    """Quick-tap texts of one item, for clients that do not draw the card."""
+    return [o["label"] if isinstance(o, dict) else o for o in item.get("options") or []]
+
+
+def _skipped(reply: dict[str, Any], locale) -> bool:
+    """Skip sends an empty answer list; an older client sends only the fixed sentence of the button."""
+    if reply.get("answers") is not None:
+        return not reply["answers"] and not reply.get("note")
+    return reply.get("text", "").strip() in locale.tl("clarify_skip_replies")
+
+
+def asked_text(asked: dict[str, Any], items: list[dict[str, Any]]) -> str:
+    """The questions as the model should see them in the history, with the options of a tick-list."""
+    lines = [asked.get("intro", ""), ""] if asked.get("intro") else []
+    by_question = {i["question"]: i for i in items}
+    for q in asked.get("questions", []):
+        item = by_question.get(q) or {}
+        listed = _flat_options(item) if item.get("kind") in ("multi", "choice") else []
+        lines.append(f"- {q} ({'; '.join(listed)})" if listed else f"- {q}")
+    return "\n".join(lines)
+
+
 def make_ask_parent(deps: Deps):
     async def ask_parent(state: dict[str, Any]) -> dict[str, Any]:
-        reply = interrupt(state.get("clarification") or {})
-        reply = str(reply or "").strip()
-        asked = state.get("clarification") or {}
+        answer = interrupt(state.get("clarification") or {})
+        # {"text", "answers", "note"} from GraphAgent; a plain string is a typed reply
+        reply = dict(answer) if isinstance(answer, dict) else {"text": str(answer or "")}
+        text = str(reply.get("text") or "").strip()
+        reply["text"] = text
         history = list(state.get("history", []))
         history.append({"role": "user", "content": state["message"]})
-        history.append({"role": "assistant", "content": "\n".join([asked.get("intro", ""), *asked.get("questions", [])])})
+        history.append({"role": "assistant",
+                        "content": asked_text(state.get("clarification") or {}, state.get("clarification_items") or [])})
+        # Ticked answers are read as data; only what the parent typed is matched as text.
+        typed = text if reply.get("answers") is None else str(reply.get("note") or "").strip()
         return {
-            "history": history, "message": reply, "turn": 2,
-            "user_text": (user_text_of(state) + "\n" + reply).strip(),
-            "needs_clarification": False, "clarification_items": [],
+            "history": history, "message": text, "turn": state.get("turn", 1) + 1, "reply": reply,
+            "user_text": (user_text_of(state) + "\n" + typed).strip(), "needs_clarification": False,
         }
     return ask_parent
-
-

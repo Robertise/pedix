@@ -46,10 +46,17 @@ def after_safety(state: dict[str, Any]) -> str:
 
 
 def after_intake(state: dict[str, Any]) -> list[str] | str:
-    """A question that is not about this child goes to the legacy handlers; a missing key fact is
-    asked of the parent (interrupt); otherwise fan out to the parallel nodes."""
+    """A question that is not about this child goes to the legacy handlers. Otherwise the interview decides whether
+    to ask more; the no-ontology variant has no interview node, there Intake itself asks at most once."""
     if state.get("intent", "triage") != "triage":
         return "communicator"
+    if state.get("variant", FULL) != NO_ONTO:
+        return "interview"
+    return after_interview(state)
+
+
+def after_interview(state: dict[str, Any]) -> list[str] | str:
+    """More to ask: pause for the parent (interrupt). Enough known: fan out to the parallel nodes."""
     if state.get("needs_clarification"):
         return "ask_parent"
     return parallel_nodes(state.get("variant", FULL))

@@ -15,6 +15,7 @@ from typing import Any
 from common.age_utils import map_age_to_group
 
 from .deps import Deps
+from .interview import STAND_IN_AGE_DAYS
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +40,12 @@ def make_triage_rules(deps: Deps):
     async def triage_rules(state: dict[str, Any]) -> dict[str, Any]:
         age = state.get("age_days")
         if age is None:
-            return {"rule_result": {"fired": [], "classification": None, "floor_urgency": None, "age_missing": True},
+            # The rules need an age, but an emergency sign is an emergency at any age (as in the safety screen).
+            a = deps.engine.assess(STAND_IN_AGE_DAYS, state.get("findings") or {}, state.get("measurements") or {},
+                                   with_questions=False)
+            return {"rule_result": {"fired": [], "classification": None, "age_missing": True,
+                                    "floor_urgency": "emergency" if a.emergency_signs else None,
+                                    "emergency_signs": list(a.emergency_signs)},
                     "_note": "age unknown"}
         a = deps.engine.assess(age, state.get("findings") or {}, state.get("measurements") or {}, with_questions=False)
         return {"rule_result": {

@@ -31,7 +31,7 @@ class PedixState(TypedDict, total=False):
     history: list[dict[str, str]]               # earlier turns [{"role", "content"}]
     user_text: str                              # every parent message of this conversation, joined
     profile_dob: Optional[str]
-    turn: int                                   # 1 = first message, 2 = after a clarification
+    turn: int                                   # 1 = first message, +1 after every answered round of questions
     lang: str                                   # "en" | "vi"
     age_days: Optional[int]
     # ---- Safety Gate (deterministic) ---------------------------------------
@@ -43,9 +43,13 @@ class PedixState(TypedDict, total=False):
     measurements: dict[str, float]              # temperature, respiratory_rate, ...
     medications: list[str]                      # Medication ids the parent mentioned
     symptom_summary_en: str
+    ask_next: list[str]                         # concept ids the model would ask about next (a hint for `interview`)
+    # ---- Interview (deterministic): ask, or stop with a reason ---------------
     needs_clarification: bool
-    clarification_items: list[dict[str, Any]]   # [{"id", "question", "options", "raises_to"}]
+    clarification_items: list[dict[str, Any]]   # [{"id", "kind": yes_no|multi|choice|age, "question", "options", ...}]
     clarification: dict[str, Any]               # {"intro", "questions", "options"} shown to the parent
+    interview: dict[str, Any]                   # {"round", "count", "total", "asked", "stop", "unknown", ...}
+    reply: dict[str, Any]                       # {"text", "answers", "note"}: the parent's last reply
     delegate: bool                              # not a triage question: the legacy handlers answer it
     # ---- parallel deterministic nodes ----------------------------------------
     rule_result: dict[str, Any]                 # {"fired": [...], "classification": id|None, "floor_urgency": str|None}

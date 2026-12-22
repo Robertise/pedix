@@ -80,14 +80,14 @@ def test_red_flag_skips_everything_and_goes_to_communicator():
 
 
 def test_clarification_pauses_at_ask_parent_then_reads_the_reply():
-    async def intake(state):                       # asks once, accepts the second turn
+    async def interview(state):                    # asks once, accepts the second turn
         return {"needs_clarification": state.get("turn", 1) == 1}
 
     async def ask_parent(state):
         return {"turn": 2, "needs_clarification": False}
 
-    res = run("graph", {"intake": intake, "ask_parent": ask_parent})
-    assert order(res)[:4] == ["safety_gate", "intake", "ask_parent", "intake"]
+    res = run("graph", {"interview": interview, "ask_parent": ask_parent})
+    assert order(res)[:6] == ["safety_gate", "intake", "interview", "ask_parent", "intake", "interview"]
     assert order(res)[-1] == "communicator"
 
 

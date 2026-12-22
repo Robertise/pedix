@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Optional
 
 from . import routing
+from .interview import LIMITS, Limits
 
 # Seconds each node may take before it is given up on (the graph then uses the node's safe fallback).
 DEFAULT_TIMEOUTS: dict[str, float] = {
@@ -29,6 +30,7 @@ Retrieve = Callable[[str, str, Optional[int]], Awaitable[list[dict]]]    # (quer
 @dataclass
 class Deps:
     variant: str = routing.FULL
+    question_limits: Limits = LIMITS  # how much the interview may ask (interview.py)
     onto: Any = None                  # ontology.loader.Ontology (None in the no-ontology variant)
     matcher: Any = None               # pedonto.Matcher
     engine: Any = None                # pedonto.Engine

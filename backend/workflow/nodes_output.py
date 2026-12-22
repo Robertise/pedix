@@ -8,6 +8,9 @@ Communicator (task T3.5): turns the decision into the parent-facing answer.
                                       deterministic template is used, so the parent always gets an answer;
   * not a triage question          -> `delegate`: the legacy handlers (general questions, confirmations) answer.
 
+When the interview stopped before everything relevant was known (the parent skipped, the question limit was reached,
+the age is unknown), the answer says what is still unknown and which danger signs need emergency care.
+
 The urgency in the answer is always `state["final"]["urgency"]`; the LLM only writes words around it.
 """
 
@@ -20,8 +23,11 @@ from typing import Any, Optional
 from agent.models import CarePathway, ReasoningTrace, UrgencyLevel
 from localization import Locale, get_locale
 
+from ontology.interview import load_interview
+
 from . import routing
 from .deps import Deps
+from .interview import DANGER, STOP_LIMIT, STOP_NO_AGE, STOP_SKIPPED
 from .nodes_reason import FAIL_SAFE_URGENCY
 
 logger = logging.getLogger(__name__)
@@ -100,7 +106,29 @@ def template_text(urgency: str, setting: str, actions: list[str], locale: Locale
     return "\n".join(lines).strip()
 
 
+def open_points(state: dict[str, Any], deps: Deps, danger_labels: dict[str, Any], locale: Locale) -> str:
+    """What the interview could not find out, for the parent. Empty when it ended with enough information."""
+    interview = state.get("interview") or {}
+    if interview.get("stop") not in (STOP_SKIPPED, STOP_LIMIT, STOP_NO_AGE):
+        return ""
+    lang = locale.lang if locale.lang in ("en", "vi") else "en"
+    lines = []
+    if state.get("age_days") is None:
+        lines.append(locale.t("interview_no_age_note"))
+    if interview.get("unknown"):
+        lines.append(locale.t("interview_unknown_note",
+                              signs=", ".join(deps.onto.label(f, lang) for f in interview["unknown"])))
+    danger = [danger_labels[f].get(lang) for f in interview.get("danger_unknown") or [] if f in danger_labels]
+    if danger:
+        lines.append(locale.t("interview_danger_note", signs=", ".join(danger)))
+    return "\n\n".join(lines)
+
+
 def make_communicator(deps: Deps):
+    danger_labels: dict[str, Any] = {}
+    if deps.has_ontology:
+        danger_labels = {o.id: o for g in load_interview(deps.onto).groups if g.id == DANGER for o in g.options}
+
     async def communicator(state: dict[str, Any]) -> dict[str, Any]:
         locale = get_locale(state.get("lang"))
         if state.get("intent") == "greeting":
@@ -152,6 +180,9 @@ def make_communicator(deps: Deps):
             checklist = checklist or actions
         elif unverified:
             text += "\n\n" + locale.t("graph_unverified_note")
+        missing = open_points(state, deps, danger_labels, locale) if urgency != "emergency" else ""
+        if missing:
+            text += "\n\n" + missing
         out_state: dict[str, Any] = {
             "final": {**final, "urgency": urgency},
             "response": {"type": "emergency" if urgency == "emergency" else "recommendation",
