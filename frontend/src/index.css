@@ -192,6 +192,11 @@
   .scrim { background: var(--scrim); }
   .tabular { font-variant-numeric: tabular-nums; }
   .scroll-thin { scrollbar-width: thin; }
+  /* components/ui/Dialog.jsx */
+  .pedix-dialog { animation: dialog-in 260ms var(--ease-out); }
+  .pedix-dialog::backdrop { background: var(--scrim); animation: scrim-in 200ms ease-out; }
+  @keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+  @keyframes scrim-in { from { opacity: 0; } }
   /* Dotted ground of the knowledge graph; the canvas moves it along with the view. */
   .graph-paper { background: radial-gradient(circle, var(--color-outline-variant) 1px, transparent 1.3px) 0 0 / 26px 26px; }
   /* The logo in a thin ring (components/Chat/StatusRing.jsx). --ring is its colour; while working it turns instead. */

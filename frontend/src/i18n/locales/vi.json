@@ -11,7 +11,7 @@
   },
   "nav": {
     "home": "Trang chủ",
-    "openMenu": "Mở menu và nhật ký suy luận",
+    "openMenu": "Mở menu",
     "theme": "Giao diện",
     "dark": "Tối",
     "light": "Sáng",
@@ -379,15 +379,15 @@
     "none": "Chưa có hồ sơ",
     "manage": "Quản lý hồ sơ",
     "create": "Tạo hồ sơ mới",
-    "confirmSwitch": "Bạn đang có một cuộc trò chuyện. Đổi hồ sơ sẽ xóa lịch sử trò chuyện hiện tại. Bạn có muốn tiếp tục không?",
+    "confirmSwitch": "Đổi hồ sơ sẽ xóa cuộc trò chuyện hiện tại.",
     "edit": "Sửa hồ sơ",
     "new": "Hồ sơ mới",
-    "intro": "Cung cấp thông tin cơ bản để nhận lộ trình chăm sóc phù hợp.",
+    "intro": "Có sẵn ngày sinh, Pedix không cần hỏi lại tuổi của bé.",
     "name": "Tên / biệt danh của bé",
     "dob": "Ngày sinh",
     "gender": "Giới tính",
-    "weight": "Cân nặng (kg) - Không bắt buộc",
-    "conditions": "Bệnh lý nền (cách nhau bằng dấu phẩy) - Không bắt buộc",
+    "weight": "Cân nặng, kg (không bắt buộc)",
+    "conditions": "Bệnh nền, cách nhau bằng dấu phẩy (không bắt buộc)",
     "conditionsPlaceholder": "ví dụ: Hen, Chàm",
     "genderUnknown": "Không muốn nêu",
     "genderMale": "Nam",
@@ -397,7 +397,9 @@
     "save": "Lưu hồ sơ",
     "saving": "Đang lưu...",
     "saveFailed": "Lưu hồ sơ thất bại.",
-    "close": "Đóng"
+    "close": "Đóng",
+    "switchTitle": "Đổi hồ sơ?",
+    "switch": "Đổi hồ sơ"
   },
   "age": {
     "unknown": "Chưa rõ tuổi",
@@ -463,8 +465,14 @@
     "stale": "Vui lòng xem lại và cập nhật cân nặng/bệnh lý.",
     "edit": "Sửa hồ sơ",
     "delete": "Xóa",
-    "confirmDelete": "Bạn có chắc muốn xóa hồ sơ này không? Thao tác này không thể hoàn tác.",
-    "deleteFailed": "Xóa hồ sơ thất bại. Vui lòng thử lại."
+    "confirmDelete": "Ngày sinh, cân nặng và bệnh nền sẽ bị xóa. Thao tác này không thể hoàn tác.",
+    "deleteFailed": "Xóa hồ sơ thất bại. Vui lòng thử lại.",
+    "confirmTitle": "Xóa hồ sơ của {{name}}?",
+    "confirmButton": "Xóa hồ sơ",
+    "intro": "Có sẵn ngày sinh, Pedix không cần hỏi lại tuổi của bé.",
+    "loadFailed": "Không tải được hồ sơ.",
+    "retry": "Thử lại",
+    "none": "Chưa ghi nhận"
   },
   "welcome": {
     "nav": {
@@ -478,14 +486,21 @@
     },
     "hero": {
       "title": "Biết con cần khám gấp đến đâu",
-      "subtitle": "Mô tả triệu chứng của con để biết nên đi khám sớm đến mức nào.",
+      "subtitle": "Mô tả triệu chứng của con để biết nên đi khám sớm đến mức nào, và vì sao.",
       "cta": "Bắt đầu trò chuyện",
-      "ctaSecondary": "Xem cách hoạt động"
+      "ctaSecondary": "Xem cách hoạt động",
+      "basis": "Dựa trên WHO IMCI, tiếng Việt và tiếng Anh"
     },
     "example": {
       "label": "Ví dụ",
-      "query": "Bé 2 tháng tuổi sốt 38,5 °C và bú kém hơn.",
-      "advice": "Nên đi khám bác sĩ trong vài giờ tới."
+      "query": "Bé 2 tháng tuổi sốt 38,5 °C từ sáng nay.",
+      "advice": "Nên đi khám bác sĩ trong vài giờ tới.",
+      "working": "Đang đối chiếu các luật",
+      "done": "Đã chốt mức chăm sóc",
+      "replay": "Phát lại",
+      "fact1": "sốt",
+      "fact2": "2 tháng tuổi",
+      "why": "Sốt ở trẻ đến 90 ngày tuổi cần được bác sĩ khám trong vài giờ."
     },
     "safety": {
       "title": "An toàn từ thiết kế",
@@ -496,7 +511,7 @@
     },
     "ontology": {
       "title": "Xem tri thức đứng sau mỗi câu trả lời",
-      "body": "Pedix suy luận trên PedOnto, một ontology về triệu chứng, dấu hiệu nguy hiểm, rule và nguồn tài liệu nhi khoa xây trên WHO IMCI. Mở đồ thị, bấm vào bất kỳ nút nào và đi theo các liên kết từ một mức khẩn xuống tận trang tài liệu làm căn cứ.",
+      "body": "Pedix suy luận trên PedOnto, một ontology về triệu chứng, dấu hiệu nguy hiểm, luật và nguồn tài liệu nhi khoa xây trên WHO IMCI. Mở đồ thị, bấm vào bất kỳ nút nào và đi theo các liên kết từ một mức khẩn xuống tận trang tài liệu làm căn cứ.",
       "cta": "Khám phá đồ thị tri thức",
       "previewAlt": "Đồ thị tri thức quanh một dấu hiệu nguy hiểm"
     },
@@ -538,7 +553,7 @@
         "title": "Kiểm tra lại rồi giải thích",
         "body": "Agent AI rà soát lại và nêu rõ nguồn."
       },
-      "shotAlt": "Dòng thời gian các agent hiển thị bên cạnh mỗi câu trả lời"
+      "example": "Ví dụ rút gọn: bé 8 tháng tuổi, sốt, ho và thở nhanh"
     },
     "demo": {
       "title": "Xem Pedix hoạt động",
@@ -699,11 +714,56 @@
     "showMore": "Mở thêm {{count}} mục trên đồ thị",
     "page": "trang {{pages}}"
   },
-  "urgencyHint": {
-    "emergency": "Gọi cấp cứu ngay",
-    "urgent": "Gặp bác sĩ trong hôm nay",
-    "soon": "Trong khoảng một ngày",
-    "routine": "Lịch khám bình thường",
-    "self_care": "Có thể chăm sóc tại nhà"
+  "dialog": {
+    "close": "Đóng",
+    "cancel": "Hủy"
+  },
+  "analytics": {
+    "title": "Thống kê hệ thống",
+    "back": "Quay lại trò chuyện",
+    "period": "Khoảng thời gian",
+    "lastDays": "{{days}} ngày",
+    "total": "Tổng lượt hỏi",
+    "inPeriod": "trong {{days}} ngày qua",
+    "urgency": "Mức chăm sóc",
+    "age": "Nhóm tuổi",
+    "intent": "Loại câu hỏi",
+    "symptoms": "Từ xuất hiện nhiều trong triệu chứng",
+    "noData": "Chưa có dữ liệu",
+    "loadFailed": "Không tải được thống kê.",
+    "documents": "Tài liệu nguồn",
+    "noDocuments": "Chưa có tài liệu nào.",
+    "col": {
+      "name": "Tài liệu",
+      "authority": "Đơn vị ban hành",
+      "chunks": "Số đoạn",
+      "date": "Ngày nạp",
+      "status": "Trạng thái"
+    },
+    "docStatus": {
+      "complete": "Hoàn tất",
+      "processing": "Đang xử lý",
+      "failed": "Lỗi"
+    },
+    "level": {
+      "none": "Không xếp mức"
+    },
+    "ageGroup": {
+      "newborn": "Sơ sinh, 0 đến 28 ngày",
+      "young_infant": "Trẻ nhỏ, 29 đến 90 ngày",
+      "infant": "Nhũ nhi, 3 đến 12 tháng",
+      "toddler": "Tập đi, 1 đến 3 tuổi",
+      "preschool": "Mẫu giáo, 3 đến 5 tuổi",
+      "unknown": "Không rõ"
+    },
+    "kind": {
+      "triage": "Triệu chứng",
+      "emergency": "Cấp cứu",
+      "general": "Câu hỏi chung",
+      "high_stakes_general": "Câu hỏi về thuốc và an toàn",
+      "general_intro": "Mở đầu trò chuyện chung",
+      "greeting": "Lời chào",
+      "confirmation": "Xác nhận"
+    }
   }
 }
