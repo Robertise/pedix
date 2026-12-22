@@ -26,8 +26,9 @@ export default function ChatPage() {
   }, [messages.length])
 
   const selectedMsg = selectedMessageIndex !== null ? messages[selectedMessageIndex] : null
-  const activeTrace = selectedMsg?.content?.reasoning_trace ?? null
   const isStreaming = selectedMsg?.content?.type === 'streaming'
+  // While the agents run the trace lives in `trace`; the finished answer carries it as `reasoning_trace`.
+  const activeTrace = (isStreaming ? selectedMsg.content.trace : selectedMsg?.content?.reasoning_trace) ?? null
 
   // Sync trace state to global store for mobile drawer consumption
   useEffect(() => {

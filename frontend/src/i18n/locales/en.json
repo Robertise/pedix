@@ -203,10 +203,79 @@
       "medAlerts_one": "{{count}} medicine caution applies.",
       "medAlerts_other": "{{count}} medicine cautions apply.",
       "awaiting": "Waiting for your answers",
-      "working": "Working on it",
-      "leans": "leans {{level}}"
+      "working": "Working on it"
     },
-    "close": "Close"
+    "close": "Close",
+    "result": {
+      "safety_gate": {
+        "clear": "No emergency signs found",
+        "redFlag": "Emergency sign found"
+      },
+      "intake": {
+        "present": "Has: {{list}}",
+        "absent": "Does not have: {{list}}",
+        "none": "No findings recognised yet"
+      },
+      "interview": {
+        "asking_one": "{{count}} more question needed",
+        "asking_other": "{{count}} more questions needed",
+        "stop": {
+          "enough": "Enough information, no more questions",
+          "emergency": "Emergency sign found, no more questions",
+          "urgent": "Enough to know the child needs to be seen urgently",
+          "skipped": "The parent skipped the questions",
+          "limit": "Reached the maximum number of questions",
+          "age_unknown": "Age still unknown, stopped asking"
+        }
+      },
+      "ask_parent": {
+        "waiting_one": "Waiting for your answer to {{count}} question",
+        "waiting_other": "Waiting for your answers to {{count}} questions",
+        "received": "Your reply was received"
+      },
+      "triage_rules": {
+        "fired_one": "{{count}} rule fired",
+        "fired_other": "{{count}} rules fired",
+        "none": "No rule fired",
+        "floor": "At least: {{level}}"
+      },
+      "evidence": {
+        "found_one": "{{count}} guideline passage, from {{sources}}",
+        "found_other": "{{count}} guideline passages, from {{sources}}",
+        "none": "No matching guideline passage"
+      },
+      "med_safety": {
+        "cautions_one": "{{count}} medicine caution",
+        "cautions_other": "{{count}} medicine cautions",
+        "none": "No medicine cautions"
+      },
+      "decide": {
+        "conclusive": "The rules are enough to decide",
+        "open": "The rules are not enough, handing over to the reasoner",
+        "level": "Level: {{level}}"
+      },
+      "reasoner": {
+        "proposed": "Proposal ready, {{confidence}} confidence",
+        "failed": "Could not reason, using the safe level",
+        "confidence": {
+          "high": "high",
+          "medium": "medium",
+          "low": "low"
+        }
+      },
+      "critic": {
+        "verdict": {
+          "agree": "Agrees with the proposal",
+          "raise": "Raised the urgency",
+          "failed": "Could not double-check, staying cautious"
+        },
+        "level": "Level: {{level}}"
+      },
+      "communicator": {
+        "written": "Answer written",
+        "delegated": "Handed over to general questions"
+      }
+    }
   },
   "stages": {
     "stage0": {
@@ -264,10 +333,15 @@
       "running": "Reading the symptoms...",
       "description": "Matcher plus language model turn the message into ontology findings (present, absent, unknown)."
     },
+    "interview": {
+      "label": "Interview",
+      "running": "Checking what is still missing...",
+      "description": "Asks the next few questions that fit the child, or decides there is enough to answer. No language model."
+    },
     "ask_parent": {
       "label": "Clarification",
       "running": "Asking a few questions...",
-      "description": "Up to 3 questions whose answer could raise the urgency the most."
+      "description": "Waits for the parent's answers. Up to 3 questions a round, usually 1 to 3 rounds and never more than 5."
     },
     "triage_rules": {
       "label": "Triage Rules",

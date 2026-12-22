@@ -2,13 +2,14 @@
 // Node names must match backend/workflow/builder.py (node_names_for) and GraphAgent.NODE_LABELS.
 
 export const GRAPH_NODE_ORDER = [
-  'safety_gate', 'intake', 'ask_parent', 'triage_rules', 'evidence', 'med_safety',
+  'safety_gate', 'intake', 'interview', 'ask_parent', 'triage_rules', 'evidence', 'med_safety',
   'decide', 'reasoner', 'critic', 'communicator',
 ]
 
 export const GRAPH_NODE_ICONS = {
   safety_gate: 'health_and_safety',
   intake: 'psychology_alt',
+  interview: 'forum',
   ask_parent: 'help',
   triage_rules: 'rule',
   evidence: 'menu_book',
@@ -27,28 +28,24 @@ export const isGraphNode = (key) => GRAPH_NODE_ORDER.includes(key)
 export function isGraphTrace(trace) {
   if (!trace) return false
   if (trace.graph) return true
-  return GRAPH_NODE_ORDER.some((k) => k in trace)
+  return Boolean(trace.live?.rows.some((r) => isGraphNode(r.node)))
 }
 
 /**
  * Timeline rows, in the order the nodes finished.
- * Final trace: trace.graph.nodes (every node has ms). Live stream: one key per finished node.
+ * The live rows win when there are any: they are the steps of this turn, with their results, and they stay on screen when
+ * the answer arrives. trace.graph.nodes (all turns, no results) is the fallback.
  */
 export function timelineRows(trace) {
   if (!trace) return []
+  if (trace.live?.rows.length) return trace.live.rows
   if (trace.graph?.nodes) {
     return trace.graph.nodes.map((n) => ({
       node: n.node, ms: n.ms ?? null, kind: n.kind || 'deterministic',
       llmCalls: n.llm_calls || 0, note: n.note || null, urgency: null,
     }))
   }
-  return GRAPH_NODE_ORDER.filter((k) => k in trace).map((k) => {
-    const d = trace[k] || {}
-    return {
-      node: k, ms: trace.latencies?.[k] ?? null, kind: d.kind || 'deterministic',
-      llmCalls: d.llm_calls || 0, note: d.note || null, urgency: d.urgency || null,
-    }
-  })
+  return []
 }
 
 /** Bar width (0-100) of each row relative to the slowest node. */
@@ -69,8 +66,6 @@ export function chainOf(trace) {
   const unknown = Object.keys(findings).filter((k) => findings[k] === 'unknown')
   return {
     variant: g.variant,
-    totalMs: g.total_ms ?? null,
-    llmCalls: g.llm_calls ?? 0,
     present,
     unknownCount: unknown.length,
     emergencySigns: rules.emergency_signs || [],
@@ -87,7 +82,7 @@ export function chainOf(trace) {
   }
 }
 
-export const formatMs = (ms) => (ms == null ? '' : ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`)
+export const formatMs = (ms) => (ms == null ? '' : ms < 1 ? '<1ms' : ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`)
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Clarification card

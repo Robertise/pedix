@@ -206,11 +206,12 @@ describe('MessageBubble clarification', () => {
     expect(onQuickReply).toHaveBeenCalledWith('My child has fever.', 'My child has fever.', { answers: [{ item_id: 'PO:fd_fever', value: 'yes' }] })
   })
 
-  it('shows graph stages while streaming', () => {
-    const host = mount(<MessageBubble role="agent" content={{ type: 'streaming', trace: { safety_gate: { kind: 'deterministic' }, intake: { kind: 'llm' } }, latencies: { safety_gate: 12 } }} />)
+  it('shows finished steps and names the running one while streaming', () => {
+    const live = { startedAt: 1, endedAt: null, running: ['evidence'], rows: [{ id: 0, node: 'safety_gate', ms: 12, llmCalls: 0 }, { id: 1, node: 'intake', ms: 900, llmCalls: 1 }] }
+    const host = mount(<MessageBubble role="agent" content={{ type: 'streaming', trace: { live } }} />)
     expect(host.textContent).toContain('Safety Gate')
     expect(host.textContent).toContain('Intake')
-    expect(host.textContent).toContain('Working on the assessment')
+    expect(host.textContent).toContain('Retrieving guidelines...')
   })
 })
 
@@ -247,7 +248,7 @@ describe('GraphTrace', () => {
   })
 
   it('has no ontology chain on a live stream (no graph block yet)', () => {
-    const html = render({ safety_gate: { kind: 'deterministic' }, latencies: { safety_gate: 5 } })
+    const html = render({ live: { startedAt: 1, endedAt: null, running: [], rows: [{ id: 0, node: 'safety_gate', ms: 5, kind: 'deterministic', llmCalls: 0 }] } })
     expect(html).toContain('Safety Gate')
     expect(html).not.toContain('Why this urgency')
   })

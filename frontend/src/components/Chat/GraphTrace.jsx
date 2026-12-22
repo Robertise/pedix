@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import Rise from './Rise'
 import UrgencyBadge from './UrgencyBadge'
 import {
   GRAPH_NODE_ICONS, barWidths, chainOf, formatMs, stripId, timelineRows,
 } from './graphTrace'
+import { resultText, turnTotals } from './liveTrace'
 
 const DATA_URL = `${import.meta.env.BASE_URL}ontology/pedonto.graph.json`
 
@@ -32,7 +34,10 @@ function useOntologyLabels() {
 
 const SECTION_TITLE = 'text-label-md font-semibold text-on-surface'
 
-/** Why this urgency first (the part a parent reads), then the per-agent timeline (the part an engineer reads). */
+/**
+ * The run in the order it happened: one row per finished agent, then the conclusion (urgency and why).
+ * Used both while the agents work and afterwards, so nothing jumps when the answer arrives: rows only get added below.
+ */
 export default function GraphTrace({ trace }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'vi' ? 'vi' : 'en'
@@ -40,18 +45,20 @@ export default function GraphTrace({ trace }) {
   const rows = timelineRows(trace)
   const widths = barWidths(rows)
   const chain = chainOf(trace)
-  const waiting = !chain?.urgency && rows.some((r) => r.node === 'ask_parent')
+  const waiting = !chain?.urgency && rows.at(-1)?.node === 'ask_parent'
+  const live = trace.live
+  const nameOf = (id) => {
+    const n = labels.get(id)
+    return (n && (lang === 'vi' ? n.label_vi : n.label_en)) || n?.label_en || stripId(id)
+  }
 
   return (
     <div className="flex flex-col gap-5">
-      {chain && <Summary chain={chain} waiting={waiting} />}
-      {chain && <Chain chain={chain} labels={labels} lang={lang} />}
-
       <div className="flex flex-col gap-3" data-testid="agent-timeline">
         <h4 className={SECTION_TITLE}>{t('trace.graph.timeline')}</h4>
         <ol className="flex flex-col gap-3.5">
           {rows.map((row, i) => (
-            <li key={`${row.node}-${i}`} className="flex gap-3 items-start">
+            <Rise as="li" key={`${row.node}-${i}`} at={row.at} delay={row.delay} className="flex gap-3 items-start">
               <div className="w-8 h-8 rounded-full bg-surface border border-outline-variant flex items-center justify-center shrink-0">
                 <span className={`material-symbols-outlined text-[16px] ${row.kind === 'llm' ? 'text-tertiary' : 'text-primary'}`} aria-hidden="true">{GRAPH_NODE_ICONS[row.node] || 'circle'}</span>
               </div>
@@ -61,11 +68,11 @@ export default function GraphTrace({ trace }) {
                   <span className="text-label-sm font-mono tabular text-on-surface-variant shrink-0">{formatMs(row.ms)}</span>
                 </div>
                 <p className="text-body-sm text-on-surface-variant leading-snug">
-                  {t(`stages.${row.node}.description`, { defaultValue: '' })}
+                  {resultText(row, t, nameOf) ?? t(`stages.${row.node}.description`, { defaultValue: '' })}
                 </p>
                 <div className="mt-1.5 h-1 rounded-full bg-surface-container-high overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${row.kind === 'llm' ? 'bg-tertiary' : 'bg-primary'}`}
+                    className={`h-full rounded-full transition-[width] duration-500 ease-out ${row.kind === 'llm' ? 'bg-tertiary' : 'bg-primary'}`}
                     style={{ width: `${widths[i]}%` }}
                   />
                 </div>
@@ -75,18 +82,24 @@ export default function GraphTrace({ trace }) {
                   </span>
                   {row.llmCalls > 0 && <span className="text-on-surface-variant">{t('trace.graph.calls', { count: row.llmCalls })}</span>}
                   {row.note && <span className="px-1.5 py-0.5 rounded-md bg-error-container text-on-error-container">{row.note}</span>}
-                  {row.urgency && <span className="text-on-surface-variant">{t('trace.graph.leans', { level: t(`urgency.${row.urgency}`, { defaultValue: row.urgency }) })}</span>}
                 </div>
               </div>
-            </li>
+            </Rise>
           ))}
         </ol>
       </div>
+
+      {chain && (
+        <Rise at={live?.endedAt} delay={live?.endDelay} className="flex flex-col gap-5">
+          <Summary chain={chain} waiting={waiting} totals={turnTotals(trace)} />
+          <Chain chain={chain} nameOf={nameOf} />
+        </Rise>
+      )}
     </div>
   )
 }
 
-function Summary({ chain, waiting }) {
+function Summary({ chain, waiting, totals }) {
   const { t } = useTranslation()
   return (
     <div className="rounded-xl bg-surface border border-outline-variant p-3 flex flex-col gap-2" data-testid="trace-summary">
@@ -95,7 +108,7 @@ function Summary({ chain, waiting }) {
           ? <UrgencyBadge level={chain.urgency} />
           : <span className="text-label-md text-on-surface-variant">{waiting ? t('trace.graph.awaiting') : t('trace.graph.working')}</span>}
         <span className="text-label-sm font-normal tabular text-on-surface-variant">
-          {formatMs(chain.totalMs)}{chain.totalMs != null && ', '}{t('trace.graph.calls', { count: chain.llmCalls })}
+          {formatMs(totals.ms)}{totals.ms != null && ', '}{t('trace.graph.calls', { count: totals.calls })}
         </span>
       </div>
       {chain.decidedBy && (
@@ -113,12 +126,8 @@ function Summary({ chain, waiting }) {
   )
 }
 
-function Chain({ chain, labels, lang }) {
+function Chain({ chain, nameOf }) {
   const { t } = useTranslation()
-  const nameOf = (id) => {
-    const n = labels.get(id)
-    return (n && (lang === 'vi' ? n.label_vi : n.label_en)) || n?.label_en || stripId(id)
-  }
   const columns = [
     { key: 'findings', title: t('trace.graph.chainFindings'), ids: chain.present, tone: 'bg-primary-container text-on-primary-container' },
     { key: 'signs', title: t('trace.graph.chainSigns'), ids: chain.emergencySigns, tone: 'bg-error-container text-on-error-container' },

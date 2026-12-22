@@ -31,7 +31,8 @@ const final = {
 describe('graph trace', () => {
   it('recognises graph traces, final and live', () => {
     expect(isGraphTrace(final)).toBe(true)
-    expect(isGraphTrace({ intake: { kind: 'llm' } })).toBe(true)
+    expect(isGraphTrace({ live: { rows: [{ node: 'intake' }] } })).toBe(true)
+    expect(isGraphTrace({ live: { rows: [] } })).toBe(false)
     expect(isGraphTrace({ stage0: {}, stage1: {} })).toBe(false)
     expect(isGraphTrace(null)).toBe(false)
   })
@@ -41,14 +42,15 @@ describe('graph trace', () => {
     expect(rows[2].note).toBe('timeout')
     expect(rows[1].llmCalls).toBe(1)
   })
-  it('builds the timeline from live stream keys in graph order', () => {
+  it('keeps the live rows of this turn, also after the answer arrived', () => {
     const rows = timelineRows({
-      triage_rules: { kind: 'deterministic', urgency: 'urgent' }, safety_gate: { kind: 'deterministic' },
-      latencies: { safety_gate: 12, triage_rules: 30 },
+      ...final,
+      live: { rows: [{ node: 'safety_gate', ms: 12 }, { node: 'triage_rules', ms: 30, urgency: 'urgent' }] },
     })
     expect(rows.map((r) => r.node)).toEqual(['safety_gate', 'triage_rules'])
     expect(rows[1].urgency).toBe('urgent')
     expect(rows[0].ms).toBe(12)
+    expect(timelineRows({ live: { rows: [] } })).toEqual([])
   })
   it('scales bars to the slowest node', () => {
     expect(barWidths([{ ms: 10 }, { ms: 800 }, { ms: null }])).toEqual([3, 100, 0])
@@ -63,7 +65,7 @@ describe('graph trace', () => {
     expect(chainOf({ stage1: {} })).toBeNull()
   })
   it('every node the backend can emit has a place in the order', () => {
-    for (const n of ['safety_gate', 'intake', 'ask_parent', 'triage_rules', 'evidence', 'med_safety', 'decide', 'reasoner', 'critic', 'communicator']) {
+    for (const n of ['safety_gate', 'intake', 'interview', 'ask_parent', 'triage_rules', 'evidence', 'med_safety', 'decide', 'reasoner', 'critic', 'communicator']) {
       expect(GRAPH_NODE_ORDER).toContain(n)
     }
   })
@@ -71,6 +73,7 @@ describe('graph trace', () => {
     expect(formatMs(850)).toBe('850ms')
     expect(formatMs(1500)).toBe('1.5s')
     expect(formatMs(null)).toBe('')
+    expect(formatMs(0)).toBe('<1ms')
   })
 })
 

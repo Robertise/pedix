@@ -7,6 +7,7 @@ import StaleProfileBanner from '../Profiles/StaleProfileBanner'
 import { chatApi, profileApi } from '../../api/client'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore, GUEST_PROFILE_ID } from '../../store/appStore'
+import { applyStage, endLive, startLive } from './liveTrace'
 
 export default function ChatWindow({ messages, setMessages, selectedMessageIndex, onSelectMessage }) {
   const { t } = useTranslation()
@@ -159,14 +160,14 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
       return
     }
 
-    // Add streaming placeholder with a stable id.
-    // NOTE: placeholder does NOT need reasoning_trace field — ChatPage.jsx
-    // auto-select condition now checks for type==='streaming' directly.
+    // Add streaming placeholder with a stable id. Its `trace` is what the reasoning panel draws while the agents run
+    // (ChatPage reads it); it becomes `reasoning_trace` when the answer replaces the placeholder.
+    let trace = { live: startLive(Date.now()), latencies: {} }
     const streamingMsgId = `streaming_${Date.now()}`
     setMessages(prev => [...prev, {
       role: 'agent',
       id: streamingMsgId,
-      content: { type: 'streaming', trace: {}, latencies: {}, lastMessage: null },
+      content: { type: 'streaming', trace },
     }])
 
     // Step 2: Open SSE stream
@@ -174,7 +175,11 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     const source = chatApi.openStream(requestId, token)
     activeSourceRef.current = source
 
-    let liveLatencies = {}
+    // An error keeps the steps that did finish, so the panel shows how far the run got
+    const failed = (reason) => ({
+      type: 'error', reason,
+      ...(trace.live.rows.length > 0 && { reasoning_trace: { ...trace, live: endLive(trace.live, Date.now()) } }),
+    })
 
     source.onmessage = (event) => {
       const sseEvent = JSON.parse(event.data)
@@ -182,44 +187,27 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
       if (sseEvent.event === 'heartbeat') return  // No-op — just keeps ALB alive
 
       if (sseEvent.event === 'stage_update') {
-        // Accumulate completed stage trace data and latencies.
-        // Only update on status==='done' events (not 'running' events).
-        const newTrace = {}
-
+        trace = { ...trace, live: applyStage(trace.live, sseEvent, Date.now()) }
         if (sseEvent.stage && sseEvent.status === 'done') {
-          if (sseEvent.data) newTrace[sseEvent.stage] = sseEvent.data
+          // The legacy pipeline's panel reads one key per stage
+          if (sseEvent.data) trace = { ...trace, [sseEvent.stage]: sseEvent.data }
           if (sseEvent.latency_ms != null) {
-            liveLatencies = { ...liveLatencies, [sseEvent.stage]: sseEvent.latency_ms }
+            trace = { ...trace, latencies: { ...trace.latencies, [sseEvent.stage]: sseEvent.latency_ms } }
           }
         }
-
-        setMessages(prev => prev.map(m =>
-          m.id === streamingMsgId
-            ? {
-                ...m,
-                content: {
-                  type: 'streaming',
-                  trace: {
-                    ...(m.content.trace || {}),
-                    ...newTrace,
-                    latencies: liveLatencies,
-                  },
-                  latencies: liveLatencies,
-                  lastMessage: null, // progress text is localized in the UI, not taken from the server
-                }
-              }
-            : m
-        ))
+        const next = { type: 'streaming', trace }
+        setMessages(prev => prev.map(m => (m.id === streamingMsgId ? { ...m, content: next } : m)))
       }
 
       if (sseEvent.event === 'final_response') {
         // Replace streaming placeholder with real response.
-        // Attach accumulated latencies into reasoning_trace for display in sidebar.
+        // The live rows stay attached, so the panel keeps them and only adds the conclusion.
         const finalContent = {
           ...sseEvent.data,
           reasoning_trace: {
             ...(sseEvent.data.reasoning_trace || {}),
-            latencies: liveLatencies,
+            latencies: trace.latencies,
+            live: endLive(trace.live, Date.now()),
           },
         }
         setMessages(prev => prev.map(m =>
@@ -232,7 +220,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
       if (sseEvent.event === 'error') {
         setMessages(prev => prev.map(m =>
           m.id === streamingMsgId
-            ? { ...m, id: undefined, content: { type: 'error', reason: sseEvent.message } }
+            ? { ...m, id: undefined, content: failed(sseEvent.message) }
             : m
         ))
         source.close()
@@ -250,7 +238,7 @@ export default function ChatWindow({ messages, setMessages, selectedMessageIndex
     source.onerror = () => {
       setMessages(prev => prev.map(m =>
         m.id === streamingMsgId
-          ? { ...m, id: undefined, content: { type: 'error', reason: t('chat.errLost') } }
+          ? { ...m, id: undefined, content: failed(t('chat.errLost')) }
           : m
       ))
       source.close()

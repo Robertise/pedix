@@ -194,10 +194,74 @@
       "unknownCount_other": "{{count}} dấu hiệu chưa xác nhận có hay không.",
       "medAlerts_other": "{{count}} lưu ý về thuốc được áp dụng.",
       "awaiting": "Đang chờ câu trả lời của bạn",
-      "working": "Đang xử lý",
-      "leans": "nghiêng về {{level}}"
+      "working": "Đang xử lý"
     },
-    "close": "Đóng"
+    "close": "Đóng",
+    "result": {
+      "safety_gate": {
+        "clear": "Không thấy dấu hiệu cấp cứu",
+        "redFlag": "Phát hiện dấu hiệu cấp cứu"
+      },
+      "intake": {
+        "present": "Có: {{list}}",
+        "absent": "Không: {{list}}",
+        "none": "Chưa rút ra dấu hiệu nào"
+      },
+      "interview": {
+        "asking_other": "Cần hỏi thêm {{count}} câu",
+        "stop": {
+          "enough": "Đã đủ dữ kiện, không cần hỏi thêm",
+          "emergency": "Có dấu hiệu cấp cứu, không hỏi thêm",
+          "urgent": "Đã đủ để biết bé cần được khám gấp",
+          "skipped": "Phụ huynh bỏ qua câu hỏi",
+          "limit": "Đã hỏi đủ số câu tối đa",
+          "age_unknown": "Chưa rõ tuổi của bé, dừng hỏi"
+        }
+      },
+      "ask_parent": {
+        "waiting_other": "Đang chờ bạn trả lời {{count}} câu hỏi",
+        "received": "Đã nhận câu trả lời của bạn"
+      },
+      "triage_rules": {
+        "fired_other": "{{count}} luật kích hoạt",
+        "none": "Chưa có luật nào kích hoạt",
+        "floor": "Mức tối thiểu: {{level}}"
+      },
+      "evidence": {
+        "found_other": "{{count}} đoạn hướng dẫn, nguồn: {{sources}}",
+        "none": "Không tìm thấy đoạn hướng dẫn phù hợp"
+      },
+      "med_safety": {
+        "cautions_other": "{{count}} lưu ý về thuốc",
+        "none": "Không có lưu ý về thuốc"
+      },
+      "decide": {
+        "conclusive": "Luật đã đủ để kết luận",
+        "open": "Luật chưa đủ để kết luận, chuyển sang suy luận",
+        "level": "Mức: {{level}}"
+      },
+      "reasoner": {
+        "proposed": "Đã có đề xuất, độ tự tin {{confidence}}",
+        "failed": "Không suy luận được, dùng mức an toàn",
+        "confidence": {
+          "high": "cao",
+          "medium": "trung bình",
+          "low": "thấp"
+        }
+      },
+      "critic": {
+        "verdict": {
+          "agree": "Đồng ý với đề xuất",
+          "raise": "Nâng mức khẩn cấp",
+          "failed": "Không kiểm tra lại được, giữ mức thận trọng"
+        },
+        "level": "Mức: {{level}}"
+      },
+      "communicator": {
+        "written": "Đã soạn xong câu trả lời",
+        "delegated": "Chuyển sang phần hỏi đáp chung"
+      }
+    }
   },
   "stages": {
     "stage0": {
@@ -255,10 +319,15 @@
       "running": "Đang đọc triệu chứng...",
       "description": "Bộ khớp từ và mô hình ngôn ngữ chuyển tin nhắn thành các dấu hiệu trong ontology (có, không, chưa rõ)."
     },
+    "interview": {
+      "label": "Hỏi bệnh",
+      "running": "Đang xem còn thiếu thông tin gì...",
+      "description": "Chọn vài câu hỏi tiếp theo phù hợp với bé, hoặc quyết định đã đủ thông tin để trả lời. Không dùng mô hình ngôn ngữ."
+    },
     "ask_parent": {
       "label": "Hỏi thêm",
       "running": "Đang hỏi thêm vài câu...",
-      "description": "Tối đa 3 câu hỏi mà câu trả lời có thể làm tăng mức khẩn cấp nhiều nhất."
+      "description": "Chờ phụ huynh trả lời. Mỗi vòng tối đa 3 câu, thường từ 1 đến 3 vòng và không bao giờ quá 5 vòng."
     },
     "triage_rules": {
       "label": "Luật phân loại",

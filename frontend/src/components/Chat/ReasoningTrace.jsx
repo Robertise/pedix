@@ -1,8 +1,10 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import GraphTrace from './GraphTrace.jsx'
+import Rise from './Rise'
 import { isGraphTrace, formatMs } from './graphTrace'
+import { currentStage } from './liveTrace'
 
 // Label and description text come from the i18n catalog: stages.<key>.label / .description
 const STAGE_ICONS = {
@@ -19,12 +21,50 @@ const STAGE_ICONS = {
 const MIN_WIDTH = 300
 const MAX_WIDTH = 600
 const DEFAULT_WIDTH = 380
+const NEAR_BOTTOM_PX = 48
+
+/**
+ * Keeps the newest step in view while the run grows, like a chat log. Scrolling up stops it (the reader is reading),
+ * scrolling back to the bottom resumes it. Opening the trace of an earlier message starts at its top.
+ */
+function useFollowNewest(live) {
+  const ref = useRef(null)
+  const following = useRef(true)
+  const startedAt = live?.startedAt
+  const endedAt = live?.endedAt
+  const count = live?.rows.length ?? 0
+
+  useEffect(() => {
+    following.current = !endedAt
+    if (ref.current) ref.current.scrollTop = 0
+    // only when another run is shown, not when this one ends
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startedAt])
+
+  useEffect(() => {
+    if (!following.current || !count) return
+    const el = ref.current
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el?.scrollTo?.({ top: el.scrollHeight, behavior: calm ? 'auto' : 'smooth' })
+  }, [startedAt, count, endedAt])
+
+  return {
+    ref,
+    onWheel: (e) => { if (e.deltaY < 0) following.current = false },
+    onTouchMove: () => { following.current = false },
+    onScroll: (e) => {
+      const el = e.currentTarget
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX) following.current = true
+    },
+  }
+}
 
 /**
  * ReasoningTrace panel: what each agent did, and why the answer landed on its level.
  *
  * Props:
- *   trace        reasoning trace object from the last agent response (or null)
+ *   trace        reasoning trace of the selected answer, or the live one while it is being made (or null)
+ *   isStreaming  whether the agents are still working
  *   isOpen       whether the panel is expanded or collapsed
  *   onToggle     callback to toggle open/closed (controlled by ChatPage)
  *   width        controlled width in px
@@ -34,6 +74,8 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
   const { t } = useTranslation()
   const dragStartX = useRef(null)
   const dragStartWidth = useRef(null)
+  const scrollProps = useFollowNewest(trace?.live)
+  const stage = currentStage(trace?.live)
 
   const handleDragMouseDown = useCallback((e) => {
     e.preventDefault()
@@ -98,9 +140,9 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
           <span className="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">account_tree</span>
           <h3 className="text-label-md font-semibold truncate">{t('trace.title')}</h3>
           {isStreaming && (
-            <span className="flex items-center gap-1 text-label-sm font-medium text-primary">
+            <span className="flex shrink-0 text-primary" title={t('trace.live')}>
               <span className="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
-              {t('trace.live')}
+              <span className="sr-only">{t('trace.live')}</span>
             </span>
           )}
         </div>
@@ -119,7 +161,9 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
 
       <div className="px-4 py-2 border-b border-outline-variant shrink-0">
         <p className="text-body-sm text-on-surface-variant">
-          {!trace
+          {isStreaming
+            ? (stage ? t(`stages.${stage}.running`, { defaultValue: t('stages.graphThinking') }) : t('stages.graphThinking'))
+            : !trace
             ? t('trace.waiting')
             : trace.graph
               ? t('trace.graph.variant', { variant: t(`trace.graph.variants.${trace.graph.variant}`, { defaultValue: trace.graph.variant }) })
@@ -130,8 +174,8 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {!trace ? (
+      <div {...scrollProps} className="flex-1 overflow-y-auto p-4 space-y-4">
+        {isStreaming && !trace?.live?.rows.length ? null /* empty until the first agent is done */ : !trace ? (
           <div className="flex flex-col items-center gap-3 text-center text-on-surface-variant mt-10">
             <span className="material-symbols-outlined text-[40px] text-outline" aria-hidden="true">troubleshoot</span>
             <p className="text-body-sm max-w-[26ch]">{t('trace.empty')}</p>
@@ -147,6 +191,7 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
                 meta={{ icon: STAGE_ICONS[stageKey], label: t(`stages.${stageKey}.label`), description: t(`stages.${stageKey}.description`) }}
                 data={trace[stageKey]}
                 latency_ms={trace.latencies?.[stageKey] ?? null}
+                row={trace.live?.rows.find((r) => r.node === stageKey)}
                 isLast={index === arr.length - 1}
               />
             ))
@@ -156,12 +201,12 @@ export default function ReasoningTrace({ trace, isStreaming, isOpen, onToggle, w
   )
 }
 
-function TraceStageRow({ meta, data, isLast, latency_ms }) {
+function TraceStageRow({ meta, data, isLast, latency_ms, row }) {
   const { t } = useTranslation()
   const [detailOpen, setDetailOpen] = useState(false)
 
   return (
-    <div className="flex gap-3">
+    <Rise at={row?.at} delay={row?.delay} className="flex gap-3">
       <div className="flex flex-col items-center">
         <div className="w-8 h-8 rounded-full bg-surface flex items-center justify-center shrink-0 z-10 border border-outline-variant">
           <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">{meta.icon}</span>
@@ -205,6 +250,6 @@ function TraceStageRow({ meta, data, isLast, latency_ms }) {
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </Rise>
   )
 }

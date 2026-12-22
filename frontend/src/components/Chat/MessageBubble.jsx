@@ -3,50 +3,39 @@ import UrgencyBadge from './UrgencyBadge'
 import CitedSources from './CitedSources'
 import PreVisitChecklist from './PreVisitChecklist'
 import ClarificationCard from './ClarificationCard'
-import { GRAPH_NODE_ORDER, formatMs, toCardItems } from './graphTrace'
+import Rise from './Rise'
+import { formatMs, toCardItems } from './graphTrace'
+import { currentStage, turnTotals } from './liveTrace'
 import { useTranslation } from 'react-i18next'
 import { reactionLabel } from '../../i18n/meddra'
 
 const MARKDOWN_STYLES = "space-y-3 [&>ul]:list-disc [&>ul]:ml-5 [&>ul>li]:pl-1 [&>ul>li]:mt-1 [&>ol]:list-decimal [&>ol]:ml-5 [&>ol>li]:pl-1 [&>ol>li]:mt-1 [&>p]:leading-relaxed [&_strong]:font-semibold [&_strong]:text-on-surface text-body-md font-normal"
 
-// STAGE_ORDER strings must match StageNames constants in backend/agent/models.py exactly.
-// If backend stage name changes, update here too.
-const STAGE_ORDER = ['stage0', 'content_check', 'intent', 'stage1', 'stage2', 'stage3', 'openfda_lookup', 'stage4', 'stage5']
-
-// `lastMessage` (English text from the server) is deliberately ignored: progress text comes
-// from the i18n catalog so it follows the UI language.
-function StreamingPlaceholder({ trace = {}, latencies = {} }) {
+/**
+ * Shown until the answer arrives: one line naming the step that is running. Wide screens have the trace panel next to it;
+ * smaller ones get the finished steps here, each rising in when it is done. All text comes from the i18n catalog.
+ */
+function StreamingPlaceholder({ live }) {
   const { t } = useTranslation()
-  // Graph pipeline: node names arrive in the order they finish; legacy pipeline: fixed stage order.
-  const graphStages = GRAPH_NODE_ORDER.filter(s => s in trace)
-  const isGraph = graphStages.length > 0
-  const completedStages = isGraph ? graphStages : STAGE_ORDER.filter(s => s in trace)
-  const nextStage = isGraph ? null : STAGE_ORDER.find(s => !(s in trace))
+  const stage = currentStage(live)
 
   return (
     <div className="flex flex-col gap-2 py-1" role="status" aria-live="polite">
-      {completedStages.map(stage => {
-        const lat = latencies[stage]
-        return (
-          <div key={stage} className="flex items-center gap-2 text-body-sm text-on-surface-variant">
-            <span className="material-symbols-outlined text-self-care text-[16px]" aria-hidden="true">check_circle</span>
-            <span className="flex-1">{t(`stages.${stage}.label`)}</span>
-            {lat != null && <span className="text-label-sm text-on-surface-variant font-mono tabular">{formatMs(lat)}</span>}
-          </div>
-        )
-      })}
-      {isGraph && (
-        <div className="flex items-center gap-2 text-body-sm text-on-surface">
-          <span className="material-symbols-outlined text-primary text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
-          <span className="flex-1">{t('stages.graphThinking')}</span>
-        </div>
+      {live?.rows.length > 0 && (
+        <ul className="flex flex-col gap-2 xl:hidden">
+          {live.rows.map((row) => (
+            <Rise as="li" key={row.id} at={row.at} delay={row.delay} className="flex items-center gap-2 text-body-sm text-on-surface-variant">
+              <span className="material-symbols-outlined text-self-care text-[16px]" aria-hidden="true">check_circle</span>
+              <span className="flex-1">{t(`stages.${row.node}.label`, { defaultValue: row.node })}</span>
+              {row.ms != null && <span className="text-label-sm text-on-surface-variant font-mono tabular">{formatMs(row.ms)}</span>}
+            </Rise>
+          ))}
+        </ul>
       )}
-      {nextStage && (
-        <div className="flex items-center gap-2 text-body-sm text-on-surface">
-          <span className="material-symbols-outlined text-primary text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
-          <span className="flex-1">{t(`stages.${nextStage}.running`)}</span>
-        </div>
-      )}
+      <div className="flex items-center gap-2 text-body-sm text-on-surface">
+        <span className="material-symbols-outlined text-primary text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+        <span className="flex-1">{stage ? t(`stages.${stage}.running`, { defaultValue: t('stages.graphThinking') }) : t('stages.graphThinking')}</span>
+      </div>
     </div>
   )
 }
@@ -57,8 +46,8 @@ function generateTraceSummary(content, t) {
     return t(`trace.summary.${type}`)
   }
   if (type === 'recommendation' && content.reasoning_trace?.graph) {
-    const g = content.reasoning_trace.graph
-    return t('trace.summary.graph', { count: g.llm_calls ?? 0, seconds: ((g.total_ms ?? 0) / 1000).toFixed(1) })
+    const { ms, calls } = turnTotals(content.reasoning_trace)
+    return t('trace.summary.graph', { count: calls, seconds: ((ms ?? 0) / 1000).toFixed(1) })
   }
   if (type === 'recommendation') {
     const trace = content.reasoning_trace || {}
@@ -141,8 +130,7 @@ function AgentResponseCard({ response, onQuickReply, onConfirmReply, isLastMessa
   if (response.type === 'streaming') {
     return (
       <StreamingPlaceholder
-        trace={response.trace}
-        latencies={response.latencies}
+        live={response.trace?.live}
       />
     )
   }
