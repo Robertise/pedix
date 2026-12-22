@@ -10,7 +10,8 @@ What stays with the legacy agent: the confirmation / general-intro buttons and e
 about a sick child (general health questions). Those are delegated, unchanged.
 
 A clarification pauses the graph with `interrupt` (LangGraph checkpointer, in memory). The next message of the
-same session resumes it. If the process restarted in between, there is no paused run and the message is simply
+same session resumes it, and the graph may pause again for another round. A reply may carry `answers` (what was
+ticked on the card, as data) and `note` (what the parent typed) beside the readable `message`. If the process restarted in between, there is no paused run and the message is simply
 processed from the stored history, so nothing is lost.
 """
 
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections import OrderedDict
 from typing import Any, AsyncIterator, Optional
 
 from agent.models import (
@@ -38,20 +40,24 @@ from common.age_utils import map_age_to_group
 from . import routing
 from .builder import build_graph
 from .deps import Deps
+from .interview import AGE
 from .live_events import HEARTBEAT, live_detail, urgency_hint, with_heartbeat
+from .nodes_intake import asked_text
 
 logger = logging.getLogger(__name__)
 
 # node name -> UI stage name; nodes without an entry are shown under their own name
-NODE_LABELS = {"safety_gate": "Safety gate", "intake": "Intake", "ask_parent": "Clarification",
+NODE_LABELS = {"safety_gate": "Safety gate", "intake": "Intake", "interview": "Interview", "ask_parent": "Clarification",
                "triage_rules": "Triage rules", "evidence": "Evidence", "med_safety": "Medication safety",
                "decide": "Decision", "reasoner": "Clinical reasoner", "critic": "Critic",
                "communicator": "Communicator"}
+MAX_REMEMBERED_SESSIONS = 2000
 
 
 class GraphAgent:
     CONFIRM_GENERAL_PREFIX = "[CONFIRM_GENERAL]"
     CONFIRM_TRIAGE_PREFIX = "[CONFIRM_TRIAGE]"
+    accepts_card_answers = True          # the routes pass `answers` and `note` only to an agent that has this
 
     def __init__(self, *, legacy, deps: Deps, graph=None, checkpointer=None) -> None:
         self.legacy = legacy
@@ -59,6 +65,7 @@ class GraphAgent:
         self.checkpointer = checkpointer or MemorySaver()
         self.graph = graph or build_graph(deps.variant, deps=deps, checkpointer=self.checkpointer)
         self._pending: dict[str, str] = {}            # session_id -> thread id of a paused run
+        self._asked: OrderedDict[str, list[str]] = OrderedDict()   # session_id -> questions already asked
         self.CONFIRM_GENERAL_PREFIX = getattr(legacy, "CONFIRM_GENERAL_PREFIX", self.CONFIRM_GENERAL_PREFIX)
         self.CONFIRM_TRIAGE_PREFIX = getattr(legacy, "CONFIRM_TRIAGE_PREFIX", self.CONFIRM_TRIAGE_PREFIX)
         self.GENERAL_INTRO_PREFIX = getattr(legacy, "GENERAL_INTRO_PREFIX", "[GENERAL_INTRO]")
@@ -87,9 +94,10 @@ class GraphAgent:
     # ---- public API (same as PedixAgent) ---------------------------------------------------------------
 
     async def run(self, message: str, session_id: str, child_profile: Optional[ChildProfile] = None,
-                  user_id: Optional[str] = None, lang: Optional[str] = None) -> AgentResponse:
+                  user_id: Optional[str] = None, lang: Optional[str] = None,
+                  answers: Optional[list[dict[str, Any]]] = None, note: Optional[str] = None) -> AgentResponse:
         result: Optional[AgentResponse] = None
-        async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang):
+        async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang, answers, note):
             if kind == "delegate":
                 result = await self.legacy.run(payload, session_id, child_profile, user_id, lang)
             elif kind == "result":
@@ -98,9 +106,11 @@ class GraphAgent:
         return result
 
     async def run_streaming(self, message: str, session_id: str, child_profile: Optional[ChildProfile] = None,
-                            user_id: Optional[str] = None, lang: Optional[str] = None) -> AsyncIterator[SSEStageEvent]:
+                            user_id: Optional[str] = None, lang: Optional[str] = None,
+                            answers: Optional[list[dict[str, Any]]] = None,
+                            note: Optional[str] = None) -> AsyncIterator[SSEStageEvent]:
         """One "running" event when a node starts, one "done" event with its result when it ends, then the answer."""
-        events = self._stream_events(message, session_id, child_profile, user_id, lang)
+        events = self._stream_events(message, session_id, child_profile, user_id, lang, answers, note)
         try:
             async for event in with_heartbeat(events):
                 yield SSEStageEvent(event=SSEEventType.HEARTBEAT) if event is HEARTBEAT else event
@@ -109,8 +119,9 @@ class GraphAgent:
             logger.exception("graph stream failed")
             yield SSEStageEvent(event=SSEEventType.ERROR, message=f"{type(exc).__name__}: {exc}")
 
-    async def _stream_events(self, message, session_id, child_profile, user_id, lang) -> AsyncIterator[SSEStageEvent]:
-        async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang):
+    async def _stream_events(self, message, session_id, child_profile, user_id, lang, answers=None,
+                             note=None) -> AsyncIterator[SSEStageEvent]:
+        async for kind, payload in self._execute(message, session_id, child_profile, user_id, lang, answers, note):
             if kind == "start":
                 yield SSEStageEvent(event=SSEEventType.STAGE_UPDATE, stage=payload, status="running",
                                     message=NODE_LABELS.get(payload, payload))
@@ -140,7 +151,7 @@ class GraphAgent:
 
     # ---- execution -------------------------------------------------------------------------------------
 
-    async def _execute(self, message, session_id, child_profile, user_id, lang):
+    async def _execute(self, message, session_id, child_profile, user_id, lang, answers=None, note=None):
         locale = resolve_locale(lang, message)
         if message.startswith((self.CONFIRM_GENERAL_PREFIX, self.GENERAL_INTRO_PREFIX)):
             yield "delegate", message
@@ -151,7 +162,7 @@ class GraphAgent:
         thread = self._pending.pop(session_id, None)
         if thread is not None:
             config = {"configurable": {"thread_id": thread}}
-            graph_input: Any = Command(resume=message)
+            graph_input: Any = Command(resume={"text": message, "answers": answers, "note": note})
         else:
             thread = f"{session_id}:{uuid.uuid4().hex[:8]}"
             config = {"configurable": {"thread_id": thread}}
@@ -161,6 +172,8 @@ class GraphAgent:
             graph_input = {"message": message, "history": history, "user_text": user_text, "lang": locale.lang,
                            "profile_dob": child_profile.dob if child_profile else None, "turn": 1,
                            "variant": self.deps.variant}
+            if session_id in self._asked:                 # a later message only leads to questions about new things
+                graph_input["interview"] = {"asked": self._asked[session_id]}
 
         interrupted = None
         # "tasks" announces a node when it starts, "updates" gives its result when it ends
@@ -182,10 +195,19 @@ class GraphAgent:
             yield "result", await self._clarification_response(message, session_id, interrupted, values, locale)
             return
         await self._forget(thread)
+        self._remember_asked(session_id, values)
         if values.get("delegate"):
             yield "delegate", message
             return
         yield "result", await self._answer_response(message, session_id, user_id, values, locale)
+
+    def _remember_asked(self, session_id: str, values: dict[str, Any]) -> None:
+        asked = [k for k in (values.get("interview") or {}).get("asked") or [] if k != AGE]
+        if asked:
+            self._asked[session_id] = asked
+            self._asked.move_to_end(session_id)
+            while len(self._asked) > MAX_REMEMBERED_SESSIONS:
+                self._asked.popitem(last=False)
 
     async def _forget(self, thread: str) -> None:
         try:
@@ -207,6 +229,7 @@ class GraphAgent:
             "rules": {k: rules.get(k) for k in ("fired", "classifications", "floor_urgency", "emergency_signs",
                                                  "ontology_version", "ontology_fingerprint") if k in rules},
             "findings": values.get("findings") or {},
+            "interview": values.get("interview"),
             "final": final,
             "reasoner": values.get("reasoner"), "critic": values.get("critic"),
             "med_alerts": values.get("med_alerts") or [],
@@ -222,7 +245,8 @@ class GraphAgent:
         questions = list(payload.get("questions") or [locale.t("clarify_default_question")])
         text = "\n\n".join([payload.get("intro", ""), "\n".join(f"- {q}" for q in questions)]).strip()
         await self.session_store.append_message(session_id, "user", message)
-        await self.session_store.append_message(session_id, "assistant", text)
+        await self.session_store.append_message(session_id, "assistant", asked_text(
+            payload, values.get("clarification_items") or []))
         return AgentResponse(type="clarification", clarification_questions=questions,
                              clarification_options=list(payload.get("options") or []),
                              clarification_items=list(values.get("clarification_items") or []) or None,

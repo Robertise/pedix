@@ -32,7 +32,7 @@ def result_of(events, stage):
 def test_every_node_announces_its_start_before_its_result(stack):  # noqa: F811
     events = [e for e in collect(make_agent(stack, full_llm())[0], MILD) if e.event == UPDATE]
     finished = [e.stage for e in events if e.status == "done"]
-    assert {"safety_gate", "intake", "triage_rules", "evidence", "med_safety", "decide", "reasoner", "critic",
+    assert {"safety_gate", "intake", "interview", "triage_rules", "evidence", "med_safety", "decide", "reasoner", "critic",
             "communicator"} == set(finished)
     for stage in finished:
         states = [e.status for e in events if e.stage == stage]
@@ -97,7 +97,7 @@ def test_a_conclusive_rule_is_announced_at_once(stack):  # noqa: F811
 
 
 def test_a_pause_for_questions_is_reported_and_the_reply_continues_the_trace(stack):  # noqa: F811
-    agent, _ = make_agent(stack, full_llm())
+    agent, _ = make_agent(stack, full_llm(), questions=True)
 
     async def go():
         first = [e async for e in agent.run_streaming("My child has a cough.", "live")]
@@ -110,7 +110,7 @@ def test_a_pause_for_questions_is_reported_and_the_reply_continues_the_trace(sta
 
 
 def test_a_delegated_question_streams_the_other_handlers_steps_and_ends_once(stack):  # noqa: F811
-    agent, legacy = make_agent(stack, ScriptedLLM(record_intake=intake_ok(intent="general")))
+    agent, legacy = make_agent(stack, ScriptedLLM(record_intake=intake_ok(intent="general", about_this_child=False)))
     events = collect(agent, "What is a normal temperature for a 3-year-old child?")
     assert legacy.delegated and "intent" in [e.stage for e in events]
     assert [e.event for e in events].count(DONE) == 1 and events[-1].event == DONE

@@ -2,6 +2,9 @@
 
 The LLM is a fake that records every call, so each test can say exactly how many calls a path makes and what the
 agents were shown. The ontology, matcher, rule engine and Safety Gate are the real ones.
+
+Most tests here look at the agents AFTER the questions, so `make_agent` allows no questions by default. The loop of
+questions has its own file: test_interview.py.
 """
 
 import asyncio
@@ -13,6 +16,7 @@ from agent.stage0_ontology import OntologyScreen
 from workflow import routing
 from workflow.agent import GraphAgent
 from workflow.deps import DEFAULT_TIMEOUTS, Deps
+from workflow.interview import LIMITS, Limits
 
 # ---- fakes ---------------------------------------------------------------------------------------------------
 
@@ -111,14 +115,16 @@ def chunk(i=1):
     return {"chunk_id": f"c{i}", "source_authority": "WHO", "text": f"guideline text {i}", "matched_concepts": []}
 
 
-def make_agent(stack, llm=None, variant=routing.FULL, stage5="default", validator=True, evidence=True, **deps_kw):
+def make_agent(stack, llm=None, variant=routing.FULL, stage5="default", validator=True, evidence=True, questions=False,
+               **deps_kw):
     matcher, onto, engine = stack
     legacy = FakeLegacy()
     deps = Deps(variant=variant, onto=None if variant == routing.NO_ONTO else onto,
                 matcher=None if variant == routing.NO_ONTO else matcher,
                 engine=None if variant == routing.NO_ONTO else engine,
                 llm=llm, stage5=FakeStage5() if stage5 == "default" else stage5,
-                validator=FakeValidator() if validator is True else validator)
+                validator=FakeValidator() if validator is True else validator,
+                question_limits=LIMITS if questions else Limits(max_rounds=0))
     if variant == routing.NO_ONTO:
         async def never(text, dob, locale):
             return None, None
@@ -258,11 +264,11 @@ def test_button_flows_are_delegated_untouched(stack, prefix):
 
 # ---- clarification by interrupt (T3.6) ---------------------------------------------------------------------------
 
-def test_missing_age_asks_once_then_resumes_with_the_reply(stack):
+def test_missing_age_is_asked_first_and_the_reply_resumes_the_run(stack):
     llm = ScriptedLLM(record_intake=intake_ok(), decide_urgency=reasoner("self_care"), review_urgency=critic("agree", "self_care"))
-    agent, _ = make_agent(stack, llm)
+    agent, _ = make_agent(stack, llm, question_limits=Limits(max_rounds=1))
     first, second = run_many(agent, "My baby has a cough.", "He is 3 years old.")
-    assert first.type == "clarification" and first.clarification_questions == ["How old is your child?"]
+    assert first.type == "clarification" and first.clarification_questions[0] == "How old is your child?"
     assert first.clarification_options
     assert second.type == "recommendation" and second.reasoning_trace.stage1["age_days"] == 3 * 365
     assert nodes(second).count("intake") == 2 and nodes(second).count("ask_parent") == 1
@@ -271,47 +277,9 @@ def test_missing_age_asks_once_then_resumes_with_the_reply(stack):
 
 def test_the_reply_is_read_together_with_the_first_message(stack):
     llm = ScriptedLLM(record_intake=intake_ok(), decide_urgency=reasoner("self_care"), review_urgency=critic("agree", "self_care"))
-    agent, _ = make_agent(stack, llm)
+    agent, _ = make_agent(stack, llm, question_limits=Limits(max_rounds=1))
     _, second = run_many(agent, "My baby has a cough.", "He is 3 years old.")
     assert second.reasoning_trace.graph["findings"].get("PO:fd_cough") == "present"      # from the FIRST message
-
-
-def test_clarification_questions_come_from_the_rule_engine_and_are_asked_once(stack):
-    llm = ScriptedLLM(record_intake=intake_ok(), decide_urgency=reasoner("soon"), review_urgency=critic("agree", "soon"))
-    agent, _ = make_agent(stack, llm)
-    first = run(agent, "My 8-month-old is just not himself since this morning.")
-    if first.type != "clarification":
-        pytest.skip("the engine already has an answer for this wording")
-    items = first.clarification_items
-    assert 1 <= len(items) <= 3 and all(i["id"].startswith("PO:") and i["options"] for i in items)
-    assert first.clarification_questions == [i["question"] for i in items]
-    second = run(agent, "No, none of those.")
-    assert second.type != "clarification"                      # never a second round
-
-
-def test_the_clarification_card_is_capped_and_prioritizes_age_appropriate_relevant_signs(stack):
-    from workflow.nodes_intake import MAX_QUESTIONS, pick_questions
-    from workflow import routing as r
-
-    _, onto, engine = stack
-    # 3-year-old with outside-IMCI complaint (e.g. HFMD blisters -> findings={}): capped at 3, no infant fontanelle, no duplicate alertness pair
-    toddler = engine.assess(age_days=3 * 365, statuses={}, measurements={})
-    items = pick_questions(toddler, onto, "en")
-    assert 1 <= len(items) <= MAX_QUESTIONS
-    ids = {i["id"] for i in items}
-    assert "PO:ds_bulging_fontanelle" not in ids
-    assert not ({"PO:ds_lethargic", "PO:ds_unconscious"} <= ids)
-    ranks = [r.rank(i["raises_to"]) for i in items]
-    assert ranks == sorted(ranks)
-
-    # Symptom-specific follow-up: parent reports pallor -> card includes severe palmar pallor alongside danger signs
-    pallor_findings = {"PO:fd_pallor": "present"}
-    pallor = engine.assess(age_days=365, statuses=pallor_findings, measurements={})
-    pallor_items = pick_questions(pallor, onto, "en", findings=pallor_findings)
-    assert 1 <= len(pallor_items) <= MAX_QUESTIONS
-    assert "PO:fd_severe_palmar_pallor" in {i["id"] for i in pallor_items}
-    pallor_ranks = [r.rank(i["raises_to"]) for i in pallor_items]
-    assert pallor_ranks == sorted(pallor_ranks)
 
 
 def test_the_reasoning_line_is_written_in_the_parents_language(stack):
@@ -326,7 +294,7 @@ def test_the_reasoning_line_is_written_in_the_parents_language(stack):
 
 
 def test_clarification_text_is_saved_in_the_session(stack):
-    agent, legacy = make_agent(stack, ScriptedLLM(record_intake=intake_ok()))
+    agent, legacy = make_agent(stack, ScriptedLLM(record_intake=intake_ok()), questions=True)
     run(agent, "My baby has a cough.")
     roles = [r for r, _ in legacy.session_store.messages["s1"]]
     assert roles == ["user", "assistant"]
@@ -335,11 +303,12 @@ def test_clarification_text_is_saved_in_the_session(stack):
 def test_a_lost_pause_is_recovered_from_the_history(stack):
     """If the process restarted, no run is paused: the next message is processed from the stored history."""
     llm = ScriptedLLM(record_intake=intake_ok(), decide_urgency=reasoner("self_care"), review_urgency=critic("agree", "self_care"))
-    agent, _ = make_agent(stack, llm)
-    run(agent, "My baby has a cough.")
+    agent, _ = make_agent(stack, llm, questions=True)
+    assert run(agent, "My baby has a cough.").type == "clarification"
     agent._pending.clear()
     resp = run(agent, "He is 3 years old.")
-    assert resp.type == "recommendation" and resp.reasoning_trace.stage1["age_days"] == 3 * 365
+    assert resp.reasoning_trace.stage1["age_days"] == 3 * 365
+    assert resp.reasoning_trace.graph["findings"]["PO:fd_cough"] == "present"
 
 
 # ---- rules, decide, reasoner, critic (T3.3, T3.4) -----------------------------------------------------------------
@@ -563,7 +532,7 @@ def test_single_variant_makes_exactly_one_llm_call_and_no_critic(stack):
     agent, _ = make_agent(stack, llm, variant=routing.SINGLE)
     resp = run(agent, MILD)
     assert [c["tool"] for c in llm.calls] == ["decide_urgency"]
-    assert resp.parent_message == "Please see a doctor today." and agent.deps.stage5.calls == []
+    assert resp.parent_message.startswith("Please see a doctor today.") and agent.deps.stage5.calls == []
     assert "critic" not in nodes(resp) and resp.reasoning_trace.graph["llm_calls"] == 1
     assert "parent_message" in llm.calls[0]["tools"][0]["input_schema"]["required"]
 
@@ -628,20 +597,6 @@ def test_factory_returns_the_legacy_agent_by_default_and_a_graph_agent_on_reques
     assert build_deps("graph_no_onto", legacy=legacy, qdrant=None, bedrock=None).safety is not None
 
 
-def test_question_items_carry_the_symptom_label_the_ui_turns_into_a_reply(stack):
-    """The clarification card writes 'My child has <symptom>.' from this label, so it must be present and readable."""
-    from workflow.nodes_intake import pick_questions
-
-    _, onto, engine = stack
-    assessment = engine.assess(age_days=240, statuses={"PO:fd_fever": "present"}, measurements={})
-    for lang in ("en", "vi"):
-        items = pick_questions(assessment, onto, lang)
-        assert items, "a febrile 8-month-old must have questions"
-        for item in items:
-            assert item["symptom"] == onto.label(item["id"], lang)
-            assert item["symptom"] in item["question"]
-
-
 @pytest.mark.parametrize("variant", [routing.FULL, routing.NO_ONTO])
 def test_a_clarification_reply_is_never_handed_to_the_legacy_handlers(stack, variant):
     """Found in the A3 eval: the reply "No, none of those" was classified as a general question and the whole case
@@ -653,7 +608,7 @@ def test_a_clarification_reply_is_never_handed_to_the_legacy_handlers(stack, var
         return intake_ok(intent="triage" if calls["n"] == 1 else "general", **({} if variant == routing.FULL else {"needs_clarification": False}))
 
     llm = ScriptedLLM(record_intake=intake, decide_urgency=reasoner("soon"), review_urgency=critic("agree", "soon"))
-    agent, legacy = make_agent(stack, llm, variant=variant)
+    agent, legacy = make_agent(stack, llm, variant=variant, questions=True)
     first, second = run_many(agent, "My baby has a cough.", "No, none of those. He is 3 years old.")
     assert first.type == "clarification"
     assert second.type != "general" and legacy.delegated == []
