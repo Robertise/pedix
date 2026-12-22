@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useInView } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import GraphTrace from '../Chat/GraphTrace'
+import GraphTrace from '../Chat/GraphTrace.jsx'
 import { Reveal } from './ScrollMotion'
 import { sampleTrace } from './traceSample'
 
