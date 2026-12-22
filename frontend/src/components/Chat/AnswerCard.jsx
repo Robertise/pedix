@@ -74,11 +74,10 @@ export default function AnswerCard({ response }) {
   const { headline, body } = splitHeadline(written || care?.clinical_reasoning)
   const why = written ? care?.clinical_reasoning : null
   const place = care?.care_setting && t(`careSetting.${care.care_setting}`, { defaultValue: care.care_setting })
-  const tint = URGENCY_STYLE[level]?.wash || ''
 
   return (
     <article className="overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-soft">
-      <header className={`flex flex-col items-start gap-2.5 bg-gradient-to-b to-transparent px-5 pb-3 pt-5 sm:px-6 ${tint}`}>
+      <header className="level-wash flex flex-col items-start gap-2.5 px-5 pb-3 pt-5 sm:px-6" style={{ '--wash': URGENCY_STYLE[level]?.wash }}>
         {level && <UrgencyBadge level={level} size="lg" />}
         {(headline || place) && <h3 className="text-[21px] font-semibold leading-snug text-on-surface">{headline || place}</h3>}
         {headline && place && (

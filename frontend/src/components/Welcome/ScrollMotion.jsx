@@ -40,7 +40,7 @@ export function ScrollProgressBar({ containerRef }) {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-primary via-[#3b82f6] to-tertiary"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[linear-gradient(90deg,var(--color-primary),#3b82f6,var(--color-tertiary))]"
     />
   )
 }

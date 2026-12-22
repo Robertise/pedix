@@ -4,6 +4,7 @@ import { PROSE } from './AnswerCard'
 import UrgencyBadge from './UrgencyBadge'
 import { emergencyNumbers } from './emergencyNumbers'
 import { splitHeadline } from './headline'
+import { URGENCY_STYLE } from './urgency'
 
 /** An emergency: the call button comes before everything else, because reading can wait. */
 export default function EmergencyCard({ response }) {
@@ -13,7 +14,7 @@ export default function EmergencyCard({ response }) {
   const actions = response.care_pathway?.immediate_actions
   return (
     <article role="alert" className="overflow-hidden rounded-3xl border-2 border-emergency bg-surface shadow-soft">
-      <header className="flex flex-col items-start gap-2.5 bg-gradient-to-b from-emergency-container to-transparent px-5 pb-4 pt-5 sm:px-6">
+      <header className="level-wash flex flex-col items-start gap-2.5 px-5 pb-4 pt-5 sm:px-6" style={{ '--wash': URGENCY_STYLE.emergency.wash }}>
         <UrgencyBadge level="emergency" size="lg" />
         <h3 className="text-[23px] font-semibold leading-snug text-on-surface">{t('chat.callEmergency')}</h3>
         {reason && <p className="text-body-md text-on-surface">{reason}</p>}

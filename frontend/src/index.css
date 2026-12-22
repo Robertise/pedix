@@ -203,6 +203,10 @@
   .status-ring { position: relative; display: grid; flex: none; place-items: center; border-radius: 9999px; background: var(--color-surface); }
   .status-ring::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--ring, var(--color-outline-variant)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: background 500ms; }
   .status-ring.is-working::before { background: conic-gradient(transparent 10%, var(--color-primary) 70%, var(--color-tertiary)); animation: status-ring 1.1s linear infinite; }
+  /* The level's colour flowing down from the top of an answer card; --wash is the colour (Chat/urgency.js).
+     Written out, not with Tailwind's from-/to- classes: browser extensions that bring Tailwind 4 register the same
+     --tw-gradient-* names with other types, and then those classes paint nothing. */
+  .level-wash { background-image: linear-gradient(var(--wash, transparent), transparent); }
   @keyframes status-ring { to { transform: rotate(1turn); } }
 }
 
