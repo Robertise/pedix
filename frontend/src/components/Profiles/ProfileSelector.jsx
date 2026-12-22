@@ -119,7 +119,7 @@ export default function ProfileSelector() {
     displayText = t('profile.none')
   }
 
-  const item = 'flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-body-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
+  const item = 'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-body-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
   const avatar = (icon) => (
     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-wash">
       <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">{icon}</span>
@@ -133,7 +133,7 @@ export default function ProfileSelector() {
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="flex max-w-[170px] items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest py-1 pl-1.5 pr-3 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:max-w-xs"
+        className="flex h-10 max-w-[170px] items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest pl-1.5 pr-3 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:max-w-xs"
       >
         {avatar('child_care')}
         <span className="min-w-0 truncate text-label-md text-on-surface">{displayText}</span>
@@ -143,8 +143,8 @@ export default function ProfileSelector() {
       </button>
 
       {isOpen && (
-        <div role="menu" className="absolute left-1/2 top-full z-50 mt-2 flex w-60 -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-soft-lg sm:w-64">
-          <div className="max-h-60 overflow-y-auto py-1">
+        <div role="menu" className="absolute left-1/2 top-full z-50 mt-2 flex w-60 -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-soft-lg sm:w-64">
+          <div className="flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1.5">
             <button type="button" role="menuitem" onClick={() => handleSelect(null)} className={`${item} hover:bg-surface-container-low ${isGuest ? 'bg-accent-wash text-primary' : 'text-on-surface'}`}>
               {avatar('person')}
               <span>{t('profile.guest')}</span>
@@ -167,12 +167,12 @@ export default function ProfileSelector() {
             })}
           </div>
 
-          <div className="flex flex-col border-t border-outline-variant bg-surface-container-low p-1">
-            <button type="button" role="menuitem" onClick={handleManage} className={`${item} rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface`}>
+          <div className="flex flex-col border-t border-outline-variant p-1.5">
+            <button type="button" role="menuitem" onClick={handleManage} className={`${item} text-on-surface-variant hover:bg-surface-container hover:text-on-surface`}>
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">manage_accounts</span>
               {t('profile.manage')}
             </button>
-            <button type="button" role="menuitem" onClick={handleCreateNew} className={`${item} rounded-lg text-primary hover:bg-accent-wash`}>
+            <button type="button" role="menuitem" onClick={handleCreateNew} className={`${item} text-primary hover:bg-accent-wash`}>
               <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
               {t('profile.create')}
             </button>

@@ -4,6 +4,7 @@
     "tagline": "Trợ lý định hướng chăm sóc nhi khoa"
   },
   "lang": {
+    "switchTo": "Chuyển sang {{language}}",
     "label": "Ngôn ngữ",
     "en": "English",
     "vi": "Tiếng Việt"
@@ -487,6 +488,8 @@
   },
   "welcome": {
     "nav": {
+      "sections": "Các phần của trang",
+      "demo": "Video",
       "features": "Cách hoạt động",
       "safety": "An toàn",
       "openChat": "Mở chat",

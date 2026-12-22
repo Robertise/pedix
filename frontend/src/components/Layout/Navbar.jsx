@@ -5,13 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 import { useAppStore } from '../../store/appStore'
 import ProfileSelector from '../Profiles/ProfileSelector'
+import AppHeader, { Brand, HEADER_CTA, HEADER_LINK, HEADER_ROUND } from './AppHeader'
 import ThemeToggle from './ThemeToggle'
 import LanguageSwitcher from './LanguageSwitcher'
 import ReasoningTrace from '../Chat/ReasoningTrace'
 import { useThemeStore } from '../../store/themeStore'
 
-const ICON_LINK = 'hidden md:flex w-9 h-9 rounded-lg items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors'
-const MENU_ITEM = 'flex w-full items-center px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container transition-colors text-left'
+/** Secondary destinations: an icon on medium screens, a text link once there is room for the words. */
+const ICON_LINK = `${HEADER_ROUND} hidden md:inline-flex xl:hidden`
+const TEXT_LINK = `${HEADER_LINK} hidden xl:inline-flex`
+const MENU_ITEM = 'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-body-sm text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary'
 
 export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStreaming }) {
   const { t } = useTranslation()
@@ -36,50 +39,48 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
 
   return (
     <>
-      <header className="bg-background sticky top-0 z-40 flex justify-between items-center px-3 md:px-5 h-14 w-full border-b border-outline-variant relative shrink-0">
-        <div className="flex items-center gap-2 relative z-10">
-          <button
-            type="button"
-            onClick={() => setIsMobileDrawerOpen(true)}
-            className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors"
-            title={t('nav.openMenu')}
-            aria-label={t('nav.openMenu')}
-          >
-            <span className="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
-          </button>
-
-          <Link to="/chat" onClick={() => triggerChatReset()} className="hidden md:flex items-center gap-2.5 rounded-lg">
-            <img src="/logo_light.png" alt="" className="w-8 h-8 object-contain dark:hidden block" />
-            <img src="/logo_dark.png" alt="" className="w-8 h-8 object-contain hidden dark:block" />
-            <span className="text-headline-sm font-semibold text-on-surface leading-none">Pedix</span>
-            <span className="hidden xl:block text-label-sm text-on-surface-variant border-l border-outline-variant pl-2.5">{t('app.tagline')}</span>
-          </Link>
-        </div>
-
-        <div className="md:absolute md:left-1/2 md:-translate-x-1/2 flex items-center justify-center z-20">
-          <ProfileSelector />
-        </div>
-
-        <div className="flex items-center gap-1 sm:gap-2 relative z-10">
-          <button
-            type="button"
-            onClick={() => triggerChatReset()}
-            title={t('nav.newChat')}
-            aria-label={t('nav.newChat')}
-            className={ICON_LINK}
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">edit_square</span>
-          </button>
-          <LanguageSwitcher />
-          <Link to="/ontology" title={t('nav.ontology')} aria-label={t('nav.ontology')} className={ICON_LINK}>
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
-          </Link>
-          <Link to="/" title={t('nav.home')} aria-label={t('nav.home')} className={ICON_LINK}>
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
-          </Link>
-          <div className="hidden md:block">
-            <ThemeToggle />
-          </div>
+      <AppHeader
+        left={(
+          <>
+            <button
+              type="button"
+              onClick={() => setIsMobileDrawerOpen(true)}
+              className={`${HEADER_ROUND} md:hidden`}
+              title={t('nav.openMenu')}
+              aria-label={t('nav.openMenu')}
+            >
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            </button>
+            <Brand
+              to="/chat"
+              onClick={() => triggerChatReset()}
+              className="hidden md:flex"
+              note={<span className="hidden truncate text-label-sm font-normal text-on-surface-variant min-[1400px]:block">{t('app.tagline')}</span>}
+            />
+          </>
+        )}
+        center={<ProfileSelector />}
+      >
+        <Link
+          to="/chat"
+          onClick={() => triggerChatReset()}
+          title={t('nav.newChat')}
+          aria-label={t('nav.newChat')}
+          className="hidden h-10 items-center gap-2 whitespace-nowrap rounded-full bg-primary-container px-3 text-label-md text-on-primary-container transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:hover:brightness-110 md:inline-flex xl:px-4"
+        >
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">add_comment</span>
+          <span className="hidden xl:inline">{t('nav.newChat')}</span>
+        </Link>
+        <Link to="/ontology" title={t('nav.ontology')} aria-label={t('nav.ontology')} className={ICON_LINK}>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+        </Link>
+        <Link to="/ontology" className={TEXT_LINK}>{t('nav.ontology')}</Link>
+        <Link to="/" title={t('nav.home')} aria-label={t('nav.home')} className={ICON_LINK}>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        </Link>
+        <Link to="/" className={TEXT_LINK}>{t('nav.home')}</Link>
+        <LanguageSwitcher />
+        <span className="hidden md:block"><ThemeToggle /></span>
 
           {user ? (
             <div className="relative" ref={menuRef}>
@@ -89,22 +90,18 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={t('nav.account')}
-                className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-label-md font-semibold hover:bg-primary/20 transition-colors"
+                className="flex size-[38px] items-center justify-center rounded-full bg-primary text-label-md font-semibold text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {user.email ? user.email.charAt(0).toUpperCase() : 'U'}
               </button>
               {menuOpen && (
-                <div role="menu" className="absolute top-full right-0 mt-2 w-56 bg-surface border border-outline-variant rounded-xl shadow-soft-lg flex flex-col py-1.5 z-50">
-                  <span className="px-3 py-2 text-label-sm text-on-surface-variant border-b border-outline-variant truncate">{user.email}</span>
-                  <button type="button" onClick={toggleTheme} className={`md:hidden ${MENU_ITEM} justify-between`}>
-                    <span>{t('nav.theme')}</span>
-                    <span className="text-label-sm text-primary">{theme === 'dark' ? t('nav.dark') : t('nav.light')}</span>
-                  </button>
+                <div role="menu" className="absolute top-full right-0 mt-2 flex w-60 flex-col rounded-2xl border border-outline-variant bg-surface p-1.5 shadow-soft-lg z-50">
+                  <span className="mb-1 truncate border-b border-outline-variant px-3 pb-2.5 pt-1.5 text-label-sm font-normal text-on-surface-variant">{user.email}</span>
                   <Link to="/profiles" role="menuitem" onClick={() => setMenuOpen(false)} className={MENU_ITEM}>{t('nav.childProfiles')}</Link>
                   {useAuthStore.getState().isAdmin() && (
                     <Link to="/analytics" role="menuitem" onClick={() => setMenuOpen(false)} className={MENU_ITEM}>{t('nav.systemAnalytics')}</Link>
                   )}
-                  <button type="button" role="menuitem" onClick={logout} className={`${MENU_ITEM} text-error border-t border-outline-variant mt-1 pt-2.5`}>
+                  <button type="button" role="menuitem" onClick={logout} className={`${MENU_ITEM} text-error hover:bg-error-container`}>
                     {t('nav.signOut')}
                   </button>
                 </div>
@@ -114,13 +111,12 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
             <button
               type="button"
               onClick={() => setShowAuthModal(true)}
-              className="whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-label-md text-on-primary transition-colors hover:bg-surface-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className={HEADER_CTA}
             >
               {t('nav.logIn')}
             </button>
           )}
-        </div>
-      </header>
+      </AppHeader>
 
       {/* Mobile slide-over: the menu and the reasoning trace (on desktop the trace is always open beside the chat) */}
       <AnimatePresence>
@@ -140,29 +136,32 @@ export default function Navbar({ activeTrace: propsTrace, isStreaming: propsStre
               transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: 0.28 }}
               className="fixed inset-y-0 left-0 w-[88vw] max-w-sm bg-surface z-50 md:hidden shadow-soft-lg flex flex-col overflow-hidden"
             >
-              <div className="px-4 h-14 border-b border-outline-variant flex items-center justify-between shrink-0">
-                <Link to="/chat" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false); }} className="flex items-center gap-2">
-                  <img src="/logo_light.png" alt="" className="w-7 h-7 object-contain dark:hidden block" />
-                  <img src="/logo_dark.png" alt="" className="w-7 h-7 object-contain hidden dark:block" />
-                  <span className="text-headline-sm font-semibold text-on-surface">Pedix</span>
-                </Link>
+              <div className="px-4 h-16 border-b border-outline-variant flex items-center justify-between shrink-0">
+                <Brand to="/chat" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false) }} />
                 <button
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
                   aria-label={t('trace.close')}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container"
+                  className={HEADER_ROUND}
                 >
                   <span className="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
                 </button>
               </div>
 
-              <nav className="grid grid-cols-2 border-b border-outline-variant shrink-0">
-                <Link to="/ontology" onClick={() => setIsMobileDrawerOpen(false)} className="flex items-center gap-2 px-4 py-3 text-label-md text-on-surface hover:bg-surface-container">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>{t('nav.ontology')}
+              <nav className="flex shrink-0 flex-col gap-0.5 border-b border-outline-variant p-2" aria-label={t('nav.openMenu')}>
+                <Link to="/chat" onClick={() => { triggerChatReset(); setIsMobileDrawerOpen(false) }} className={MENU_ITEM}>
+                  <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">add_comment</span>{t('nav.newChat')}
                 </Link>
-                <Link to="/" onClick={() => setIsMobileDrawerOpen(false)} className="flex items-center gap-2 px-4 py-3 text-label-md text-on-surface hover:bg-surface-container border-l border-outline-variant">
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>{t('nav.home')}
+                <Link to="/ontology" onClick={() => setIsMobileDrawerOpen(false)} className={MENU_ITEM}>
+                  <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span>{t('nav.ontology')}
                 </Link>
+                <Link to="/" onClick={() => setIsMobileDrawerOpen(false)} className={MENU_ITEM}>
+                  <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">home</span>{t('nav.home')}
+                </Link>
+                <button type="button" onClick={toggleTheme} className={MENU_ITEM}>
+                  <span className="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</span>
+                  {theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
+                </button>
               </nav>
 
               <div className="flex-1 overflow-y-auto">

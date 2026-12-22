@@ -4,6 +4,7 @@
     "tagline": "Pediatric Care Pathway Navigator"
   },
   "lang": {
+    "switchTo": "Switch to {{language}}",
     "label": "Language",
     "en": "English",
     "vi": "Tiếng Việt"
@@ -507,6 +508,8 @@
   },
   "welcome": {
     "nav": {
+      "sections": "Sections",
+      "demo": "Video",
       "features": "How it works",
       "safety": "Safety",
       "openChat": "Open chat",

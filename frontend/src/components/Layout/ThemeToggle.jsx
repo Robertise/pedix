@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useThemeStore } from '../../store/themeStore'
+import { HEADER_ROUND } from './AppHeader'
 
 export default function ThemeToggle() {
   const { t } = useTranslation()
@@ -12,7 +13,7 @@ export default function ThemeToggle() {
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       title={dark ? t('nav.lightMode') : t('nav.darkMode')}
       aria-label={dark ? t('nav.lightMode') : t('nav.darkMode')}
-      className="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
+      className={HEADER_ROUND}
     >
       <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{dark ? 'light_mode' : 'dark_mode'}</span>
     </button>
